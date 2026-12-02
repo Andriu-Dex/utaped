@@ -133,3 +133,17 @@
 :root[data-theme='dark'] .workflow-stage-card {
   border-left-color: #2e94da;
 }
+
+.choice-chip.is-disabled,
+.choice-chip.is-disabled:hover {
+  opacity: 0.55;
+  cursor: not-allowed !important;
+  transform: none;
+  border-style: dashed !important;
+  background: var(--canvas) !important;
+}
+
+:root[data-theme='dark'] .choice-chip.is-disabled {
+  background: #102131 !important;
+  border-color: #33495e !important;
+}

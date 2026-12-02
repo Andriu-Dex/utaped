@@ -20,7 +20,8 @@ Origen común frontend/backend; JSON UTF-8 salvo login form-urlencoded. UUID com
 | GET /api/groups/{id}/members | Miembro de grupo o ADMIN | id,display_name,membership_role; 404 para grupo ajeno. |
 | GET /api/periods | Sesión sin contraseña temporal | id,name y seis fechas ISO civiles con nombres snake_case. |
 | GET /api/admin/users | ADMIN | Hasta 200 usuarios; id,email,display_name,system_role,active,must_change_password. No hash. |
-| POST /api/admin/users | ADMIN + CSRF | email,firstNames,lastNames,username opcional,systemRole=ADMIN/USER,temporaryPassword; acepta displayName histórico si no hay desglose; devuelve id. |
+| POST /api/admin/users | ADMIN + CSRF | email,firstNames,lastNames,username opcional,systemRole=ADMIN/USER,temporaryPassword,capabilities opcional (subconjunto no vacío de ELABORATE, REVIEW, VALIDATE, APPROVE; si se omite, todas); acepta displayName histórico si no hay desglose; devuelve id. |
+| PUT /api/admin/users/{id} | ADMIN + CSRF | rowVersion,displayName,systemRole,username,firstNames,lastNames y capabilities opcional; si se omite capabilities se conservan las funciones actuales. Las respuestas de usuario incluyen can_elaborate, can_review, can_validate y can_approve. |
 | POST /api/admin/users/{id}/temporary-password | ADMIN + CSRF | rowVersion,temporaryPassword; revoca sesiones/enlaces y obliga cambio; no autorrestablecimiento. |
 | PATCH /api/admin/users/{id}/active | ADMIN + CSRF | active; desactivar revoca sesiones; conservar al menos un admin activo. |
 | POST /api/admin/groups | ADMIN + CSRF | name,groupType=COMMISSION/UNIT/CLUB/OTHER; devuelve id. |

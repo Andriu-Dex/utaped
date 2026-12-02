@@ -133,6 +133,7 @@ public class OrganizationService {
         admin(email);var current=lock(scope);
         if(((Number)current.get("row_version")).longValue()!=input.rowVersion()) throw new ResponseStatusException(HttpStatus.CONFLICT,"El ámbito cambió. Recargue antes de guardar.");
         if(jdbc.queryForObject("SELECT count(*) FROM scope_member m JOIN app_user u ON u.id=m.user_id WHERE m.scope_id=? AND m.user_id=? AND m.active AND u.active",Integer.class,scope,input.userId())==0) throw invalid("El responsable principal debe ser un integrante activo del ámbito.");
+        if(!Boolean.TRUE.equals(jdbc.queryForObject("SELECT can_elaborate FROM app_user WHERE id=?",Boolean.class,input.userId()))) throw invalid("El responsable principal debe tener la función de elaborar documentos.");
         jdbc.update("UPDATE organizational_scope SET principal_user_id=?,row_version=row_version+1 WHERE id=?",input.userId(),scope);
         jdbc.update("INSERT INTO scope_principal_history(id,scope_id,previous_user_id,user_id,changed_by,origin) VALUES (?,?,?,?,?,'CHANGE')",UUID.randomUUID(),scope,current.get("principal_user_id"),input.userId(),accounts.current(email).id());
         // Explicit principal designation transfers responsibility for this exact scope, with audit.

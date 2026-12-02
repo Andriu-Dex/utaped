@@ -13,6 +13,12 @@ interface State { rowVersion: number; groupActive: boolean; draft: Definition; c
 interface Position { id: string; code: string; name: string; active: boolean }
 type TemplateKind = 'APPROVAL' | 'VALIDATION'
 
+const ACTION_VERBS: Record<string, string> = { REVIEW: 'revisar', VALIDATE: 'validar', APPROVE: 'aprobar' }
+/** Accounts without explicit capability flags keep every function. */
+function capable(user: User, action: string) {
+  return (action === 'APPROVE' ? user.can_approve : action === 'VALIDATE' ? user.can_validate : user.can_review) !== false
+}
+
 /** Starting points from the 2026 meetings; participants stay empty because the official reviewer/approver matrix is pending. */
 function templateDefinition(kind: TemplateKind, positions: Position[], name: string): Definition {
   const stage = (label: string, action: string, positionCode?: string): Stage => {
@@ -133,9 +139,9 @@ export function WorkflowAdministration({ groups, users, suggestedQuery, onDirtyC
               <label className="check"><input type="checkbox" disabled={s.recipientKind !== 'COLLEGIATE'} checked={s.recipientKind !== 'COLLEGIATE' || s.requiresSignature} onChange={e => change(s.id, { requiresSignature: e.target.checked, assigneeIds: s.assigneeIds })} />Requiere firma personal</label>
               {(s.recipientKind === 'PERSON' || s.recipientKind === 'COLLEGIATE') && <fieldset className="choice-group">
                 <legend>{s.recipientKind === 'COLLEGIATE' && !s.requiresSignature ? 'Persona que registra la decisión del órgano' : 'Participantes de la etapa'}</legend>
-                <p>{s.recipientKind === 'COLLEGIATE' && !s.requiresSignature ? 'Designe una sola persona. Se registrará en auditoría, sin figurar como firmante del órgano.' : 'Seleccione las personas que intervienen secuencialmente en esta etapa.'}</p>
+                <p>{s.recipientKind === 'COLLEGIATE' && !s.requiresSignature ? 'Designe una sola persona. Se registrará en auditoría, sin figurar como firmante del órgano.' : 'Seleccione las personas que intervienen secuencialmente en esta etapa.' + (s.recipientKind === 'PERSON' ? ' Solo pueden elegirse quienes tienen la función de ' + ACTION_VERBS[s.action] + '.' : '')}</p>
                 <div className="choice-chip-grid">
-                  {options.items.map(u => <label className="check choice-chip" key={u.id}><input type="checkbox" checked={s.assigneeIds.includes(u.id)} onChange={e => change(s.id, { assigneeIds: e.target.checked ? [...s.assigneeIds, u.id] : s.assigneeIds.filter(id => id !== u.id) })} />{u.display_name}</label>)}
+                  {options.items.map(u => { const unable = s.recipientKind === 'PERSON' && !capable(u, s.action) && !s.assigneeIds.includes(u.id); return <label className={'check choice-chip' + (unable ? ' is-disabled' : '')} key={u.id} title={unable ? 'Sin la función de ' + ACTION_VERBS[s.action] : undefined}><input type="checkbox" disabled={unable} checked={s.assigneeIds.includes(u.id)} onChange={e => change(s.id, { assigneeIds: e.target.checked ? [...s.assigneeIds, u.id] : s.assigneeIds.filter(id => id !== u.id) })} />{u.display_name}{unable && <span className="sr-only"> · sin la función de {ACTION_VERBS[s.action]}</span>}</label> })}
                   {s.assigneeIds.filter(id => !options.items.some(u => u.id === id)).map(id => <label className="check choice-chip" key={id}><input type="checkbox" checked onChange={() => change(s.id, { assigneeIds: s.assigneeIds.filter(value => value !== id) })} />{known[id]?.display_name ?? id}{known[id]?.active === false && ' · Inactivo'}</label>)}
                 </div>
               </fieldset>}

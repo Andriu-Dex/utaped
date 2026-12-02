@@ -41,6 +41,35 @@ class WorkflowIntegrationTests {
     }
     String path(UUID id,String type) { return "/api/admin/groups/"+id+"/workflows/"+type; }
     Stage person() { return new Stage(UUID.randomUUID(),"Revisión técnica","REVIEW","PERSON",List.of(user),null,"",true); }
+    @Test void userCapabilitiesNarrowStageCandidatesWithoutRemovingExistingAccess() throws Exception {
+        var b=new Browser();b.login("admin@example.invalid");
+        // Accounts created without explicit functions keep all of them.
+        assertEquals("{t,t,t,t}",jdbc.queryForObject("SELECT ARRAY[can_elaborate,can_review,can_validate,can_approve]::text FROM app_user WHERE id=?",String.class,user));
+        var input=new java.util.LinkedHashMap<String,Object>(Map.of("email","reviewer-only@example.invalid","firstNames","Revisora","lastNames","Solamente","systemRole","USER","temporaryPassword","Test-only-temporary-password-2026"));
+        input.put("capabilities",List.of());
+        assertEquals(400,b.request("POST","/api/admin/users",input,true).statusCode());
+        input.put("capabilities",List.of("REVIEW"));
+        var created=b.request("POST","/api/admin/users",input,true);assertEquals(200,created.statusCode(),created.body());
+        UUID reviewer=UUID.fromString(JsonPath.read(created.body(),"$.id"));
+        var profile=b.request("GET","/api/admin/users/"+reviewer,null,false).body();
+        assertEquals(List.of(false,true,false,false),List.of(JsonPath.<Boolean>read(profile,"$.can_elaborate"),JsonPath.<Boolean>read(profile,"$.can_review"),JsonPath.<Boolean>read(profile,"$.can_validate"),JsonPath.<Boolean>read(profile,"$.can_approve")));
+
+        String path=path(group,"T1");
+        var approval=new Stage(UUID.randomUUID(),"Aprobación","APPROVE","PERSON",List.of(reviewer),null,"",true);
+        var saved=b.request("PUT",path,new Save(0L,new Definition("Flujo por funciones",List.of(approval))),true);assertEquals(200,saved.statusCode(),saved.body());
+        assertTrue(JsonPath.<List<String>>read(saved.body(),"$.blockers").stream().anyMatch(m->m.contains("no tiene la función de aprobar")),saved.body());
+        var review=new Stage(UUID.randomUUID(),"Revisión","REVIEW","PERSON",List.of(reviewer),null,"",true);
+        saved=b.request("PUT",path,new Save(1L,new Definition("Flujo por funciones",List.of(review,new Stage(UUID.randomUUID(),"Aprobación","APPROVE","PERSON",List.of(user),null,"",true)))),true);
+        assertTrue(JsonPath.<List<String>>read(saved.body(),"$.blockers").isEmpty(),saved.body());
+
+        long version=((Number)JsonPath.read(profile,"$.row_version")).longValue();
+        var update=new java.util.LinkedHashMap<String,Object>(Map.of("rowVersion",version,"displayName","Revisora Solamente","systemRole","USER","firstNames","Revisora","lastNames","Solamente","capabilities",List.of("ELABORATE","APPROVE")));
+        assertEquals(200,b.request("PUT","/api/admin/users/"+reviewer,update,true).statusCode());
+        assertEquals("{t,f,f,t}",jdbc.queryForObject("SELECT ARRAY[can_elaborate,can_review,can_validate,can_approve]::text FROM app_user WHERE id=?",String.class,reviewer));
+        update.remove("capabilities");update.put("rowVersion",version+1);
+        assertEquals(200,b.request("PUT","/api/admin/users/"+reviewer,update,true).statusCode());
+        assertEquals("{t,f,f,t}",jdbc.queryForObject("SELECT ARRAY[can_elaborate,can_review,can_validate,can_approve]::text FROM app_user WHERE id=?",String.class,reviewer));
+    }
     @Test void orderedConfigurationImmutableRevisionsAndDocumentIsolation() throws Exception {
         var b=new Browser();b.login("admin@example.invalid");String path=path(group,"T1");
         var first=List.of(person(),new Stage(UUID.randomUUID(),"Decisión colegiada","APPROVE","COLLEGIATE",List.of(admin),null,"Órgano configurado",false));

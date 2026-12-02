@@ -3,7 +3,8 @@
 ## Decisiones del propietario — 2026-12-01
 
 - **Anulación de firmas de elaboración.** Si el responsable modifica el documento después de que firmó algún elaborador, se anulan las firmas de esa versión y la secuencia se repite. Las firmas anuladas se conservan como historial. Pendiente: que el cliente confirme la regla en la próxima reunión. [Contrato](../api/author-signing.md).
-- **Ramas.** El propietario indicó entregar las fases de esta etapa en una sola rama, `feature/live-demo-readiness`, con un pull request hacia `main`. Para esta entrega reemplaza la convención de PR hacia `develop`.
+- **Funciones de usuario (modelo híbrido).** El propietario delegó la decisión técnica. Al crear o editar un usuario se indican sus funciones (elaborar, revisar, validar, aprobar), y puede tener varias. Las funciones solo acotan los candidatos: responsable y coelaboradores, personas de etapas de revisión, validación o aprobación, y sustituciones. La incompatibilidad se sigue comprobando en cada documento: nadie elabora, revisa y aprueba el mismo documento. Las cuentas existentes e importadas conservan todas las funciones para no invalidar asignaciones vigentes. Las etapas por cargo, rol de grupo u órgano colegiado no se filtran, porque la persona se resuelve al ejecutar el flujo. Se descartó un rol único por usuario: en la reunión se dijo que una persona puede revisar y aprobar documentos distintos.
+- **Ramas.** El propietario indicó entregar las fases de esta etapa en una sola rama, `feature/client-meeting-follow-up`, con un pull request hacia `main`. Para esta entrega reemplaza la convención de PR hacia `develop`.
 
 ## Reunión corregida del 30/10/2026 — revisión del 31/10/2026
 

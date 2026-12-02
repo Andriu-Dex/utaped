@@ -29,7 +29,8 @@ public class UserAdminController {
     public UserAdminController(JdbcTemplate jdbc,Accounts accounts,PasswordEncoder encoder,AuditService audit,JdbcIndexedSessionRepository sessions,PasswordService passwords) {
         this.jdbc=jdbc;this.accounts=accounts;this.encoder=encoder;this.audit=audit;this.sessions=sessions;this.passwords=passwords;
     }
-    private static final String FIELDS="id,email,username,first_names,last_names,display_name,system_role,active,must_change_password,row_version";
+    private static final String FIELDS="id,email,username,first_names,last_names,display_name,system_role,active,must_change_password,row_version,can_elaborate,can_review,can_validate,can_approve";
+    private static final List<String> CAPABILITIES=List.of("ELABORATE","REVIEW","VALIDATE","APPROVE");
     @GetMapping public List<Map<String,Object>> list() { return jdbc.queryForList("SELECT "+FIELDS+" FROM app_user ORDER BY display_name,id LIMIT 200"); }
     public record Directory(List<Map<String,Object>> items,long total,int page,int size) {}
     @GetMapping("/directory") public Directory directory(@RequestParam(defaultValue="") @Size(max=200) String query,
@@ -46,7 +47,8 @@ public class UserAdminController {
     public record ProfileInput(@NotNull @PositiveOrZero Long rowVersion,@NotBlank @Size(max=160) String displayName,
         @NotBlank @Pattern(regexp="ADMIN|USER") String systemRole,
         @Pattern(regexp="[a-zA-Z0-9][a-zA-Z0-9._-]{0,99}") String username,
-        @Size(max=80) String firstNames,@Size(max=80) String lastNames) {}
+        @Size(max=80) String firstNames,@Size(max=80) String lastNames,
+        @Size(max=4) List<@NotNull @Pattern(regexp="ELABORATE|REVIEW|VALIDATE|APPROVE") String> capabilities) {}
     @PutMapping("/{id}") @Transactional public void profile(@PathVariable UUID id,@Valid @RequestBody ProfileInput data,Principal principal) {
         var actor=accounts.current(principal.getName());
         jdbc.queryForList("SELECT id FROM app_user WHERE system_role='ADMIN' ORDER BY id FOR UPDATE");
@@ -58,17 +60,25 @@ public class UserAdminController {
             throw new ResponseStatusException(HttpStatus.CONFLICT,"Debe conservar al menos un administrador activo.");
         String displayName=displayName(data.displayName(),data.firstNames(),data.lastNames());
         jdbc.update("UPDATE app_user SET display_name=?,system_role=?,username=coalesce(?,username),first_names=coalesce(?,first_names),last_names=coalesce(?,last_names),row_version=row_version+1 WHERE id=?",displayName,data.systemRole(),data.username()==null?null:Accounts.normalize(data.username()),trim(data.firstNames()),trim(data.lastNames()),id);
+        if(data.capabilities()!=null) { var flags=capabilities(data.capabilities());jdbc.update("UPDATE app_user SET can_elaborate=?,can_review=?,can_validate=?,can_approve=? WHERE id=?",flags[0],flags[1],flags[2],flags[3],id); }
         if(!current.get("system_role").equals(data.systemRole()) || (data.username()!=null && !java.util.Objects.equals(current.get("username"),Accounts.normalize(data.username())))) sessions.findByPrincipalName((String)current.get("email")).keySet().forEach(sessions::deleteById);
         audit.record(actor.id(),"USER_PROFILE_UPDATED",id);
     }
     public record UserInput(@NotBlank @Email @Size(max=254) String email,@Size(max=160) String displayName,
         @NotBlank @Pattern(regexp="ADMIN|USER") String systemRole,@NotBlank @Size(max=72) String temporaryPassword,
-        @Pattern(regexp="[a-zA-Z0-9][a-zA-Z0-9._-]{0,99}") String username,@Size(max=80) String firstNames,@Size(max=80) String lastNames) {}
+        @Pattern(regexp="[a-zA-Z0-9][a-zA-Z0-9._-]{0,99}") String username,@Size(max=80) String firstNames,@Size(max=80) String lastNames,
+        @Size(max=4) List<@NotNull @Pattern(regexp="ELABORATE|REVIEW|VALIDATE|APPROVE") String> capabilities) {}
     @PostMapping @Transactional public Map<String,UUID> create(@Valid @RequestBody UserInput data,Principal principal) {
         PasswordService.validate(data.temporaryPassword()); UUID id=UUID.randomUUID();
         String username=data.username()==null?Accounts.defaultUsername(data.email()):Accounts.normalize(data.username());
-        jdbc.update("INSERT INTO app_user(id,email,username,first_names,last_names,display_name,password_hash,system_role) VALUES (?,?,?,?,?,?,?,?)",id,Accounts.normalize(data.email()),username,trim(data.firstNames()),trim(data.lastNames()),displayName(data.displayName(),data.firstNames(),data.lastNames()),encoder.encode(data.temporaryPassword()),data.systemRole());
+        var flags=capabilities(data.capabilities()==null?CAPABILITIES:data.capabilities());
+        jdbc.update("INSERT INTO app_user(id,email,username,first_names,last_names,display_name,password_hash,system_role,can_elaborate,can_review,can_validate,can_approve) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",id,Accounts.normalize(data.email()),username,trim(data.firstNames()),trim(data.lastNames()),displayName(data.displayName(),data.firstNames(),data.lastNames()),encoder.encode(data.temporaryPassword()),data.systemRole(),flags[0],flags[1],flags[2],flags[3]);
         audit.record(accounts.current(principal.getName()).id(),"USER_CREATED",id); return Map.of("id",id);
+    }
+    /** Order: elaborate, review, validate, approve. */
+    private static boolean[] capabilities(List<String> selected) {
+        if(selected.isEmpty()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Seleccione al menos una función para el usuario.");
+        var flags=new boolean[4];for(int i=0;i<4;i++) flags[i]=selected.contains(CAPABILITIES.get(i));return flags;
     }
     private static String trim(String value) { return value==null?null:value.trim(); }
     private static String displayName(String fallback,String first,String last) {

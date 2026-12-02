@@ -14,7 +14,7 @@ interface SigningState {
   signingEnabled: boolean; signingBlockers: { section: string; message: string }[]; signed: SignedArtifact[]
   preparation: { rowVersion: number; pdfHash: string }
 }
-export function AuthorSigning({ targetDocId, artifactId, onSigned, onDirtyChange, onBusyChange, onPreviewChange, onFinish, onResolveSection, onResolveRequirement, documentType = 'T1', disabled = false }: { targetDocId: string; artifactId: string; documentType?: 'T1' | 'T2' | 'T3'; onSigned?: () => void; onFinish?: () => void; onResolveSection?: (section: 'general' | 'content' | 'matrix' | 'attachments') => void; onResolveRequirement?: (section: string) => void; onDirtyChange?: (dirty: boolean) => void; onBusyChange?: (busy: boolean) => void; onPreviewChange?: (signed: SignedArtifact | null, actorSigned: boolean) => void; disabled?: boolean }) {
+export function AuthorSigning({ targetDocId, artifactId, onSigned, onCancelled, onDirtyChange, onBusyChange, onPreviewChange, onFinish, onResolveSection, onResolveRequirement, documentType = 'T1', disabled = false }: { targetDocId: string; artifactId: string; documentType?: 'T1' | 'T2' | 'T3'; onSigned?: () => void; onCancelled?: (message: string) => void; onFinish?: () => void; onResolveSection?: (section: 'general' | 'content' | 'matrix' | 'attachments') => void; onResolveRequirement?: (section: string) => void; onDirtyChange?: (dirty: boolean) => void; onBusyChange?: (busy: boolean) => void; onPreviewChange?: (signed: SignedArtifact | null, actorSigned: boolean) => void; disabled?: boolean }) {
   const path = '/work-plans/' + targetDocId + '/artifacts/' + artifactId + '/signing'
   const operationContext = useRef({ active: false })
   useEffect(() => { const context = { active: true }; operationContext.current = context; return () => { context.active = false } }, [path])
@@ -75,7 +75,9 @@ export function AuthorSigning({ targetDocId, artifactId, onSigned, onDirtyChange
     setBusy(true); setError(''); setNotice('')
     try {
       await api(path + '/' + action, 'POST', action === 'cancel' ? { rowVersion: state.preparation.rowVersion } : undefined)
-      setNotice(action === 'cancel' ? 'Firmas anuladas. El documento vuelve a estar en edición; genere una nueva previsualización para firmar.' : 'Aviso reenviado a ' + next + '.')
+      const message = action === 'cancel' ? 'Firmas anuladas. El documento vuelve a estar en edición; genere una nueva previsualización para firmar.' : 'Aviso reenviado a ' + next + '.'
+      // The parent reloads after a cancellation and may remount this panel, so it owns that confirmation.
+      if (action === 'cancel' && onCancelled) onCancelled(message); else setNotice(message)
       if (action === 'cancel') onSigned?.()
     } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo completar la acción.') }
     finally { setBusy(false); setRefresh(value => value + 1) }

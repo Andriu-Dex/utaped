@@ -17,10 +17,13 @@ import { Icon } from '../shared/Icon'
 import { OrganizationAdministration } from './OrganizationAdministration'
 import { TemplateAdministration } from './TemplateAdministration'
 import { PositionAdministration } from './PositionAdministration'
+import { UserCapabilities } from './UserCapabilities'
+import { ALL_CAPABILITIES, type Capability } from './user-capabilities'
 
 export function Administration({ page, periods, initialGroupId, onChange, onDirtyChange }: { page: AdminPage; periods: import('../shared/api').Period[]; initialGroupId?: string; onChange: () => Promise<void>; onDirtyChange: (dirty: boolean) => void }) {
   const [users, setUsers] = useState<User[]>([]); const [groups, setGroups] = useState<Group[]>([])
   const [error, setError] = useState(''); const [notice, setNotice] = useState(''); const [busy, setBusy] = useState(false)
+  const [createCapabilities, setCreateCapabilities] = useState<Capability[]>(ALL_CAPABILITIES)
   const [memberGroup, setMemberGroup] = useState(initialGroupId ?? ''); const [members, setMembers] = useState<Member[]>([]); const [loadedMemberGroup, setLoadedMemberGroup] = useState('')
   const [dirtyCreates, setDirtyCreates] = useState<string[]>([])
   const [visible, setVisible] = useState(false); const [showCreateUser, setShowCreateUser] = useState(false)
@@ -48,10 +51,11 @@ export function Administration({ page, periods, initialGroupId, onChange, onDirt
     event.preventDefault(); const form = event.currentTarget; setError(''); setNotice(''); setBusy(true)
     const data = Object.fromEntries(new FormData(form))
     if (path === '/admin/periods' && !data.preparationEndsOn) delete data.preparationEndsOn
-    if (path === '/admin/users') { data.displayName = data.firstNames + ' ' + data.lastNames; if (!data.username) delete data.username }
+    const payload: Record<string, unknown> = data
+    if (path === '/admin/users') { data.displayName = data.firstNames + ' ' + data.lastNames; if (!data.username) delete data.username; payload.capabilities = createCapabilities }
     try {
       const target = path === 'membership' ? '/admin/groups/' + data.groupId + '/members' : path
-      await api(target, 'POST', data); if (path === '/admin/users') { setDirectoryQuery(String(data.email)); setMemberSearch(String(data.email)) } form.reset(); if (path === '/admin/users') { setShowCreateUser(false); setVisible(false) } setDirtyCreates(current => current.filter(key => key !== path)); setNotice('Cambios guardados.'); await load(); await onChange()
+      await api(target, 'POST', payload); if (path === '/admin/users') { setDirectoryQuery(String(data.email)); setMemberSearch(String(data.email)) } form.reset(); if (path === '/admin/users') { setShowCreateUser(false); setVisible(false); setCreateCapabilities(ALL_CAPABILITIES) } setDirtyCreates(current => current.filter(key => key !== path)); setNotice('Cambios guardados.'); await load(); await onChange()
     } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo guardar.') } finally { setBusy(false) }
   }
   useEffect(() => {
@@ -86,7 +90,7 @@ export function Administration({ page, periods, initialGroupId, onChange, onDirt
           <h3 style={{ margin: 0 }}>Crear usuario</h3>
           <button type="button" className="secondary" disabled={busy} onClick={async () => {
             if (!dirtyCreates.includes('/admin/users') || (await confirmAction('Hay cambios sin guardar. ¿Cancelar la creación?'))) {
-              setShowCreateUser(false); setVisible(false); setDirtyCreates(keys => keys.filter(key => key !== '/admin/users'))
+              setShowCreateUser(false); setVisible(false); setCreateCapabilities(ALL_CAPABILITIES); setDirtyCreates(keys => keys.filter(key => key !== '/admin/users'))
             }
           }}>
             Cancelar
@@ -100,6 +104,7 @@ export function Administration({ page, periods, initialGroupId, onChange, onDirt
           <label>Correo<input type="email" name="email" required maxLength={254} /></label>
           <label>Identificador de acceso<input name="username" aria-label="Identificador de acceso" maxLength={100} pattern="[a-zA-Z0-9][a-zA-Z0-9._\-]{0,99}" autoCapitalize="none" autoComplete="off" /><small className="field-help">Opcional. Si se deja vacío se deriva del correo; debe ser único.</small></label>
           <label>Permiso del sistema<select name="systemRole"><option value="USER">Usuario</option><option value="ADMIN">Administrador</option></select></label>
+          <UserCapabilities value={createCapabilities} onChange={value => { setCreateCapabilities(value); markCreate('/admin/users') }} />
           <div className="auth-password-field">
             <label htmlFor="admin-temporary-password">Contraseña temporal</label>
             <span className="password-control">
@@ -107,7 +112,7 @@ export function Administration({ page, periods, initialGroupId, onChange, onDirt
               <button type="button" className="icon-button" title={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'} aria-label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'} aria-pressed={visible} onClick={() => setVisible(v => !v)}><Icon name="eye" /></button>
             </span>
           </div>
-          <button disabled={busy}>Crear usuario</button>
+          <button disabled={busy || createCapabilities.length === 0}>Crear usuario</button>
         </form>
       </section>
     )}

@@ -409,3 +409,7 @@ Implementación de cierre explícito `VALIDATED`, distinto de `APPROVED`, conser
 ## Anulación de firmas de elaboración y panel de estado — 2026-12-01
 
 Mientras se recopilan las firmas de elaboración, el responsable ve el estado de cada elaborador (firmó, en turno o en espera) y puede reenviar el aviso a quien tiene el turno, como máximo una vez cada 10 minutos. Puede además reabrir la edición: se anulan todas las firmas de la versión, se conservan en el historial (V51), se avisa por notificación y correo a quienes ya habían firmado y la secuencia empieza de nuevo sobre una nueva previsualización. Solo el responsable puede hacerlo y únicamente con el documento en borrador; un documento en revisión sigue el circuito de devolución existente. [Reporte](docs/reports/2026-12-01-70-author-signature-cancellation.md).
+
+## Funciones de usuario — 2026-12-02
+
+Al crear o editar un usuario, administración indica sus funciones: elaborar, revisar, validar o aprobar; puede marcar varias (V52). Las funciones acotan quién puede ser responsable principal o coelaborador, quién puede elegirse en una etapa por persona de revisión, validación o aprobación (si no tiene la función, la persona aparece deshabilitada y el flujo muestra un bloqueo) y a quién se puede sustituir un participante de revisión. La regla que impide repetir funciones en un mismo documento sigue vigente. Las cuentas existentes e importadas conservan todas las funciones. [Reporte](docs/reports/2026-12-02-71-user-capabilities.md).

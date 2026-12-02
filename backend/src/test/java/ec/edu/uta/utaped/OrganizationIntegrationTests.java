@@ -12,6 +12,7 @@ import org.springframework.web.server.ResponseStatusException;
 class OrganizationIntegrationTests extends WorkPlanIntegrationTests {
     @Autowired OrganizationService organization;
     @Autowired WorkPlanService plans;
+    @Autowired ec.edu.uta.utaped.planning.DocumentAuthors authors;
     UUID scope() {
         openPeriod();var id=organization.createScope("admin@example.invalid",new OrganizationService.ScopeInput(group,period,null));
         organization.member(id,"admin@example.invalid",new OrganizationService.MemberInput(user,"MEMBER","Responsable",true,0L));
@@ -67,6 +68,17 @@ class OrganizationIntegrationTests extends WorkPlanIntegrationTests {
         organization.member(scope,"admin@example.invalid",new OrganizationService.MemberInput(user,"MEMBER","Responsable anterior",false,1L));
         assertEquals(404,assertThrows(ResponseStatusException.class,()->plans.get(plan.id(),"user@example.invalid")).getStatusCode().value());
         assertEquals(1,jdbc.queryForObject("SELECT count(*) FROM work_plan WHERE id=?",Integer.class,plan.id()));
+    }
+    @Test void elaborationFunctionGatesPrincipalAndCoauthorCandidates() {
+        UUID scope=scope();
+        var plan=plans.create("user@example.invalid",new Create(group,period,UUID.randomUUID(),"Plan con funciones",scope));
+        organization.member(scope,"admin@example.invalid",new OrganizationService.MemberInput(outsider,"MEMBER","Revisor del área",true,0L));
+        jdbc.update("UPDATE app_user SET can_elaborate=false WHERE id=?",outsider);
+        assertEquals(400,assertThrows(ResponseStatusException.class,()->organization.principal(scope,"admin@example.invalid",new OrganizationService.PrincipalInput(outsider,1L))).getStatusCode().value());
+        assertTrue(authors.get(plan.id(),"user@example.invalid").candidates().stream().noneMatch(a->a.id().equals(outsider)));
+        assertEquals(400,assertThrows(ResponseStatusException.class,()->authors.save(plan.id(),"user@example.invalid",new ec.edu.uta.utaped.planning.DocumentAuthors.Save(plan.rowVersion(),List.of(outsider)))).getStatusCode().value());
+        jdbc.update("UPDATE app_user SET can_elaborate=true WHERE id=?",outsider);
+        assertTrue(authors.get(plan.id(),"user@example.invalid").candidates().stream().anyMatch(a->a.id().equals(outsider)));
     }
     @Test void memberMayReadButNotEditAndCannotSpoofScopeOrCareer() {
         UUID scope=scope();organization.member(scope,"admin@example.invalid",new OrganizationService.MemberInput(outsider,"MEMBER","Colaborador",true,0L));

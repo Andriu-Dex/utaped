@@ -31,6 +31,7 @@ export function DocumentPreparation({ targetDocId, onBack, documentType = 'T1', 
   const captureSigned = useCallback((value: SignedArtifact | null, actorSigned: boolean) => { if (selected) setSignedView({ artifactId: selected.id, signed: value, actorSigned }) }, [selected])
   const imageKey = (signed?.approvedReviewId ?? signed?.id ?? selected?.id ?? '') + '-' + page
   const [error, setError] = useState(''); const [busy, setBusy] = useState(true); const [imageError, setImageError] = useState(false); const [reload, setReload] = useState(0)
+  const [notice, setNotice] = useState('')
   const [loadedImage, setLoadedImage] = useState(''), [imageAttempt, setImageAttempt] = useState(0)
   useEffect(() => { onPreparedChange?.({ artifact: selected, signed, busy, error }) }, [selected, signed, busy, error, onPreparedChange])
   const label = documentType === 'T1' ? 'Plan' : 'Informe'
@@ -115,6 +116,7 @@ export function DocumentPreparation({ targetDocId, onBack, documentType = 'T1', 
       </>
     )}
     {error && <Toast message={error} onDismiss={() => setError('')} />}
+    {notice && <Toast tone="success" message={notice} onDismiss={() => setNotice('')} />}
     {finalReview && <details className="final-document-options"><summary>Elaboradores, opciones y circuito de revisión</summary>
       {selected && <><SignaturePlacement key={selected.id} current={selected.current} targetDocId={targetDocId} artifactId={selected.id} slots={selected.signatureSlots} disabled={operationBusy || pendingChanges} onEditAuthors={onResolveSection ? () => void navigate(() => onResolveSection('general')) : undefined} /><SignaturePreparation targetDocId={targetDocId} artifactId={selected.id} /></>}
       <FormalSubmission targetDocId={targetDocId} disabled={operationBusy || signingDirty} onDirtyChange={setFormalDirty} onBusyChange={setFormalBusy} onRegistered={() => setReload(n => n + 1)} />
@@ -172,7 +174,7 @@ export function DocumentPreparation({ targetDocId, onBack, documentType = 'T1', 
             <label className="check"><input type="checkbox" checked={reviewedArtifact === selected.id} disabled={signingBusy || signingDirty} onChange={event => setReviewedArtifact(event.target.checked ? selected.id : null)} />He revisado el documento completo y confirmo que está listo para firmar.</label>
             <p className="field-help">La primera firma conserva este contenido. Cuando firmen todos los elaboradores se iniciará la revisión institucional.</p>
           </section>}
-          <AuthorSigning onResolveRequirement={onResolveRequirement && plan?.editable ? section => void navigate(() => onResolveRequirement(section)) : undefined} documentType={documentType} onResolveSection={onResolveSection && plan?.editable ? section => void navigate(() => onResolveSection(section)) : undefined} onFinish={onFinish ? () => void navigate(onFinish) : undefined} key={'sign-' + targetDocId + selected.id} targetDocId={targetDocId} artifactId={selected.id} disabled={sectionsDirty || formalDirty || sectionsBusy || formalBusy || finalReview && reviewedArtifact !== selected.id} onDirtyChange={setSigningDirty} onBusyChange={setSigningBusy} onPreviewChange={captureSigned} onSigned={() => { setReload(n => n + 1) }} />
+          <AuthorSigning onResolveRequirement={onResolveRequirement && plan?.editable ? section => void navigate(() => onResolveRequirement(section)) : undefined} documentType={documentType} onResolveSection={onResolveSection && plan?.editable ? section => void navigate(() => onResolveSection(section)) : undefined} onFinish={onFinish ? () => void navigate(onFinish) : undefined} key={'sign-' + targetDocId + selected.id} targetDocId={targetDocId} artifactId={selected.id} disabled={sectionsDirty || formalDirty || sectionsBusy || formalBusy || finalReview && reviewedArtifact !== selected.id} onDirtyChange={setSigningDirty} onBusyChange={setSigningBusy} onPreviewChange={captureSigned} onCancelled={setNotice} onSigned={() => { setReload(n => n + 1) }} />
         </>
         return actions
       })()}
