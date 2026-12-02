@@ -10,14 +10,33 @@ interface Stage { positionLabel?: string; positionId?: string | null; id: string
 interface Definition { name: string; stages: Stage[]; requiresQuipux?: boolean; completionStatus?: 'APPROVED' | 'VALIDATED' }
 interface Revision { id: string; revisionNumber: number; definition: Definition; configuredBy: string; configuredAt: string }
 interface State { rowVersion: number; groupActive: boolean; draft: Definition; current: Revision | null; revisions: Revision[]; blockers: string[] }
+interface Position { id: string; code: string; name: string; active: boolean }
+type TemplateKind = 'APPROVAL' | 'VALIDATION'
+
+const ACTION_VERBS: Record<string, string> = { REVIEW: 'revisar', VALIDATE: 'validar', APPROVE: 'aprobar' }
+/** Accounts without explicit capability flags keep every function. */
+function capable(user: User, action: string) {
+  return (action === 'APPROVE' ? user.can_approve : action === 'VALIDATE' ? user.can_validate : user.can_review) !== false
+}
+
+/** Starting points from the 2026 meetings; participants stay empty because the official reviewer/approver matrix is pending. */
+function templateDefinition(kind: TemplateKind, positions: Position[], name: string): Definition {
+  const stage = (label: string, action: string, positionCode?: string): Stage => {
+    const position = positions.find(p => p.active && p.code === positionCode)
+    return { id: crypto.randomUUID(), label, action, recipientKind: position ? 'POSITION' : 'PERSON', positionId: position?.id ?? null, positionLabel: position?.name ?? '', assigneeIds: [], groupRole: null, recipientLabel: '', requiresSignature: true }
+  }
+  return kind === 'VALIDATION'
+    ? { name: name || 'Validación interna para trámite externo', completionStatus: 'VALIDATED', requiresQuipux: false, stages: [stage('Validación', 'VALIDATE', 'SUBDEAN')] }
+    : { name: name || 'Revisión y aprobación interna', completionStatus: 'APPROVED', requiresQuipux: false, stages: [stage('Revisión', 'REVIEW'), stage('Aprobación', 'APPROVE')] }
+}
 
 export function WorkflowAdministration({ groups, users, suggestedQuery, onDirtyChange }: { groups: Group[]; users: User[]; suggestedQuery: string; onDirtyChange: (dirty: boolean) => void }) {
   const [group, setGroup] = useState(''); const [type, setType] = useState('T1'); const [state, setState] = useState<State | null>(null)
   const [draft, setDraft] = useState<Definition>({ name: '', stages: [] }); const [error, setError] = useState(''); const [notice, setNotice] = useState(''); const [busy, setBusy] = useState(false)
   const [loadFailed, setLoadFailed] = useState(false), [refresh, setRefresh] = useState(0)
   const [revision, setRevision] = useState<Revision | null>(null)
-  const [positions, setPositions] = useState<{ id: string; name: string; active: boolean }[]>([])
-  useEffect(() => { let active = true; api<{ id: string; name: string; active: boolean }[]>('/admin/positions').then(p => { if (active) setPositions(p) }).catch(e => { if (active) setError(e.message) }); return () => { active = false } }, [])
+  const [positions, setPositions] = useState<Position[]>([])
+  useEffect(() => { let active = true; api<Position[]>('/admin/positions').then(p => { if (active) setPositions(p) }).catch(e => { if (active) setError(e.message) }); return () => { active = false } }, [])
   const [search, setSearch] = useState(''); const [page, setPage] = useState(0); const [options, setOptions] = useState<{ items: User[]; total: number }>({ items: [], total: 0 })
   const [cachedUsers, setKnown] = useState<Record<string, User>>({})
   const known = { ...cachedUsers, ...Object.fromEntries(users.map(u => [u.id, u])) }
@@ -30,6 +49,10 @@ export function WorkflowAdministration({ groups, users, suggestedQuery, onDirtyC
   useEffect(() => { let active = true; if (group) api<State>(path).then(s => { if (active) { setState(s); setDraft(s.draft); setRevision(null); setLoadFailed(false) } }).catch(e => { if (active) { setError(e.message); setLoadFailed(true) } }); return () => { active = false } }, [group, path, refresh])
   async function choose(nextGroup: string, nextType: string) { if (!dirty || (await confirmAction('¿Descartar los cambios del flujo sin guardar?'))) { setGroup(nextGroup); setType(nextType); setState(null); setLoadFailed(false); setError(''); setNotice(''); setRevision(null) } }
   function change(id: string, values: Partial<Stage>) { setDraft(d => ({ ...d, stages: d.stages.map(s => s.id === id ? { ...s, ...values } : s) })); setNotice('') }
+  async function applyTemplate(kind: TemplateKind) {
+    if (draft.stages.length > 0 && !(await confirmAction('La plantilla reemplazará las etapas del borrador. ¿Desea continuar?'))) return
+    setDraft(d => templateDefinition(kind, positions, d.name)); setNotice('')
+  }
   function move(index: number, delta: number) { setDraft(d => { const stages = [...d.stages]; [stages[index], stages[index + delta]] = [stages[index + delta], stages[index]]; return { ...d, stages } }) }
   async function operation(suffix: string, method: string, body?: unknown) {
     setBusy(true); setError(''); setNotice('')
@@ -76,7 +99,18 @@ export function WorkflowAdministration({ groups, users, suggestedQuery, onDirtyC
       <ActionForm label="Editar flujo" dirty={dirty} disabled={busy || !state.groupActive} onCancel={() => setDraft(state.draft)}>
         <form onSubmit={e => { e.preventDefault(); void operation('', 'PUT', { rowVersion: state.rowVersion, definition: draft }) }}>
           <fieldset disabled={busy || !state.groupActive}>
+            <div className="workflow-template-picker" role="group" aria-labelledby="workflow-template-title">
+              <span id="workflow-template-title" className="section-kicker">PLANTILLAS DE PARTIDA</span>
+              <p className="field-help">Cargan el resultado y las etapas habituales. Después complete los participantes de cada etapa y guarde el borrador.</p>
+              <div className="workflow-template-options">
+                <button type="button" className="secondary" onClick={() => void applyTemplate('APPROVAL')}><strong>Comisión — aprobación interna</strong><span>Revisión y Aprobación dentro del sistema.</span></button>
+                <button type="button" className="secondary" onClick={() => void applyTemplate('VALIDATION')}><strong>Coordinación — validación para trámite externo</strong><span>Una Validación interna; la aprobación ocurre fuera del sistema.</span></button>
+              </div>
+            </div>
             <label>Resultado del trámite interno<select value={draft.completionStatus ?? 'APPROVED'} onChange={e => setDraft(d => ({ ...d, completionStatus: e.target.value as 'APPROVED' | 'VALIDATED', requiresQuipux: e.target.value === 'VALIDATED' ? false : d.requiresQuipux }))}><option value="APPROVED">Aprobación interna</option><option value="VALIDATED">Validación interna para trámite externo</option></select></label>
+            <p className="field-help">{draft.completionStatus === 'VALIDATED'
+              ? 'El documento termina «Validado internamente» y se descarga para que otra instancia, como el Consejo Directivo, lo apruebe fuera del sistema. La última etapa debe ser de Validación y no se incluye Aprobación.'
+              : 'El documento termina «Aprobado» dentro del sistema. Use etapas de Revisión y, al final, de Aprobación.'} Antes de la primera etapa firman los elaboradores, en el orden definido por el responsable. Una misma persona no puede elaborar, revisar y aprobar el mismo documento.</p>
             <label>Nombre del flujo<input required maxLength={160} value={draft.name} onChange={e => setDraft(d => ({ ...d, name: e.target.value }))} /></label><label className="check"><input type="checkbox" disabled={draft.completionStatus === 'VALIDATED'} checked={draft.requiresQuipux ?? false} onChange={e => setDraft(d => ({ ...d, requiresQuipux: e.target.checked }))} />Requerir constancia de Quipux después de aprobar</label><p className="field-help">El PDF aprobado se descarga para el trámite externo. La coordinación registra la constancia antes de iniciar ejecución o informes derivados. No hay conexión automática con Quipux.</p>
             {draft.stages.map((s, index) => <section className="card workflow-stage-card" key={s.id} aria-label={'Etapa ' + (index + 1)}>
               <div className="activity-card-header">
@@ -105,9 +139,9 @@ export function WorkflowAdministration({ groups, users, suggestedQuery, onDirtyC
               <label className="check"><input type="checkbox" disabled={s.recipientKind !== 'COLLEGIATE'} checked={s.recipientKind !== 'COLLEGIATE' || s.requiresSignature} onChange={e => change(s.id, { requiresSignature: e.target.checked, assigneeIds: s.assigneeIds })} />Requiere firma personal</label>
               {(s.recipientKind === 'PERSON' || s.recipientKind === 'COLLEGIATE') && <fieldset className="choice-group">
                 <legend>{s.recipientKind === 'COLLEGIATE' && !s.requiresSignature ? 'Persona que registra la decisión del órgano' : 'Participantes de la etapa'}</legend>
-                <p>{s.recipientKind === 'COLLEGIATE' && !s.requiresSignature ? 'Designe una sola persona. Se registrará en auditoría, sin figurar como firmante del órgano.' : 'Seleccione las personas que intervienen secuencialmente en esta etapa.'}</p>
+                <p>{s.recipientKind === 'COLLEGIATE' && !s.requiresSignature ? 'Designe una sola persona. Se registrará en auditoría, sin figurar como firmante del órgano.' : 'Seleccione las personas que intervienen secuencialmente en esta etapa.' + (s.recipientKind === 'PERSON' ? ' Solo pueden elegirse quienes tienen la función de ' + ACTION_VERBS[s.action] + '.' : '')}</p>
                 <div className="choice-chip-grid">
-                  {options.items.map(u => <label className="check choice-chip" key={u.id}><input type="checkbox" checked={s.assigneeIds.includes(u.id)} onChange={e => change(s.id, { assigneeIds: e.target.checked ? [...s.assigneeIds, u.id] : s.assigneeIds.filter(id => id !== u.id) })} />{u.display_name}</label>)}
+                  {options.items.map(u => { const unable = s.recipientKind === 'PERSON' && !capable(u, s.action) && !s.assigneeIds.includes(u.id); return <label className={'check choice-chip' + (unable ? ' is-disabled' : '')} key={u.id} title={unable ? 'Sin la función de ' + ACTION_VERBS[s.action] : undefined}><input type="checkbox" disabled={unable} checked={s.assigneeIds.includes(u.id)} onChange={e => change(s.id, { assigneeIds: e.target.checked ? [...s.assigneeIds, u.id] : s.assigneeIds.filter(id => id !== u.id) })} />{u.display_name}{unable && <span className="sr-only"> · sin la función de {ACTION_VERBS[s.action]}</span>}</label> })}
                   {s.assigneeIds.filter(id => !options.items.some(u => u.id === id)).map(id => <label className="check choice-chip" key={id}><input type="checkbox" checked onChange={() => change(s.id, { assigneeIds: s.assigneeIds.filter(value => value !== id) })} />{known[id]?.display_name ?? id}{known[id]?.active === false && ' · Inactivo'}</label>)}
                 </div>
               </fieldset>}

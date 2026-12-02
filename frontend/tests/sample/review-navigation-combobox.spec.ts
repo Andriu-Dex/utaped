@@ -10,7 +10,7 @@ test('la revisión permanece accesible y la búsqueda exige confirmar la comisi�
   const dialog = page.getByRole('dialog', { name: 'Crear documento', exact: true })
   const input = dialog.getByRole('combobox', { name: 'Comisión o unidad asignada' })
   await input.focus()
-  const first = dialog.getByRole('option').first()
+  const first = dialog.getByRole('listbox').getByRole('option').first()
   const firstId = await first.getAttribute('id')
   await expect(input).toHaveAttribute('aria-activedescendant', firstId!)
   await input.press('Enter')

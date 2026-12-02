@@ -65,7 +65,7 @@ public class DevelopmentSeed implements ApplicationRunner {
                 var career=reference.careers().stream().filter(c -> c.code().equals(code)).findFirst().orElseThrow();
                 UUID scope=group.key().equals("group") && code.equals("TI") ? id("scope") : id("scope-"+group.key()+"-"+code);
                 jdbc.update("INSERT INTO organizational_scope(id,group_id,period_id,career_id,principal_user_id) SELECT ?,?,?,?,? WHERE EXISTS(SELECT 1 FROM academic_period WHERE id=? AND status='ACTIVE' AND workflow_locked_at IS NULL) ON CONFLICT(id) DO NOTHING",scope,groupId,period,careerId(career),id("principal"),period);
-                if (Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM organizational_scope WHERE id=?)",Boolean.class,scope))) seedScope(scope,groupId,period);
+                if (Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM organizational_scope WHERE id=?)",Boolean.class,scope))) seedScope(scope,groupId,period,EXTERNAL_VALIDATION_GROUPS.contains(group.key()));
             }
         }
         // Example positions until the official table of reviewers/approvers per commission is delivered.
@@ -134,7 +134,9 @@ public class DevelopmentSeed implements ApplicationRunner {
             WHERE id=? AND name='Período de desarrollo — Ejemplo' AND status='ACTIVE' AND workflow_locked_at IS NULL AND NOT EXISTS(SELECT 1 FROM work_plan WHERE period_id=?)
             """,reference.periodName(),reference.startsOn(),reference.endsOn(),reference.startsOn(),reference.endsOn(),reference.startsOn(),reference.endsOn(),id("period"),id("period"));
     }
-    private void seedScope(UUID scope, UUID group, UUID period) {
+    /** Example only: units mentioned in the meeting as validated internally and approved outside the system; the official list is pending. */
+    static final Set<String> EXTERNAL_VALIDATION_GROUPS=Set.of("upe","vinculacion","investigacion","tutor");
+    private void seedScope(UUID scope, UUID group, UUID period, boolean externalValidation) {
         for(String role:List.of("principal","coordinator","member")) {
             String membershipRole=role.equals("coordinator")?"COORDINATOR":"MEMBER";
             jdbc.update("INSERT INTO membership(user_id,group_id,membership_role) VALUES (?,?,?) ON CONFLICT DO NOTHING",id(role),group,membershipRole);
@@ -145,9 +147,12 @@ public class DevelopmentSeed implements ApplicationRunner {
         for(String type:List.of("T1","T2","T3")) {
             String suffix=group.equals(id("group")) ? type : group+"-"+type;
             UUID configuration=id("configuration-"+suffix),revision=id("revision-"+suffix);
-            var definition=new Definition("Revisión y aprobación documental — "+type,List.of(
-                new Stage(id("review-stage-"+type),"Revisión documental","REVIEW","PERSON",List.of(id("reviewer")),null,"",true),
-                new Stage(id("approval-stage-"+type),"Aprobación del documento","APPROVE","PERSON",List.of(id("approver")),null,"",true)));
+            var definition=externalValidation
+                ? new Definition("Validación interna para trámite externo — "+type,List.of(
+                    new Stage(id("validation-stage-"+type),"Validación del Subdecanato","VALIDATE","POSITION",List.of(),null,"",true,"Subdecano/a",id("position-SUBDEAN"))),false,"VALIDATED")
+                : new Definition("Revisión y aprobación documental — "+type,List.of(
+                    new Stage(id("review-stage-"+type),"Revisión documental","REVIEW","PERSON",List.of(id("reviewer")),null,"",true),
+                    new Stage(id("approval-stage-"+type),"Aprobación del documento","APPROVE","PERSON",List.of(id("approver")),null,"",true)));
             int created=jdbc.update("INSERT INTO workflow_configuration(id,group_id,document_type,draft) VALUES (?,?,?,?::jsonb) ON CONFLICT(id) DO NOTHING",configuration,group,type,json.writeValueAsString(definition));
             if (created==1) {
                 jdbc.update("INSERT INTO workflow_revision(id,configuration_id,revision_number,definition,actor_id) VALUES (?,?,1,?::jsonb,?)",revision,configuration,json.writeValueAsString(definition),id("admin"));

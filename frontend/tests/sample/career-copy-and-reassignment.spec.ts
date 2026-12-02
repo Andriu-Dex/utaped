@@ -498,6 +498,8 @@ test.describe('Functional closeout: Review Reassignment and Multi-Career Copy', 
       archivedAt: null
     }
 
+    // Mocked general plans: the document router first asks whether the event editor applies.
+    await page.route('**/api/work-plans/*/event', route => route.fulfill({ json: { enabled: false } }))
     await page.route('**/api/work-plans/' + planId, route => {
       if (route.request().method() === 'GET') {
         return route.fulfill({ json: plan })
@@ -602,6 +604,8 @@ test.describe('Functional closeout: Review Reassignment and Multi-Career Copy', 
       rowVersion: 1
     }
 
+    // Mocked general plans: the document router first asks whether the event editor applies.
+    await page.route('**/api/work-plans/*/event', route => route.fulfill({ json: { enabled: false } }))
     await page.route('**/api/work-plans/' + originPlanId, route => route.fulfill({ json: originPlan }))
     await page.route('**/api/work-plans/' + copyDocId1, route => route.fulfill({ json: copiedPlan1 }))
 
@@ -691,6 +695,8 @@ test.describe('Functional closeout: Review Reassignment and Multi-Career Copy', 
     const scopeId = randomUUID()
     let requestKeys: string[] = []
 
+    // Mocked general plans: the document router first asks whether the event editor applies.
+    await page.route('**/api/work-plans/*/event', route => route.fulfill({ json: { enabled: false } }))
     await page.route('**/api/work-plans/' + planId, route => route.fulfill({
       json: {
         id: planId,

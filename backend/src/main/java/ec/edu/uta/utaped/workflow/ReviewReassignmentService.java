@@ -51,8 +51,9 @@ public class ReviewReassignmentService {
               AND NOT EXISTS(SELECT 1 FROM document_author a WHERE a.work_plan_id=? AND a.user_id=u.id)
               AND u.id<>(SELECT teacher_id FROM work_plan WHERE id=?)
               AND u.id<>(SELECT principal_user_id FROM organizational_scope WHERE id=?)
+              AND CASE ? WHEN 'APPROVE' THEN u.can_approve WHEN 'VALIDATE' THEN u.can_validate ELSE u.can_review END
             ORDER BY u.display_name,u.id
-            """,(rs,n)->new Candidate(rs.getObject("id",UUID.class),rs.getString("display_name")),row.get("scope_id"),row.get("actor_id"),row.get("review_id"),row.get("work_plan_id"),row.get("work_plan_id"),row.get("scope_id"));
+            """,(rs,n)->new Candidate(rs.getObject("id",UUID.class),rs.getString("display_name")),row.get("scope_id"),row.get("actor_id"),row.get("review_id"),row.get("work_plan_id"),row.get("work_plan_id"),row.get("scope_id"),row.get("stage_action"));
     }
     @Transactional(readOnly=true) public Options options(UUID task,String email) {
         var row=authorized(task,email,false);

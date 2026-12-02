@@ -401,3 +401,19 @@ F1: prórrogas de evidencias en días hábiles (sin fines de semana ni feriados 
 ## Validación interna para trámite externo — 2026-11-23
 
 Implementación de cierre explícito `VALIDATED`, distinto de `APPROVED`, conservado en el snapshot del flujo. Incluye configuración administrativa, finalización secuencial, descarga autenticada del PDF validado, auditoría, notificación, estados en consulta y contador separado en reportes/CSV. Los artefactos históricos conservan su resultado original; la validación interna no habilita ejecución ni informes reservados a aprobación. Se añadieron el Plan T1 y el Informe T2 de evento, sus editores, los PDF basados en los DOCX oficiales y el correo de turno de firma con reintentos. El alcance confirmado del trámite externo termina en la descarga del PDF validado. [Registro y pendientes](docs/planning/2026-11-23-internal-validation-and-events.md).
+
+## Plantillas de flujo y ayuda en pantalla — 2026-12-01
+
+«Flujos de aprobación» ofrece dos plantillas de partida dentro de «Editar flujo»: «Comisión — aprobación interna» (Revisión y Aprobación) y «Coordinación — validación para trámite externo» (una Validación, asignada al cargo Subdecano/a cuando existe y está activo). Las plantillas reemplazan las etapas del borrador solo tras confirmación y dejan los participantes vacíos, porque la matriz oficial de revisores y aprobadores sigue pendiente; los bloqueos existentes indican qué falta completar. La ayuda contextual explica el resultado del trámite, la firma previa de los elaboradores y la incompatibilidad de funciones. Sin cambios de backend ni de esquema. [Reporte](docs/reports/2026-12-01-69-workflow-templates-and-help.md).
+
+## Anulación de firmas de elaboración y panel de estado — 2026-12-01
+
+Mientras se recopilan las firmas de elaboración, el responsable ve el estado de cada elaborador (firmó, en turno o en espera) y puede reenviar el aviso a quien tiene el turno, como máximo una vez cada 10 minutos. Puede además reabrir la edición: se anulan todas las firmas de la versión, se conservan en el historial (V51), se avisa por notificación y correo a quienes ya habían firmado y la secuencia empieza de nuevo sobre una nueva previsualización. Solo el responsable puede hacerlo y únicamente con el documento en borrador; un documento en revisión sigue el circuito de devolución existente. [Reporte](docs/reports/2026-12-01-70-author-signature-cancellation.md).
+
+## Funciones de usuario — 2026-12-02
+
+Al crear o editar un usuario, administración indica sus funciones: elaborar, revisar, validar o aprobar; puede marcar varias (V52). Las funciones acotan quién puede ser responsable principal o coelaborador, quién puede elegirse en una etapa por persona de revisión, validación o aprobación (si no tiene la función, la persona aparece deshabilitada y el flujo muestra un bloqueo) y a quién se puede sustituir un participante de revisión. La regla que impide repetir funciones en un mismo documento sigue vigente. Las cuentas existentes e importadas conservan todas las funciones. [Reporte](docs/reports/2026-12-02-71-user-capabilities.md).
+
+## Tipo de trámite por grupo y datos de ejemplo — 2026-12-02
+
+La lista de grupos en administración muestra el trámite del Plan de Trabajo de cada grupo: «Aprobación interna», «Validación para trámite externo» o «Sin flujo». En el entorno de desarrollo, cuatro unidades terminan en validación interna por el cargo de ejemplo Subdecano/a: UPE, Vinculación, Investigación y Tutor de seguimiento. Son asignaciones de ejemplo, no reglas institucionales. [Reporte](docs/reports/2026-12-02-72-procedure-type-and-example-validation.md).

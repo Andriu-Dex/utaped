@@ -191,7 +191,7 @@ export function Notifications({ onOpen, onClose }: { onOpen: (target: Notificati
     if (kind === 'DOCUMENT_APPROVED') {
       return { icon: <Icon name="check" size={13} />, className: 'kind-success' }
     }
-    if (kind === 'DOCUMENT_RETURNED' || kind.includes('WARNING') || kind.includes('NEAR')) {
+    if (kind === 'DOCUMENT_RETURNED' || kind === 'AUTHOR_SIGNATURES_CANCELLED' || kind.includes('WARNING') || kind.includes('NEAR')) {
       return { icon: <Icon name="refresh" size={13} />, className: 'kind-warning' }
     }
     if (kind === 'AUTHOR_SIGNATURE_REQUESTED') {

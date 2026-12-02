@@ -21,5 +21,5 @@ export const auditActionLabels: Record<string, string> = {
   PERIOD_ARCHIVE_CUSTODY_DOWNLOADED: 'Copia de custodia descargada', PERIOD_ARCHIVE_CUSTODY_VERIFIED: 'Copia de custodia verificada', PERIOD_DOCUMENTS_PURGED: 'Documentación del período eliminada',
   POSITION_CREATED: 'Cargo institucional creado', POSITION_UPDATED: 'Cargo institucional actualizado', POSITION_ASSIGNED: 'Cargo institucional asignado', POSITION_UNASSIGNED: 'Asignación de cargo retirada', POSITION_HISTORY_PERMISSION_CHANGED: 'Permiso de consulta histórica actualizado',
   HOLIDAY_SUGGESTIONS_REVIEW_REQUESTED: 'Propuesta de feriados solicitada', TEMPORARY_PASSWORD_DELIVERY_FAILED: 'Contraseña temporal no entregada', DEVELOPMENT_DOCUMENTS_CREATED: 'Documentos de ejemplo creados',
-  AUTHOR_SIGNATURE_REQUESTED: 'Firma de coautor solicitada', DOCUMENT_AUTHORS_UPDATED: 'Elaboradores actualizados', INSTITUTIONAL_TEMPLATE_UPDATED: 'Plantilla institucional actualizada', INSTITUTIONAL_TEMPLATE_RESET: 'Plantilla institucional restablecida',
+  AUTHOR_SIGNATURE_REQUESTED: 'Firma de coautor solicitada', AUTHOR_SIGNATURES_CANCELLED: 'Firmas de elaboración anuladas', DOCUMENT_AUTHORS_UPDATED: 'Elaboradores actualizados', INSTITUTIONAL_TEMPLATE_UPDATED: 'Plantilla institucional actualizada', INSTITUTIONAL_TEMPLATE_RESET: 'Plantilla institucional restablecida',
 }

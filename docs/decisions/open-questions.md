@@ -1,5 +1,18 @@
 # Decisiones pendientes y contradicciones
 
+## Decisiones del propietario — 2026-12-01
+
+- **Anulación de firmas de elaboración.** Si el responsable modifica el documento después de que firmó algún elaborador, se anulan las firmas de esa versión y la secuencia se repite. Las firmas anuladas se conservan como historial. Pendiente: que el cliente confirme la regla en la próxima reunión. [Contrato](../api/author-signing.md).
+- **Funciones de usuario (modelo híbrido).** El propietario delegó la decisión técnica. Al crear o editar un usuario se indican sus funciones (elaborar, revisar, validar, aprobar), y puede tener varias. Las funciones solo acotan los candidatos: responsable y coelaboradores, personas de etapas de revisión, validación o aprobación, y sustituciones. La incompatibilidad se sigue comprobando en cada documento: nadie elabora, revisa y aprueba el mismo documento. Las cuentas existentes e importadas conservan todas las funciones para no invalidar asignaciones vigentes. Las etapas por cargo, rol de grupo u órgano colegiado no se filtran, porque la persona se resuelve al ejecutar el flujo. Se descartó un rol único por usuario: en la reunión se dijo que una persona puede revisar y aprobar documentos distintos.
+- **Pendientes que dependen del cliente (fase 5).** No se implementan sin confirmación, porque requieren reglas institucionales que el sistema no debe inventar:
+  - la lista definitiva de unidades que terminan en «Validado por» y quién valida en cada caso. Mientras tanto, el propietario decidió (2026-12-02) asignar ejemplos en el entorno de desarrollo: UPE, Vinculación, Investigación y Tutor de seguimiento validan por el cargo de ejemplo Subdecano/a, y el resto aprueba internamente. Administración lo corrige desde «Flujos de aprobación» cuando lleguen los datos oficiales;
+  - la tabla oficial de revisores y aprobadores por comisión, que permitiría que las plantillas de flujo propongan cargos concretos;
+  - el registro de la resolución externa: el propietario decidió el 2026-11-23 que, por ahora, solo se descarga el PDF validado;
+  - la confirmación de la regla de anulación de firmas.
+
+  Las preguntas están en el [guion de la presentación](../development/live-demo-guide.md).
+- **Ramas.** El propietario indicó entregar las fases de esta etapa en una sola rama, `feature/client-meeting-follow-up`, con un pull request hacia `main`. Para esta entrega reemplaza la convención de PR hacia `develop`.
+
 ## Reunión corregida del 30/10/2026 — revisión del 31/10/2026
 
 El [plan OCT30](../planning/2026-10-30-client-corrections.md) usa la transcripción corregida por el propietario. Firma de todos los participantes **personales** (incluidos varios revisores/aprobadores), nota de matriz siempre presente y editable, autoguardado y correo administrativo son explícitos: no dejarlos como dudas basadas en el TXT automático anterior.

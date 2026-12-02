@@ -33,7 +33,7 @@ public class DocumentAuthors {
     }
     public State get(UUID doc,String email) {
         var plan=plans.get(doc,email);
-        var candidates=plan.scopeId()==null?List.<Author>of():jdbc.query("SELECT u.id,u.display_name,m.position_label FROM scope_member m JOIN app_user u ON u.id=m.user_id WHERE m.scope_id=? AND m.active AND u.active ORDER BY u.display_name,u.id",
+        var candidates=plan.scopeId()==null?List.<Author>of():jdbc.query("SELECT u.id,u.display_name,m.position_label FROM scope_member m JOIN app_user u ON u.id=m.user_id WHERE m.scope_id=? AND m.active AND u.active AND u.can_elaborate ORDER BY u.display_name,u.id",
             (rs,n)->new Author(rs.getObject(1,UUID.class),rs.getString(2),rs.getString(3)),plan.scopeId());
         return new State(plan.rowVersion(),plan.editable(),authors(doc,email),candidates);
     }

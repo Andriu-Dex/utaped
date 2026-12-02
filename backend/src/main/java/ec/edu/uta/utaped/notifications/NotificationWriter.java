@@ -19,6 +19,7 @@ public class NotificationWriter {
             case "ACTIVITY_EXTENSION_GRANTED" -> { recipient=subject;type="WORK_PLAN";title="Prórroga individual concedida";message="Consulte el nuevo plazo personal de su actividad en ejecución."; }
             case "DOCUMENT_ARCHIVED" -> { recipient=subject;type="WORK_PLAN";title="Documento archivado";message="El documento permanece disponible como historial de solo lectura."; }
             case "AUTHOR_SIGNATURE_REQUESTED" -> { recipient=subject;type="WORK_PLAN";title="Documento pendiente de su firma";message="Es su turno como elaborador. Abra el documento y continúe en Firma y Finalización; el contenido ya está congelado."; }
+            case "AUTHOR_SIGNATURES_CANCELLED" -> { recipient=subject;type="WORK_PLAN";title="Firmas de elaboración anuladas";message="El responsable reabrió la edición del documento. Su firma anterior quedó anulada; recibirá un nuevo aviso cuando sea su turno de firmar."; }
             case "REVIEW_TASK_ASSIGNED" -> { recipient=subject;type="WORK_PLAN";title="Documento pendiente de revisión";message="Tiene una etapa activa. Revise el documento firmado en su bandeja de revisión."; }
             case "DOCUMENT_RETURNED" -> { recipient=subject;type="WORK_PLAN";title="Documento devuelto";message="Consulte las observaciones, corrija y firme un nuevo artefacto para la siguiente ronda."; }
             case "DOCUMENT_VALIDATED" -> { recipient=subject;type="WORK_PLAN";title="Documento validado internamente";message="La validación interna ha concluido. Puede descargar el PDF para continuar el trámite externo."; }
@@ -31,6 +32,6 @@ public class NotificationWriter {
         message+=(objectName.isBlank()?"":" Objeto: "+objectName);
         UUID notification=UUID.randomUUID();
         int inserted=jdbc.update("INSERT INTO personal_notification(id,recipient_id,source_event_id,kind,target_type,target_id,title,message) SELECT ?,id,?,?,?,?,?,? FROM app_user WHERE id=? AND active ON CONFLICT(source_event_id,recipient_id) DO NOTHING",notification,event,action,type,target,title,message,recipient);
-        if(inserted>0 && action.equals("AUTHOR_SIGNATURE_REQUESTED"))jdbc.update("INSERT INTO signature_mail_delivery(notification_id) VALUES (?)",notification);
+        if(inserted>0 && (action.equals("AUTHOR_SIGNATURE_REQUESTED") || action.equals("AUTHOR_SIGNATURES_CANCELLED")))jdbc.update("INSERT INTO signature_mail_delivery(notification_id) VALUES (?)",notification);
     }
 }

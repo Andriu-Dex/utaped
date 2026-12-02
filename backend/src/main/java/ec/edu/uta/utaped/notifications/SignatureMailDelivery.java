@@ -24,7 +24,7 @@ public class SignatureMailDelivery {
     @Scheduled(fixedDelayString="${app.notifications.signature-mail-delay-ms:15000}",initialDelayString="${app.notifications.signature-mail-initial-delay-ms:60000}")
     @Transactional public int deliverPending() {
         var pending=jdbc.queryForList("""
-            SELECT d.notification_id,n.target_id,n.message,u.email,u.active
+            SELECT d.notification_id,n.target_id,n.title,n.message,u.email,u.active
             FROM signature_mail_delivery d JOIN personal_notification n ON n.id=d.notification_id
             JOIN app_user u ON u.id=n.recipient_id
             WHERE d.delivered_at IS NULL AND d.available_at<=now() AND d.attempts<8
@@ -37,7 +37,7 @@ public class SignatureMailDelivery {
                 jdbc.update("UPDATE signature_mail_delivery SET delivered_at=now(),last_error_code='RECIPIENT_INACTIVE' WHERE notification_id=?",id);continue;
             }
             var message=new SimpleMailMessage();message.setFrom(from);message.setTo((String)row.get("email"));
-            message.setSubject("UTAPED · Documento pendiente de su firma");
+            message.setSubject("UTAPED · "+row.get("title"));
             message.setText(row.get("message")+"\n\nAbra el documento en UTAPED:\n"+publicUrl+"/?view=documents&doc="+row.get("target_id")+"&step=signing&workspace=documents");
             try {
                 mail.send(message);

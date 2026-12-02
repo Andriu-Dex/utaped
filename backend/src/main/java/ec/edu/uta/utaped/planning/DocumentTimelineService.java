@@ -129,7 +129,7 @@ public class DocumentTimelineService {
 
         // 2. SIGNATURE milestones (Author / Maker signatures)
         var signatures = jdbc.queryForList("""
-            SELECT s.id, COALESCE(s.actor_name, s.signer_name) AS signer_name, s.signed_at, s.signature_order
+            SELECT s.id, COALESCE(s.actor_name, s.signer_name) AS signer_name, s.signed_at, s.signature_order, s.cancelled_at
             FROM signed_document_artifact s
             WHERE s.work_plan_id = ?
             ORDER BY s.signed_at ASC, s.signature_order ASC, s.id ASC
@@ -140,7 +140,7 @@ public class DocumentTimelineService {
                 "signature-" + sig.get("id"),
                 "SIGNATURE",
                 "Firma de elaboración",
-                "Firma electrónica de autor registrada (orden " + (sigOrder + 1) + ").",
+                "Firma electrónica de autor registrada (orden " + (sigOrder + 1) + ")." + (sig.get("cancelled_at") == null ? "" : " Anulada al reabrir la edición."),
                 (String) sig.get("signer_name"),
                 "COMPLETED",
                 null,

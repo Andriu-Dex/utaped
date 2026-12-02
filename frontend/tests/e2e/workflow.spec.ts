@@ -28,6 +28,9 @@ test('versioned workflows preserve history and require explicit recipients', asy
   await page.getByLabel('Apellidos', { exact: true }).fill(String(suffix))
   await page.getByLabel('Correo', { exact: true }).fill('flow-' + suffix + '@example.invalid')
   await page.getByLabel('Contraseña temporal', { exact: true }).fill('E2e-only-temporary-password')
+  const functions = page.getByRole('group', { name: 'Funciones del usuario', exact: true })
+  for (const name of ['Elaborar', 'Validar', 'Aprobar']) await functions.getByLabel(name, { exact: true }).uncheck()
+  await expect(functions.getByLabel('Revisar', { exact: true })).toBeChecked()
   await page.getByRole('button', { name: 'Crear usuario', exact: true }).click()
   await expect(page.getByRole('cell', { name: person, exact: true })).toBeVisible()
   await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Grupos y pertenencias', exact: true }).click()
@@ -75,6 +78,8 @@ test('versioned workflows preserve history and require explicit recipients', asy
   const second = page.getByRole('region', { name: 'Etapa 2', exact: true })
   await second.getByLabel('Nombre de la etapa').fill('Decisión colegiada')
   await second.getByLabel('Acción de la etapa').selectOption('APPROVE')
+  // The account only reviews, so it cannot be chosen for a personal approval stage.
+  await expect(second.getByLabel(person + ' · sin la función de aprobar', { exact: true })).toBeDisabled()
   await second.getByLabel('Destinatario de la etapa').selectOption('COLLEGIATE')
   await second.getByLabel('Nombre del órgano colegiado').fill('Órgano configurado para prueba')
   await expect(second.getByRole('group', { name: 'Persona que registra la decisión del órgano' })).toBeVisible()
@@ -90,7 +95,7 @@ test('versioned workflows preserve history and require explicit recipients', asy
   await page.getByLabel('Historial de configuración').selectOption({ label: '1 · Flujo original ' + suffix })
   await expect(page.getByRole('heading', { name: 'Revisión 1: Flujo original ' + suffix, exact: true })).toBeVisible()
   await page.setViewportSize({ width: 820, height: 1180 })
-  await page.getByRole('heading', { name: 'Plantillas de flujo por grupo', exact: true }).scrollIntoViewIfNeeded()
+  await page.getByRole('heading', { name: 'Revisores, validadores y aprobadores', exact: true }).scrollIntoViewIfNeeded()
   await page.screenshot({ path: 'test-results/workflow-tablet.png', fullPage: true })
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy()
 

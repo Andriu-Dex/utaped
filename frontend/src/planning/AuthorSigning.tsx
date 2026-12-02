@@ -1,6 +1,7 @@
 import { FileInput } from '../shared/FileInput'
 import { ActionForm } from '../shared/ActionForm'
 import { Toast } from '../shared/Toast'
+import { confirmAction } from '../shared/confirm-action'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { api, download } from '../shared/api'
 import { confirmAndSign, type SigningPhase } from '../shared/confirmed-signature'
@@ -9,11 +10,11 @@ import { SignatureChecklist } from './SignatureChecklist'
 
 export interface SignedArtifact { id: string; signerName: string; signedAt: string; pageCount: number; signaturePageIndex: number; actorName?: string; certificateSubject?: string; approvedReviewId?: string }
 interface SigningState {
-  automaticSubmission: boolean; documentState: string; actorSigned: boolean; pendingAuthors: { id: string; name: string; position: string }[]
+  automaticSubmission: boolean; documentState: string; actorSigned: boolean; actorResponsible: boolean; pendingAuthors: { id: string; name: string; position: string }[]
   signingEnabled: boolean; signingBlockers: { section: string; message: string }[]; signed: SignedArtifact[]
   preparation: { rowVersion: number; pdfHash: string }
 }
-export function AuthorSigning({ targetDocId, artifactId, onSigned, onDirtyChange, onBusyChange, onPreviewChange, onFinish, onResolveSection, onResolveRequirement, documentType = 'T1', disabled = false }: { targetDocId: string; artifactId: string; documentType?: 'T1' | 'T2' | 'T3'; onSigned?: () => void; onFinish?: () => void; onResolveSection?: (section: 'general' | 'content' | 'matrix' | 'attachments') => void; onResolveRequirement?: (section: string) => void; onDirtyChange?: (dirty: boolean) => void; onBusyChange?: (busy: boolean) => void; onPreviewChange?: (signed: SignedArtifact | null, actorSigned: boolean) => void; disabled?: boolean }) {
+export function AuthorSigning({ targetDocId, artifactId, onSigned, onCancelled, onDirtyChange, onBusyChange, onPreviewChange, onFinish, onResolveSection, onResolveRequirement, documentType = 'T1', disabled = false }: { targetDocId: string; artifactId: string; documentType?: 'T1' | 'T2' | 'T3'; onSigned?: () => void; onCancelled?: (message: string) => void; onFinish?: () => void; onResolveSection?: (section: 'general' | 'content' | 'matrix' | 'attachments') => void; onResolveRequirement?: (section: string) => void; onDirtyChange?: (dirty: boolean) => void; onBusyChange?: (busy: boolean) => void; onPreviewChange?: (signed: SignedArtifact | null, actorSigned: boolean) => void; disabled?: boolean }) {
   const path = '/work-plans/' + targetDocId + '/artifacts/' + artifactId + '/signing'
   const operationContext = useRef({ active: false })
   useEffect(() => { const context = { active: true }; operationContext.current = context; return () => { context.active = false } }, [path])
@@ -67,6 +68,20 @@ export function AuthorSigning({ targetDocId, artifactId, onSigned, onDirtyChange
     } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo descargar el documento.') }
     finally { setBusy(false) }
   }
+  async function manage(action: 'cancel' | 'reminder') {
+    if (busy || !state) return
+    const next = state.pendingAuthors[0]?.name ?? ''
+    if (action === 'cancel' && !(await confirmAction('Se anularán todas las firmas de elaboración de esta versión y la secuencia comenzará de nuevo. Se avisará a quienes ya firmaron. ¿Reabrir la edición?'))) return
+    setBusy(true); setError(''); setNotice('')
+    try {
+      await api(path + '/' + action, 'POST', action === 'cancel' ? { rowVersion: state.preparation.rowVersion } : undefined)
+      const message = action === 'cancel' ? 'Firmas anuladas. El documento vuelve a estar en edición; genere una nueva previsualización para firmar.' : 'Aviso reenviado a ' + next + '.'
+      // The parent reloads after a cancellation and may remount this panel, so it owns that confirmation.
+      if (action === 'cancel' && onCancelled) onCancelled(message); else setNotice(message)
+      if (action === 'cancel') onSigned?.()
+    } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo completar la acción.') }
+    finally { setBusy(false); setRefresh(value => value + 1) }
+  }
   const signed = state?.signed[0]
   const collectingSignatures = state?.documentState === 'DRAFT' && state.pendingAuthors.length > 0
   useEffect(() => { if (state) onPreviewChange?.(signed ?? null, state.actorSigned) }, [state, signed, onPreviewChange])
@@ -82,7 +97,19 @@ export function AuthorSigning({ targetDocId, artifactId, onSigned, onDirtyChange
     {error && <Toast message={error} />}{notice && <Toast tone="success" message={notice} />}
     {!state ? (error ? <button type="button" className="secondary" disabled={busy || disabled} onClick={() => { setError(''); setRefresh(value => value + 1) }}>Reintentar requisitos de firma</button> : <p role="status">Consultando requisitos de firma…</p>) : <>
       {signed && state.pendingAuthors.length > 0 && <p className="field-help">Recopilando firmas de elaboradores. El contenido está bloqueado; la revisión empezará al completar todas las firmas.</p>}
-      {state.pendingAuthors.length > 0 && <p role="status">Pendientes de firma: {state.pendingAuthors.map(person => person.name).join(' → ')}.</p>}
+      {collectingSignatures && signed && <div className="author-signature-status">
+        <span className="section-kicker">ESTADO DE FIRMAS DE ELABORACIÓN</span>
+        <ol aria-label="Estado de firmas de elaboración">
+          {[...state.signed].reverse().map(signature => <li key={signature.id}><span className="status-badge status-approved">Firmó</span>{signature.actorName ?? signature.signerName}<small>{new Date(signature.signedAt).toLocaleString('es-EC')}</small></li>)}
+          {state.pendingAuthors.map((person, index) => <li key={person.id}><span className={'status-badge ' + (index === 0 ? 'status-in_review' : 'status-draft')}>{index === 0 ? 'En turno' : 'En espera'}</span>{person.name}</li>)}
+        </ol>
+        {state.actorResponsible && <div className="review-actions">
+          {state.actorSigned && <button type="button" className="secondary" disabled={busy || disabled} onClick={() => void manage('reminder')}><Icon name="refresh" size={16} />Reenviar aviso a {state.pendingAuthors[0].name}</button>}
+          <button type="button" className="danger" disabled={busy || disabled} onClick={() => void manage('cancel')}><Icon name="edit" size={16} />Reabrir edición y anular firmas</button>
+        </div>}
+        {state.actorResponsible && <p className="field-help">Si necesita corregir el contenido, reabra la edición: las firmas de esta versión se anulan, quedan en el historial y todos vuelven a firmar en el mismo orden.</p>}
+      </div>}
+      {state.pendingAuthors.length > 0 && !(collectingSignatures && signed) && <p role="status">Pendientes de firma: {state.pendingAuthors.map(person => person.name).join(' → ')}.</p>}
       {collectingSignatures && !state.actorSigned && <SignatureChecklist documentType={documentType} onResolveRequirement={onResolveRequirement} signing blockers={state.signingBlockers} onResolve={onResolveSection} disabled={busy || dirty} />}
       {collectingSignatures && !state.actorSigned && <ActionForm label="Preparar firma" dirty={dirty} onCancel={() => markPending(false)} disabled={busy || disabled || !state.signingEnabled}><form onChangeCapture={() => markPending(true)} onResetCapture={() => markPending(false)} onSubmit={event => void sign(event)}><fieldset disabled={busy || disabled || !state.signingEnabled}>
         <label>Certificado personal (.p12/.pfx)<FileInput name="certificate" accept=".p12,.pfx" required /></label>

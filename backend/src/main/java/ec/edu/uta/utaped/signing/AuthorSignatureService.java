@@ -23,7 +23,7 @@ import ec.edu.uta.utaped.workflow.ReviewService;
 public class AuthorSignatureService {
     public record Signed(UUID id,UUID artifactId,String signerName,String inputHash,String outputHash,OffsetDateTime signedAt,
         int pageCount,int signaturePageIndex,String identityCheck,String issuerChainCheck,String revocationCheck,UUID actorId,String actorName,String certificateSubject,String certificateFingerprint) {}
-    public record State(SignaturePreparation preparation,boolean signingEnabled,List<Blocker> signingBlockers,List<Signed> signed,boolean automaticSubmission,String documentState,List<ec.edu.uta.utaped.planning.DocumentAuthors.Author> pendingAuthors,boolean actorSigned) {}
+    public record State(SignaturePreparation preparation,boolean signingEnabled,List<Blocker> signingBlockers,List<Signed> signed,boolean automaticSubmission,String documentState,List<ec.edu.uta.utaped.planning.DocumentAuthors.Author> pendingAuthors,boolean actorSigned,boolean actorResponsible) {}
     private final JdbcTemplate jdbc;private final Accounts accounts;
     private final ArtifactService artifacts;private final WorkPlanService plans;private final StoredFiles files;private final AuditService audit;
     private final boolean allowHttp;private final Semaphore operations=new Semaphore(1);
@@ -50,7 +50,7 @@ public class AuthorSignatureService {
         blockers.addAll(reviews.submissionBlockers(doc,artifact,email));
         String hash=signed.isEmpty()?preparation.pdfHash():signed.getFirst().outputHash();
         preparation=new SignaturePreparation(preparation.targetDocId(),preparation.artifactId(),plan.rowVersion(),hash,preparation.artifactCurrent(),preparation.workflow(),preparation.mechanism(),blockers.isEmpty(),List.copyOf(blockers));
-        return new State(preparation,blockers.isEmpty(),List.copyOf(blockers),signed,plan.scopeId()!=null,plan.documentState(),pending,signed.stream().anyMatch(signature->signature.actorId().equals(actor.id())));
+        return new State(preparation,blockers.isEmpty(),List.copyOf(blockers),signed,plan.scopeId()!=null,plan.documentState(),pending,signed.stream().anyMatch(signature->signature.actorId().equals(actor.id())),actor.id().equals(plan.teacherId()));
     }
     private Snapshot frozen(UUID doc,UUID artifact) {
         return jdbc.query("SELECT snapshot::text FROM document_artifact WHERE work_plan_id=? AND id=?",(rs,n)->tools.jackson.databind.json.JsonMapper.builder().build().readValue(rs.getString(1),Snapshot.class),doc,artifact).getFirst();
@@ -61,7 +61,7 @@ public class AuthorSignatureService {
         plans.get(doc,email);
         var source=artifacts.list(doc,email).stream().filter(a->a.id().equals(artifact)).findFirst()
             .orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Artefacto no disponible."));
-        return jdbc.query("SELECT s.*,f.page_count FROM signed_document_artifact s JOIN stored_file f ON f.id=s.file_id WHERE s.work_plan_id=? AND s.artifact_id=? ORDER BY s.signature_order DESC,s.signed_at DESC",
+        return jdbc.query("SELECT s.*,f.page_count FROM signed_document_artifact s JOIN stored_file f ON f.id=s.file_id WHERE s.work_plan_id=? AND s.artifact_id=? AND s.cancelled_at IS NULL ORDER BY s.signature_order DESC,s.signed_at DESC",
             (rs,n)->new Signed(rs.getObject("id",UUID.class),artifact,rs.getString("signer_name"),rs.getString("input_hash"),rs.getString("output_hash"),rs.getObject("signed_at",OffsetDateTime.class),rs.getInt("page_count"),
                 signaturePage(source,rs.getObject("actor_id",UUID.class)),(rs.getString("certificate_fingerprint")==null?"ADMINISTRATIVE_CERTIFICATE_PIN":"CERTIFICATE_PROVIDED"),"NOT_CHECKED","NOT_CHECKED",rs.getObject("actor_id",UUID.class),rs.getString("actor_name"),rs.getString("certificate_subject"),rs.getString("certificate_fingerprint")),doc,artifact);
     }
@@ -115,6 +115,35 @@ public class AuthorSignatureService {
             else audit.record(actor.id(),"AUTHOR_SIGNATURE_REQUESTED",doc,state.pendingAuthors().get(1).id());return list(doc,artifact,email).getFirst();
         } catch(java.nio.charset.CharacterCodingException e) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Contraseña con codificación no válida."); }
         finally { if(body!=null) Arrays.fill(body,(byte)0);if(password!=null) Arrays.fill(password,'\0');if(container!=null) Arrays.fill(container,(byte)0); }
+    }
+    /** The responsible reopens editing: every active author signature is cancelled and the sequence restarts on a new preview. */
+    @Transactional
+    public void cancel(UUID doc,UUID artifact,String email,long rowVersion) {
+        var actor=accounts.current(email);var plan=plans.lock(doc,email);
+        if(!actor.id().equals(plan.teacherId())) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Solo el responsable puede reabrir la edición.");
+        if(!"SIGNED".equals(plan.readOnlyReason())) throw new ResponseStatusException(HttpStatus.CONFLICT,"El documento no está recopilando firmas de elaboración.");
+        if(rowVersion!=plan.rowVersion()) throw new ResponseStatusException(HttpStatus.CONFLICT,"El documento cambió. Actualice el estado de firma.");
+        // Only the artifact of the current version qualifies; signatures of earlier rounds are conserved evidence.
+        var signers=jdbc.queryForList("UPDATE signed_document_artifact s SET cancelled_at=now(),cancelled_by=? FROM document_artifact a WHERE a.id=s.artifact_id AND a.work_plan_id=s.work_plan_id AND a.source_row_version=? AND s.work_plan_id=? AND s.artifact_id=? AND s.cancelled_at IS NULL RETURNING s.actor_id",UUID.class,actor.id(),plan.rowVersion(),doc,artifact);
+        if(signers.isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT,"No hay firmas vigentes en este artefacto.");
+        // A new row version invalidates the frozen artifact, so the next sequence starts from a fresh preview.
+        jdbc.update("UPDATE work_plan SET row_version=row_version+1,updated_at=now() WHERE id=?",doc);
+        var others=signers.stream().filter(id->!id.equals(actor.id())).distinct().toList();
+        if(others.isEmpty()) audit.record(actor.id(),"AUTHOR_SIGNATURES_CANCELLED",doc);
+        else others.forEach(signer->audit.record(actor.id(),"AUTHOR_SIGNATURES_CANCELLED",doc,signer));
+    }
+    /** Resends the turn notice to the next pending elaborator; throttled to avoid repeated mail. */
+    @Transactional
+    public void remind(UUID doc,UUID artifact,String email,boolean secure) {
+        var actor=accounts.current(email);var plan=plans.lock(doc,email);
+        if(!actor.id().equals(plan.teacherId())) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Solo el responsable puede reenviar el aviso.");
+        var state=state(doc,artifact,email,secure);
+        if(!"DRAFT".equals(state.documentState()) || state.signed().isEmpty() || state.pendingAuthors().isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT,"No hay una firma de elaboración pendiente.");
+        var next=state.pendingAuthors().getFirst().id();
+        if(next.equals(actor.id())) throw new ResponseStatusException(HttpStatus.CONFLICT,"La firma pendiente es la suya.");
+        if(Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM audit_event WHERE action='AUTHOR_SIGNATURE_REQUESTED' AND target_id=? AND subject_user_id=? AND occurred_at>now()-interval '10 minutes')",Boolean.class,doc,next)))
+            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,"Ya se envió un aviso hace menos de 10 minutos.");
+        audit.record(actor.id(),"AUTHOR_SIGNATURE_REQUESTED",doc,next);
     }
     private UUID signedFile(UUID doc,UUID signedId,String email) {
         plans.get(doc,email);

@@ -20,6 +20,11 @@ public class WorkflowService {
     private void admin(String email) { if(!accounts.current(email).systemRole().equals("ADMIN")) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Solo administración puede configurar flujos."); }
     private boolean group(UUID id) { return jdbc.query("SELECT active FROM institutional_group WHERE id=?",(rs,n)->rs.getBoolean(1),id).stream().findFirst().orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Grupo no disponible.")); }
     private void type(String type) { if(!Set.of("T1","T2","T3").contains(type)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Tipo documental no disponible."); }
+    private static final Map<String,String> ACTION_NAMES=Map.of("REVIEW","revisar","VALIDATE","validar","APPROVE","aprobar");
+    private boolean capable(UUID user,String action) {
+        String column=switch(action) { case "APPROVE" -> "can_approve";case "VALIDATE" -> "can_validate";default -> "can_review"; };
+        return jdbc.queryForList("SELECT "+column+" FROM app_user WHERE id=?",Boolean.class,user).stream().anyMatch(Boolean.TRUE::equals);
+    }
     private List<String> blockers(UUID groupId,Definition definition) {
         var result=new ArrayList<String>();var ids=new HashSet<UUID>();
         if(definition.stages().isEmpty()) result.add("Agregue al menos una etapa.");
@@ -39,7 +44,10 @@ public class WorkflowService {
                     if(stage.positionId()==null || !recipients.isEmpty() || stage.groupRole()!=null || !stage.recipientLabel().isBlank()) result.add(stage.label()+": seleccione un cargo institucional, sin personas, rol ni órgano colegiado.");
                     else if(jdbc.queryForObject("SELECT count(*) FROM institutional_position WHERE id=? AND active",Integer.class,stage.positionId())==0) result.add(stage.label()+": el cargo seleccionado no está activo.");
                 }
-                case "PERSON" -> { if(recipients.isEmpty() || stage.groupRole()!=null || !stage.recipientLabel().isBlank()) result.add(stage.label()+": seleccione personas, sin rol ni órgano colegiado."); }
+                case "PERSON" -> {
+                    if(recipients.isEmpty() || stage.groupRole()!=null || !stage.recipientLabel().isBlank()) result.add(stage.label()+": seleccione personas, sin rol ni órgano colegiado.");
+                    else for(var user:recipients) if(!capable(user,stage.action())) result.add(stage.label()+": "+jdbc.queryForObject("SELECT display_name FROM app_user WHERE id=?",String.class,user)+" no tiene la función de "+ACTION_NAMES.get(stage.action())+".");
+                }
                 case "GROUP_ROLE" -> {
                     if(stage.groupRole()==null || !recipients.isEmpty() || !stage.recipientLabel().isBlank()) result.add(stage.label()+": seleccione un rol de pertenencia, sin personas ni órgano colegiado.");
                     else if(jdbc.queryForObject("SELECT count(*) FROM membership m JOIN app_user u ON u.id=m.user_id WHERE m.group_id=? AND m.membership_role=? AND u.active",Integer.class,groupId,stage.groupRole())==0) result.add(stage.label()+": el rol no tiene integrantes activos.");
