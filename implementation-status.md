@@ -433,3 +433,7 @@ Guías del siguiente paso en firma, Mi organización, lista y creación de docum
 ## Revisión de usabilidad de administración — 2026-12-02
 
 Selección por tarjetas y período vigente preseleccionado, jerarquía de acciones en Feriados y Auditoría, títulos de sección e íconos de navegación coherentes, y ajustes en Usuarios, Cargos, Períodos y Carreras. [Reporte](docs/reports/2026-12-02-76-administration-usability.md).
+
+## Rediseño visual: inicio, barra lateral y perfil — 2026-12-02
+
+Inicio en dos columnas con fases del período, cuenta en la barra lateral con nombre corto y vista «Mi perfil» (datos, contraseña, funciones y grupos). [Reporte](docs/reports/2026-12-02-77-home-sidebar-and-profile.md).

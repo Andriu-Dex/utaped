@@ -97,7 +97,7 @@ export function Access({ onLogin }: { onLogin: (account: Account) => void }) {
   </main>
 }
 
-export function ChangePassword({ temporary, onComplete }: { temporary: boolean; onComplete: () => void }) {
+export function ChangePassword({ temporary, onComplete, embedded = false }: { temporary: boolean; onComplete: () => void; embedded?: boolean }) {
   const [error, setError] = useState(''); const [busy, setBusy] = useState(false)
   const [visibleCurrent, setVisibleCurrent] = useState(false)
   const [visibleNew, setVisibleNew] = useState(false)
@@ -109,10 +109,7 @@ export function ChangePassword({ temporary, onComplete }: { temporary: boolean; 
     try { await api('/auth/change-password', 'POST', { currentPassword: data.get('currentPassword'), newPassword: data.get('newPassword') }); await refreshCsrf(); onComplete() }
     catch (e) { setError(e instanceof Error ? e.message : 'No se pudo guardar.') } finally { setBusy(false) }
   }
-  return <div className="security-pane"><section className="card animate-reveal security-card">
-    <div className="section-heading"><span className="section-icon"><Icon name="lock" /></span><div><span className="section-kicker">SEGURIDAD DE LA CUENTA</span><h2>{temporary ? 'Acceso temporal' : 'Contraseña'}</h2></div></div>
-    <p className="muted" style={{ marginTop: 12 }}>{temporary ? 'Cambie su contraseña temporal para continuar. Use al menos 12 caracteres.' : 'Actualice su contraseña. Al guardar se cerrarán sus sesiones activas.'}</p>
-    <form onSubmit={submit} style={{ marginTop: 24 }}><fieldset disabled={busy}>
+  const form = <form onSubmit={submit} style={{ marginTop: embedded ? 0 : 24 }}><fieldset disabled={busy}>
       <div className="auth-password-field">
         <label htmlFor="current-password">Contraseña actual</label>
         <span className="password-control">
@@ -138,5 +135,10 @@ export function ChangePassword({ temporary, onComplete }: { temporary: boolean; 
       {error && <Toast message={error} onDismiss={() => setError('')} />}
       <button style={{ width: '100%', marginTop: 18 }} disabled={busy}>{busy ? 'Guardando…' : 'Guardar contraseña'}<Icon name="check" size={18} /></button>
     </fieldset></form>
+  if (embedded) return form
+  return <div className="security-pane"><section className="card animate-reveal security-card">
+    <div className="section-heading"><span className="section-icon"><Icon name="lock" /></span><div><span className="section-kicker">SEGURIDAD DE LA CUENTA</span><h2>{temporary ? 'Acceso temporal' : 'Contraseña'}</h2></div></div>
+    <p className="muted" style={{ marginTop: 12 }}>{temporary ? 'Cambie su contraseña temporal para continuar. Use al menos 12 caracteres.' : 'Actualice su contraseña. Al guardar se cerrarán sus sesiones activas.'}</p>
+    {form}
   </section></div>
 }

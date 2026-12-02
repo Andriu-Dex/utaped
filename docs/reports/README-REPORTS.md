@@ -4,6 +4,7 @@ Crear Markdown nuevo por entrega: YYYY-MM-DD-NN-description.md. No restaurar rep
 
 Contenido: objetivo, cambios, fuentes, validaciones ejecutadas, pendientes y alcance.
 
+- [2026-12-02 — Rediseño visual: inicio, barra lateral y perfil](2026-12-02-77-home-sidebar-and-profile.md).
 - [2026-12-02 — Revisión de usabilidad: administración](2026-12-02-76-administration-usability.md).
 - [2026-12-02 — Revisión de usabilidad: guía del siguiente paso](2026-12-02-75-usability-guidance.md).
 - [2026-12-02 — Vista continua del documento y código de verificación](2026-12-02-74-continuous-preview-and-captcha.md).

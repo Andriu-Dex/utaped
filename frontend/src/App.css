@@ -899,3 +899,10 @@ tbody tr.row-selected { background: var(--blue-100) !important; }
 .sidebar-group-account { margin-top: auto; padding-top: 12px; }
 .nav-count { margin-left: auto; min-width: 22px; padding: 1px 7px; border-radius: 999px; background: var(--teal-600, #0f8f7d); color: #fff; font-size: .72rem; font-weight: 700; text-align: center; }
 .primary-nav button:has(.nav-count) .nav-active-dot { margin-left: 8px; }
+/* The account block opens the profile. */
+button.sidebar-account { width: 100%; background: transparent; color: inherit; text-align: left; border: 0; border-top: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; cursor: pointer; font: inherit; box-shadow: none; }
+button.sidebar-account:hover:not(:disabled), button.sidebar-account[aria-current='page'] { background: rgba(255, 255, 255, 0.07); }
+button.sidebar-account:disabled { cursor: default; opacity: 1; }
+button.sidebar-account > svg { margin-left: auto; flex-shrink: 0; color: #8fb3cf; }
+.sidebar-account small.sidebar-account-hint { background: transparent; border: 0; padding: 0; color: #8fb3cf; }
+.shell.sidebar-collapsed button.sidebar-account > svg { display: none; }

@@ -18,6 +18,17 @@ class OrganizationIntegrationTests extends WorkPlanIntegrationTests {
         organization.member(id,"admin@example.invalid",new OrganizationService.MemberInput(user,"MEMBER","Responsable",true,0L));
         organization.principal(id,"admin@example.invalid",new OrganizationService.PrincipalInput(user,0L));return id;
     }
+    @Test void profileListsOnlyTheSignedInAccountsFunctionsAndScopes() throws Exception {
+        scope();jdbc.update("UPDATE app_user SET can_approve=false WHERE email='user@example.invalid'");
+        Browser owner=new Browser(),outsiderBrowser=new Browser(),anonymous=new Browser();
+        owner.login("user@example.invalid",PASSWORD);outsiderBrowser.login("other@example.invalid",PASSWORD);
+        assertEquals(401,anonymous.request("GET","/api/auth/profile",null,false).statusCode());
+        var own=owner.request("GET","/api/auth/profile",null,false);assertEquals(200,own.statusCode());
+        assertEquals(Boolean.FALSE,com.jayway.jsonpath.JsonPath.read(own.body(),"$.capabilities.approve"));
+        assertEquals(Boolean.TRUE,com.jayway.jsonpath.JsonPath.read(own.body(),"$.capabilities.elaborate"));
+        assertEquals("PRINCIPAL",com.jayway.jsonpath.JsonPath.read(own.body(),"$.scopes[0].role"));
+        assertEquals(0,(int)com.jayway.jsonpath.JsonPath.read(outsiderBrowser.request("GET","/api/auth/profile",null,false).body(),"$.scopes.length()"));
+    }
     @Test void scopedCreationProvidesCanonicalDefaultTitleAndStableRetryWithoutAClientTitle() throws Exception {
         UUID scope=scope(),key=UUID.randomUUID();Browser owner=new Browser();owner.login("user@example.invalid",PASSWORD);
         String expected="Plan de Trabajo: "+jdbc.queryForObject("SELECT name FROM institutional_group WHERE id=?",String.class,group);
