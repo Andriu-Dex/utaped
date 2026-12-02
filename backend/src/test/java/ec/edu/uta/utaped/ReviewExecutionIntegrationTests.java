@@ -364,6 +364,11 @@ class ReviewExecutionIntegrationTests extends DocumentIntegrationTests {
         assertEquals(List.of(user,coauthor,thirdAuthor),restart.pendingAuthors().stream().map(a->a.id()).toList());
         signatures.sign(id,fresh.id(),email,version(),restart.preparation().pdfHash(),UUID.randomUUID(),signingBody(authorFixture,"Test-only-signing-password"),true);
         assertEquals(1,signatures.list(id,fresh.id(),email).size());
+        // Active signatures of an earlier artifact (as in a previous review round) are evidence: a stale artifact id cannot cancel them.
+        jdbc.update("UPDATE signed_document_artifact SET cancelled_at=NULL,cancelled_by=NULL WHERE artifact_id=?",artifact);
+        assertEquals(409,assertThrows(ResponseStatusException.class,()->signatures.cancel(id,artifact,email,version())).getStatusCode().value());
+        assertEquals(0,jdbc.queryForObject("SELECT count(*) FROM signed_document_artifact WHERE artifact_id=? AND cancelled_at IS NOT NULL",Integer.class,artifact));
+        assertEquals(1,signatures.list(id,fresh.id(),email).size());
     }
     @Test void coauthorsSignSequentiallyAndOnlyTheLastSignatureStartsReview() throws Exception {
         multipleAuthors=true;UUID review=submit(false);

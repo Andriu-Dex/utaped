@@ -123,7 +123,8 @@ public class AuthorSignatureService {
         if(!actor.id().equals(plan.teacherId())) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Solo el responsable puede reabrir la edición.");
         if(!"SIGNED".equals(plan.readOnlyReason())) throw new ResponseStatusException(HttpStatus.CONFLICT,"El documento no está recopilando firmas de elaboración.");
         if(rowVersion!=plan.rowVersion()) throw new ResponseStatusException(HttpStatus.CONFLICT,"El documento cambió. Actualice el estado de firma.");
-        var signers=jdbc.queryForList("UPDATE signed_document_artifact SET cancelled_at=now(),cancelled_by=? WHERE work_plan_id=? AND artifact_id=? AND cancelled_at IS NULL RETURNING actor_id",UUID.class,actor.id(),doc,artifact);
+        // Only the artifact of the current version qualifies; signatures of earlier rounds are conserved evidence.
+        var signers=jdbc.queryForList("UPDATE signed_document_artifact s SET cancelled_at=now(),cancelled_by=? FROM document_artifact a WHERE a.id=s.artifact_id AND a.work_plan_id=s.work_plan_id AND a.source_row_version=? AND s.work_plan_id=? AND s.artifact_id=? AND s.cancelled_at IS NULL RETURNING s.actor_id",UUID.class,actor.id(),plan.rowVersion(),doc,artifact);
         if(signers.isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT,"No hay firmas vigentes en este artefacto.");
         // A new row version invalidates the frozen artifact, so the next sequence starts from a fresh preview.
         jdbc.update("UPDATE work_plan SET row_version=row_version+1,updated_at=now() WHERE id=?",doc);
