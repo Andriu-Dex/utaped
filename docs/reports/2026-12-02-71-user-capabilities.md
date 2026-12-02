@@ -19,6 +19,7 @@ En la última reunión se pidió que, al crear un usuario, administración indiq
 
 ## Validaciones ejecutadas
 
+- Suite completa del backend tras reiniciar Docker: 427 pruebas, sin fallos.
 - Backend, en PostgreSQL aislado: `WorkflowIntegrationTests`, `OrganizationIntegrationTests` y `ReviewReassignmentIntegrationTests` pasaron (76 pruebas). Las dos pruebas nuevas comprueban:
   - las funciones por defecto, el alta y la edición, y el rechazo de un alta sin funciones;
   - el bloqueo del flujo cuando falta la función;
