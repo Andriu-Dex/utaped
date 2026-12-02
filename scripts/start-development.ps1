@@ -78,7 +78,9 @@ BEGIN
     END IF;
     SELECT string_agg(format('public.%I', tablename), ',') INTO targets
     FROM pg_tables
-    WHERE schemaname = 'public' AND tablename NOT IN ('app_user', 'flyway_schema_history');
+    -- Reference rows inserted by migrations (V23, V34, V41) are not recreated by the seed.
+    WHERE schemaname = 'public' AND tablename NOT IN ('app_user', 'flyway_schema_history',
+        'institutional_unit', 'academic_career', 'institutional_document_template');
     IF targets IS NOT NULL THEN
         EXECUTE 'TRUNCATE TABLE ' || targets || ' CASCADE';
     END IF;
