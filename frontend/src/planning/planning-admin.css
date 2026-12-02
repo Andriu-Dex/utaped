@@ -55,3 +55,10 @@
   border-color: #ff9ca8 !important;
   color: #ffb9c4 !important;
 }
+
+.admin-subsection { padding: 20px 0 4px; border-top: 1px solid var(--border); margin-top: 20px; }
+.admin-subsection h4 { margin: 0 0 4px; font-size: 1.02rem; color: var(--text); }
+.admin-subsection > p.muted { margin: 0; }
+.admin-subsection .action-form { margin: 14px 0 16px; }
+:root[data-theme='dark'] .admin-subsection { border-color: #244360; }
+:root[data-theme='dark'] .admin-subsection h4 { color: #e2e8f0; }

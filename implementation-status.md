@@ -429,3 +429,7 @@ La previsualización muestra todas las páginas seguidas, con la barra de págin
 ## Revisión de usabilidad — 2026-12-02
 
 Guías del siguiente paso en firma, Mi organización, lista y creación de documentos, matriz e inicio; ajustes visuales menores. [Reporte](docs/reports/2026-12-02-75-usability-guidance.md).
+
+## Revisión de usabilidad de administración — 2026-12-02
+
+Selección por tarjetas y período vigente preseleccionado, jerarquía de acciones en Feriados y Auditoría, títulos de sección e íconos de navegación coherentes, y ajustes en Usuarios, Cargos, Períodos y Carreras. [Reporte](docs/reports/2026-12-02-76-administration-usability.md).

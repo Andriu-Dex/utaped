@@ -45,8 +45,12 @@ export function AuditViewer({ targetDocId, onBack }: { targetDocId?: string; onB
       )}
       <div className="section-heading-icon" aria-hidden="true"><Icon name="eye" size={24} /></div>
       <div>
-        <h2>{targetDocId ? 'Historial del documento' : 'Auditoría administrativa'}</h2>
+        <h2>{targetDocId ? 'Historial del documento' : 'Registro de acciones'}</h2>
         <p className="muted">Registro de acciones realizadas. No representa firmas, aprobaciones ni una nueva versión formal del documento.</p>
+      </div>
+      <div className="audit-heading-actions">
+        <button type="button" className="secondary" disabled={busy} onClick={() => setReload(n => n + 1)}><Icon name="refresh" size={16} />Actualizar historial</button>
+        {!targetDocId && <button type="button" className="secondary" title="Incluye todos los resultados filtrados, no solo la página visible. Los valores con apariencia de fórmula se exportan como texto." disabled={busy || exporting || !result?.total} onClick={() => void exportCsv()}><Icon name="download" size={16} />{exporting ? 'Exportando…' : 'Exportar CSV filtrado'}</button>}
       </div>
     </div>
     {!targetDocId && <form className="audit-filter-panel" onSubmit={submit}>
@@ -62,17 +66,10 @@ export function AuditViewer({ targetDocId, onBack }: { targetDocId?: string; onB
         <button type="button" className="secondary" onClick={() => { setDraft(empty); setFilter(empty); setReload(n => n + 1) }}>Limpiar filtros</button>
       </div>
     </form>}
-    <div className="audit-toolbar">
-      <button type="button" className="secondary" disabled={busy} onClick={() => setReload(n => n + 1)}>Actualizar historial</button>
-    </div>
-    {!targetDocId && <div className="audit-export-bar">
-      <p style={{ margin: 0, fontSize: '0.88rem' }}>La exportación incluye los resultados de los filtros aplicados, más allá de la página visible. Los valores con apariencia de fórmula se identifican como texto.</p>
-      <button type="button" className="secondary" disabled={busy || exporting || !result?.total} onClick={() => void exportCsv()}>{exporting ? 'Exportando…' : 'Exportar CSV filtrado'}</button>
-    </div>}
     {error && <Toast message={error} />}
     {!result && busy && <p role="status">Consultando registro…</p>}
     {result && <div className={'table-container-wrapper' + (busy ? ' is-searching' : '')} aria-busy={busy}>
-      <p>{result.total} eventos · Página {result.page + 1}</p>
+      <p className="audit-result-count">{result.total} eventos · Página {result.page + 1}{!targetDocId && result.total > result.size && <span className="muted"> · La exportación incluye todas las páginas filtradas.</span>}</p>
       <div className="table-scroll">
         <table className={targetDocId ? 'history-table' : undefined}>
           <thead><tr><th>Fecha y hora local</th><th>Acción</th><th>Actor</th>{!targetDocId && <><th>Objeto</th><th>Usuario afectado</th></>}</tr></thead>

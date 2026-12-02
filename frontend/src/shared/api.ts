@@ -62,6 +62,16 @@ export async function downloadPrivateResult(path: string, filename: string) {
 }
 export interface Account { id: string; email: string; username: string | null; firstNames: string | null; lastNames: string | null; displayName: string; systemRole: 'ADMIN' | 'USER'; mustChangePassword: boolean }
 export interface Group { id: string; name: string; group_type: string; membership_role: string | null; collective_label: string; active: boolean; row_version: number; completion_status?: 'APPROVED' | 'VALIDATED' | null }
+export const groupTypeLabels: Record<string, string> = {
+  COMMISSION: 'Comisión',
+  UNIT: 'Unidad académica',
+  CLUB: 'Club',
+  OTHER: 'Otro',
+}
+/** Picker entries for institutional groups: name plus readable type. */
+export function groupChoices(groups: Group[]) {
+  return groups.map(group => ({ id: group.id, title: group.name, detail: (groupTypeLabels[group.group_type] ?? group.group_type) + (group.active ? '' : ' · Inactivo') }))
+}
 export interface Member { id: string; display_name: string; membership_role: string }
 export interface Period { id: string; name: string; starts_on: string; ends_on: string; restrict_holiday_endpoints: boolean; status: 'ACTIVE' | 'CLOSED'; row_version: number; workflow_locked_at: string | null; closed_at: string | null; is_current: boolean }
 export interface User { id: string; email: string; username: string | null; first_names: string | null; last_names: string | null; display_name: string; system_role: string; active: boolean; row_version: number; can_elaborate?: boolean; can_review?: boolean; can_validate?: boolean; can_approve?: boolean }

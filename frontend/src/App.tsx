@@ -305,7 +305,7 @@ export default function App() {
             {navButton('documents', 'Documentos', 'document')}
             {navButton('reviews', 'Revisión documental', 'eye')}
             {navButton('my-organization', 'Mi organización', 'users')}
-            {navButton('reporting', 'Reportes de gestión', 'document')}
+            {navButton('reporting', 'Reportes de gestión', 'chart')}
           </>
         )}
         <div className="sidebar-group sidebar-group-account" role="group" aria-label="Cuenta personal">

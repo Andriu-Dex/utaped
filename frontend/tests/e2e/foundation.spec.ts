@@ -37,7 +37,7 @@ test('local identity, administration, context isolation, recovery and logout', a
     await page.getByRole('button', { name: 'Guardar contraseña' }).click()
   }
   await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Usuarios', exact: true }).click()
-  await page.getByRole('button', { name: '+ Agregar Usuario', exact: true }).click()
+  await page.getByRole('button', { name: 'Crear usuario', exact: true }).click()
   await page.getByLabel('Nombres', { exact: true }).fill('Usuario E2E')
   await page.getByLabel('Apellidos', { exact: true }).fill(suffix)
   await page.getByLabel('Correo', { exact: true }).fill(email)

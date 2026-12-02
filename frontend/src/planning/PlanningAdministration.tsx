@@ -5,8 +5,9 @@ import { confirmAction } from '../shared/confirm-action'
 import { ActionForm } from '../shared/ActionForm'
 import { Toast } from '../shared/Toast'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { api, type Group, type Period } from '../shared/api'
+import { api, groupChoices, type Group, type Period } from '../shared/api'
 import { Icon } from '../shared/Icon'
+import { ChoicePicker } from '../shared/ChoicePicker'
 import { categoryLabels, type Catalog, type Category, type Definition, type ActivityContext } from './matrixTypes'
 import './planning-admin.css'
 
@@ -52,6 +53,7 @@ export function PlanningAdministration({ groups, section, onDirtyChange }: { gro
   const suggestionsDirty = useCallback((dirty: boolean) => setDirtyForms(keys => dirty ? keys.includes('holiday-suggestions') ? keys : [...keys, 'holiday-suggestions'] : keys.filter(key => key !== 'holiday-suggestions')), [])
   const referenceDirty = useCallback((dirty: boolean) => setDirtyForms(keys => dirty ? keys.includes('reference') ? keys : [...keys, 'reference'] : keys.filter(key => key !== 'reference')), [])
   async function saveActivity(e: FormEvent) { e.preventDefault(); if (await mutate('/admin/planning/activities' + (activity.id ? '/' + activity.id : ''), activity.id ? 'PUT' : 'POST', { ...activity, groupId }, 'activity')) setActivity({ id: '', title: '', category: 'POA', mandatory: false, active: true }) }
+  async function chooseGroup(nextValue: string) { if (!(await discard(['activity', 'collective', 'reference', 'proposals']))) return; setGroupId(nextValue); setDefinitions([]); setLabel(groups.find(g => g.id === nextValue)?.collective_label ?? ''); setActivity({ id: '', title: '', category: 'POA', mandatory: false, active: true }) }
   const retry = <button type="button" className="secondary" disabled={busy || dirty} onClick={() => { setError(''); setReload(value => value + 1) }}>Reintentar catálogos de planificación</button>
   if (!loaded) return <section className="card"><h2>Catálogos de planificación</h2>{error ? <><Toast message={error} />{retry}</> : <p role="status">Cargando catálogos de planificación…</p>}</section>
   return <section className="card">
@@ -60,8 +62,8 @@ export function PlanningAdministration({ groups, section, onDirtyChange }: { gro
       <div className="section-heading">
         <div className="section-heading-icon" aria-hidden="true"><Icon name="document" size={24} /></div>
         <div>
-          <span className="section-heading-kicker">PLANIFICACIÓN DOCENTE</span>
-          <h3>Recursos y medios</h3>
+          <span className="section-kicker">PLANIFICACIÓN DOCENTE</span>
+          <h3>Elementos del catálogo</h3>
           <p className="muted">Administre los recursos institucionales y formatos de medios de verificación para matrices docentes.</p>
         </div>
       </div>
@@ -110,24 +112,21 @@ export function PlanningAdministration({ groups, section, onDirtyChange }: { gro
       <div className="section-heading">
         <div className="section-heading-icon" aria-hidden="true"><Icon name="settings" size={24} /></div>
         <div>
-          <span className="section-heading-kicker">PLANIFICACIÓN DOCENTE</span>
+          <span className="section-kicker">PLANIFICACIÓN DOCENTE</span>
           <h3>Actividades por grupo</h3>
           <p className="muted">Configure las actividades POA o institucionales y la obligatoriedad para cada grupo.</p>
         </div>
       </div>
       <div className="filter-toolbar" style={{ margin: '16px 0' }}>
         <label>Grupo del catálogo
-          <select value={groupId} onChange={async e => { const nextValue = e.currentTarget.value; if (!(await discard(['activity', 'collective', 'reference', 'proposals']))) return; setGroupId(nextValue); setDefinitions([]); setLabel(groups.find(g => g.id === nextValue)?.collective_label ?? ''); setActivity({ id: '', title: '', category: 'POA', mandatory: false, active: true }) }}>
+          <select value={groupId} onChange={e => void chooseGroup(e.currentTarget.value)}>
             <option value="">Seleccione</option>
             {groups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
           </select>
         </label>
       </div>
       {!groupId ? (
-        <div className="empty-state" style={{ margin: '24px 0 12px' }}>
-          <Icon name="settings" size={32} />
-          <p>Seleccione un grupo institucional para consultar y configurar sus actividades obligatorias y del catálogo.</p>
-        </div>
+        <ChoicePicker label="Grupos institucionales" hint="Elija el grupo cuyas actividades del catálogo desea consultar o configurar." disabled={busy} choices={groupChoices(groups)} onChoose={id => void chooseGroup(id)} />
       ) : (
         <>
           <ActivityProposalReview key={'proposals-' + groupId} groupId={groupId} periods={periods} onDirtyChange={proposalsDirty} onSaved={async () => setDefinitions(await api('/admin/planning/groups/' + groupId + '/activities'))} />
@@ -184,50 +183,58 @@ export function PlanningAdministration({ groups, section, onDirtyChange }: { gro
       <div className="section-heading">
         <div className="section-heading-icon" aria-hidden="true"><Icon name="calendar" size={24} /></div>
         <div>
-          <span className="section-heading-kicker">CALENDARIO Y RESTRICCIONES</span>
-          <h3>Feriados y restricciones</h3>
+          <span className="section-kicker">CALENDARIO Y RESTRICCIONES</span>
+          <h3>Calendario institucional</h3>
           <p className="muted">Configure fechas no laborables y restricciones de inicio o fin de actividades por período.</p>
         </div>
       </div>
+      <section className="admin-subsection">
+        <h4>Feriados registrados</h4>
+        <p className="muted">Fechas no laborables que el sistema considera al planificar actividades.</p>
+        <ActionForm label="Agregar feriado" dirty={dirtyForms.includes('holiday')} disabled={busy} onCancel={() => setDirtyForms(keys => keys.filter(k => k !== 'holiday'))}>
+          <form className="grid" onChange={() => markDirty('holiday')} onSubmit={e => { e.preventDefault(); const form = e.currentTarget; const data = Object.fromEntries(new FormData(form)); void mutate('/admin/planning/holidays', 'POST', data, 'holiday').then(ok => { if (ok) form.reset() }) }}>
+            <label>Fecha del feriado<input required type="date" name="date" /></label>
+            <label>Nombre del feriado<input required maxLength={200} name="label" /></label>
+            <button>Guardar feriado</button>
+          </form>
+        </ActionForm>
+        {holidays.length === 0 ? (
+          <div className="empty-state" style={{ margin: '16px 0' }}>
+            <Icon name="calendar" size={32} />
+            <p>No hay feriados institucionales registrados.</p>
+          </div>
+        ) : (
+          <ul className="admin-catalog-list">
+            {holidays.map(h => <li key={h.date} className="admin-catalog-item">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <span className="position-code-badge" style={{ fontFamily: 'var(--font-mono, monospace)' }}>{h.date.split('-').reverse().join('/')}</span>
+                <strong>{h.label}</strong>
+              </div>
+              <button
+                title="Eliminar feriado"
+                aria-label={'Eliminar feriado ' + h.label}
+                className="secondary danger-text"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                onClick={async () => { if ((await confirmAction('¿Eliminar este feriado configurado?'))) void mutate('/admin/planning/holidays/' + h.date, 'DELETE') }}
+              >
+                <Icon name="trash" size={14} /> Eliminar
+              </button>
+            </li>)}
+          </ul>
+        )}
+      </section>
       <HolidaySuggestions existing={holidays.map(h => h.date)} onSaved={load} onDirtyChange={suggestionsDirty} />
-      <ActionForm label="Agregar feriado" dirty={dirtyForms.includes('holiday')} disabled={busy} onCancel={() => setDirtyForms(keys => keys.filter(k => k !== 'holiday'))}>
-        <form className="grid" onChange={() => markDirty('holiday')} onSubmit={e => { e.preventDefault(); const form = e.currentTarget; const data = Object.fromEntries(new FormData(form)); void mutate('/admin/planning/holidays', 'POST', data, 'holiday').then(ok => { if (ok) form.reset() }) }}>
-          <label>Fecha del feriado<input required type="date" name="date" /></label>
-          <label>Nombre del feriado<input required maxLength={200} name="label" /></label>
-          <button>Guardar feriado</button>
-        </form>
-      </ActionForm>
-      {holidays.length === 0 ? (
-        <div className="empty-state" style={{ margin: '16px 0' }}>
-          <Icon name="calendar" size={32} />
-          <p>No hay feriados institucionales registrados.</p>
-        </div>
-      ) : (
-        <ul className="admin-catalog-list">
-          {holidays.map(h => <li key={h.date} className="admin-catalog-item">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <span className="position-code-badge" style={{ fontFamily: 'var(--font-mono, monospace)' }}>{h.date.split('-').reverse().join('/')}</span>
-              <strong>{h.label}</strong>
-            </div>
-            <button
-              title="Eliminar feriado"
-              aria-label={'Eliminar feriado ' + h.label}
-              className="secondary danger-text"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-              onClick={async () => { if ((await confirmAction('¿Eliminar este feriado configurado?'))) void mutate('/admin/planning/holidays/' + h.date, 'DELETE') }}
-            >
-              <Icon name="trash" size={14} /> Eliminar
-            </button>
-          </li>)}
-        </ul>
-      )}
-      <ActionForm label="Configurar restricción de feriados" dirty={dirtyForms.includes('policy')} disabled={busy} onCancel={() => { setDirtyForms(keys => keys.filter(k => k !== 'policy')); setHolidayPeriod(''); setHolidayEnabled(false) }}>
-        <form className="grid" onChange={() => markDirty('policy')} onSubmit={e => { e.preventDefault(); void mutate('/admin/planning/periods/' + holidayPeriod + '/holiday-policy', 'PUT', { enabled: holidayEnabled }, 'policy') }}>
-          <label>Período de la restricción<select required value={holidayPeriod} onChange={e => { setHolidayPeriod(e.target.value); setHolidayEnabled(periods.find(p => p.id === e.target.value)?.restrict_holiday_endpoints ?? false) }}><option value="">Seleccione</option>{periods.map(p => <option key={p.id} value={p.id}>{p.name}{p.restrict_holiday_endpoints ? ' · Restricción activa' : ' · Sin restricción'}</option>)}</select></label>
-          <label className="check"><input type="checkbox" checked={holidayEnabled} onChange={e => setHolidayEnabled(e.target.checked)} />Impedir inicio o fin en feriados</label>
-          <button>Guardar restricción de feriados</button>
-        </form>
-      </ActionForm>
+      <section className="admin-subsection">
+        <h4>Restricción por período</h4>
+        <p className="muted">Indique si, en un período, las actividades pueden empezar o terminar en un feriado.</p>
+        <ActionForm label="Configurar restricción de feriados" secondary icon="settings" dirty={dirtyForms.includes('policy')} disabled={busy} onCancel={() => { setDirtyForms(keys => keys.filter(k => k !== 'policy')); setHolidayPeriod(''); setHolidayEnabled(false) }}>
+          <form className="grid" onChange={() => markDirty('policy')} onSubmit={e => { e.preventDefault(); void mutate('/admin/planning/periods/' + holidayPeriod + '/holiday-policy', 'PUT', { enabled: holidayEnabled }, 'policy') }}>
+            <label>Período de la restricción<select required value={holidayPeriod} onChange={e => { setHolidayPeriod(e.target.value); setHolidayEnabled(periods.find(p => p.id === e.target.value)?.restrict_holiday_endpoints ?? false) }}><option value="">Seleccione</option>{periods.map(p => <option key={p.id} value={p.id}>{p.name}{p.restrict_holiday_endpoints ? ' · Restricción activa' : ' · Sin restricción'}</option>)}</select></label>
+            <label className="check"><input type="checkbox" checked={holidayEnabled} onChange={e => setHolidayEnabled(e.target.checked)} />Impedir inicio o fin en feriados</label>
+            <button>Guardar restricción de feriados</button>
+          </form>
+        </ActionForm>
+      </section>
     </section>}
     </fieldset>
   </section>

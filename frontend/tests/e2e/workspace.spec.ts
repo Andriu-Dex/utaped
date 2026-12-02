@@ -67,7 +67,7 @@ test('modern access preserves credentials, supports username and administrative 
   await page.setViewportSize({ width: 1440, height: 1000 })
   await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Usuarios', exact: true }).click()
   const suffix = Date.now().toString(); const username = 'reset-' + suffix
-  await page.getByRole('button', { name: '+ Agregar Usuario', exact: true }).click()
+  await page.getByRole('button', { name: 'Crear usuario', exact: true }).click()
   await page.getByLabel('Nombres', { exact: true }).fill('Cuenta')
   await page.getByLabel('Apellidos', { exact: true }).fill(suffix)
   await page.getByLabel('Correo', { exact: true }).fill(username + '@example.invalid')

@@ -6,10 +6,11 @@ import { DeadlineNotices } from './DeadlineNotices'
 import { PeriodControl } from './PeriodControl'
 import { Toast } from '../shared/Toast'
 import { useEffect, useState, type FormEvent } from 'react'
-import { api, type Group, type User, type Member } from '../shared/api'
+import { api, groupChoices, type Group, type User, type Member } from '../shared/api'
 import { PlanningAdministration } from '../planning/PlanningAdministration'
 import { WorkflowAdministration } from '../workflow/WorkflowAdministration'
 import { DirectoryAdministration } from './DirectoryAdministration'
+import { ChoicePicker } from '../shared/ChoicePicker'
 import { AuditViewer } from '../audit/AuditViewer'
 import { CertificateAdministration } from './CertificateAdministration'
 import { adminPages, type AdminPage } from './adminNavigation'
@@ -75,8 +76,8 @@ export function Administration({ page, periods, initialGroupId, onChange, onDirt
       </div>
       {page === 'users' && !showCreateUser && (
         <div className="admin-header-actions">
-          <button type="button" className="primary" onClick={() => setShowCreateUser(true)}>
-            + Agregar Usuario
+          <button type="button" className="primary admin-create-button" onClick={() => setShowCreateUser(true)}>
+            <Icon name="plus" size={17} />Crear usuario
           </button>
         </div>
       )}
@@ -196,6 +197,7 @@ export function Administration({ page, periods, initialGroupId, onChange, onDirt
         <p className="muted" style={{ margin: '4px 0 16px' }}>Consulta los integrantes asignados a una comisión o unidad y retira membresías si es necesario.</p>
         <div className="group-select-row">
           <label>Grupo a gestionar<select aria-label="Grupo a gestionar" value={memberGroup} onChange={e => { setMemberGroup(e.target.value); setLoadedMemberGroup(''); setMembers([]) }}><option value="">Seleccione un grupo</option>{groups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></label>
+          {!memberGroup && <ChoicePicker label="Grupos para gestionar integrantes" hint="Elija un grupo para ver y retirar sus integrantes." disabled={busy} choices={groupChoices(groups)} onChoose={id => { setMemberGroup(id); setLoadedMemberGroup(''); setMembers([]) }} />}
           {memberGroup && <>
             {loadedMemberGroup !== memberGroup ? (
               <p role="status">Cargando integrantes…</p>
@@ -226,8 +228,8 @@ export function Administration({ page, periods, initialGroupId, onChange, onDirt
     </>}
 
     {page === 'periods' && <>
-    <section id="admin-periods" className="card admin-block animate-reveal">
-      <div className="section-heading"><span className="section-icon"><Icon name="calendar" /></span><div><span className="section-kicker">ORGANIZACIÓN ACADÉMICA</span><h2>Crear período</h2></div></div>
+    <section id="admin-periods" className="card admin-block admin-compact-create animate-reveal">
+      <div className="section-heading"><span className="section-icon"><Icon name="calendar" /></span><div><span className="section-kicker">ORGANIZACIÓN ACADÉMICA</span><h2>Nuevo período</h2><p className="muted">Registre el ciclo con sus ventanas de elaboración y revisión.</p></div></div>
       <ActionForm label="Crear período" dirty={dirtyCreates.includes('/admin/periods')} disabled={busy} onCancel={() => setDirtyCreates(keys => keys.filter(key => key !== '/admin/periods'))}><form onChange={() => markCreate('/admin/periods')} onSubmit={e => submit(e, '/admin/periods')} style={{ marginTop: 16 }}>
         <label>Nombre del período<input name="name" required maxLength={120} placeholder="Ej: Octubre 2026 - Febrero 2027" /></label>
         <div className="period-dates-box">

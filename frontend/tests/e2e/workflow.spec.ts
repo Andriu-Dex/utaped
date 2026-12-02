@@ -23,7 +23,7 @@ test('versioned workflows preserve history and require explicit recipients', asy
   }
   await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Usuarios', exact: true }).click()
   const suffix = Date.now(); const group = 'Grupo de flujo ' + suffix; const person = 'Revisor de flujo ' + suffix
-  await page.getByRole('button', { name: '+ Agregar Usuario', exact: true }).click()
+  await page.getByRole('button', { name: 'Crear usuario', exact: true }).click()
   await page.getByLabel('Nombres', { exact: true }).fill('Revisor de flujo')
   await page.getByLabel('Apellidos', { exact: true }).fill(String(suffix))
   await page.getByLabel('Correo', { exact: true }).fill('flow-' + suffix + '@example.invalid')
