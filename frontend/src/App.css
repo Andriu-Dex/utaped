@@ -135,6 +135,9 @@ nav:not(.primary-nav) button[aria-current] { background: var(--blue-800); color:
 .password-control button { position: absolute; right: 4px; }
 .captcha-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
 .captcha-heading label { margin: 0; }
+/* The code alphabet is uppercase only, so typed letters are shown as the image shows them. */
+#captcha-answer { text-transform: uppercase; letter-spacing: .12em; }
+#captcha-answer::placeholder { text-transform: none; letter-spacing: normal; }
 .captcha-actions { display: inline-flex; align-items: center; gap: 4px; }
 .captcha-actions .icon-button {
   width: 36px;

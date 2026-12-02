@@ -16,7 +16,9 @@ test('live A4 preview follows autosaved content without creating an artifact, wi
   await justification.fill('Contenido local para comprobar el documento A4 sin guardar. '.repeat(90))
   await objective.fill('Objetivo escrito mientras se revisa el documento.')
   const preview = page.getByRole('complementary', { name: 'Previsualización simultánea del Plan' })
-  await expect(preview.getByRole('img', { name: /del borrador A4/ })).toBeVisible({ timeout: 90000 })
+  await expect(preview.getByRole('img', { name: /del borrador A4/ }).first()).toBeVisible({ timeout: 90000 })
+  // Continuous reading: neighbouring pages load below the current one instead of replacing it.
+  await expect.poll(() => preview.getByRole('img', { name: /del borrador A4/ }).count(), { timeout: 60000 }).toBeGreaterThan(1)
   // Since autosave (2026-10-31) the editor stores the text itself; the preview then reflects the saved content.
   await expect(page.getByText('Contenido sincronizado').first()).toBeVisible({ timeout: 30000 })
   await expect.poll(async () => (await api(page, '/work-plans/' + plan.id)).justification, { timeout: 30000 }).toContain('Contenido local')

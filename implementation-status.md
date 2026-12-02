@@ -421,3 +421,7 @@ La lista de grupos en administración muestra el trámite del Plan de Trabajo de
 ## Reinicio de datos de desarrollo — 2026-12-02
 
 `start-development.ps1 -ResetData` conserva las tablas de referencia creadas por migraciones (`institutional_unit`, `institutional_document_template` y `academic_career`), y la semilla vuelve a arrancar. [Reporte](docs/reports/2026-12-02-73-development-reset-reference-data.md).
+
+## Vista continua del documento — 2026-12-02
+
+La previsualización muestra todas las páginas seguidas, con la barra de páginas fija y desplazamiento a la sección de cada paso. El campo del código de verificación muestra lo escrito en mayúsculas. [Reporte](docs/reports/2026-12-02-74-continuous-preview-and-captcha.md).

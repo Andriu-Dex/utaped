@@ -411,3 +411,17 @@
 }
 
 .plan-preview { scroll-margin-top: calc(var(--plan-topbar-height, 88px) + 100px); }
+
+/* Continuous page reading: every page stacked, navigator pinned above them. */
+.plan-preview-viewer > .document-page-navigator { position:sticky; top:0; z-index:10; background:var(--surface); box-shadow:0 -12px 0 0 var(--surface), 0 4px 14px rgba(12, 41, 68, 0.08); margin-top:0; margin-bottom:12px; }
+.plan-preview .document-reading-desk.plan-preview-pages { display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:16px; overflow-x:visible; }
+.plan-preview-page { scroll-margin-top:88px; display:grid; gap:8px; width:100%; }
+.plan-preview-page-placeholder { display:grid; place-items:center; width:100%; background:var(--canvas); border:1px dashed var(--border); border-radius:4px; color:var(--muted); font-size:.85rem; }
+:root[data-theme='dark'] .plan-preview-viewer > .document-page-navigator { background:#172b3e; border-color:#33495e; box-shadow:0 -12px 0 0 var(--surface), 0 4px 20px rgba(0, 0, 0, 0.5); }
+:root[data-theme='dark'] .plan-preview-page-placeholder { background:#102131; border-color:#33495e; color:#bce0fc; }
+@media (max-width: 1199px) {
+  .plan-preview.card { overflow:visible; }
+  .plan-preview-viewer > .document-page-navigator { top:calc(var(--plan-topbar-height, 72px) + 8px); box-shadow:0 4px 14px rgba(12, 41, 68, 0.08); }
+  :root[data-theme='dark'] .plan-preview-viewer > .document-page-navigator { box-shadow:0 4px 20px rgba(0, 0, 0, 0.5); }
+  .plan-preview-page { scroll-margin-top:calc(var(--plan-topbar-height, 72px) + 96px); }
+}
