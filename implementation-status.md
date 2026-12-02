@@ -417,3 +417,7 @@ Al crear o editar un usuario, administración indica sus funciones: elaborar, re
 ## Tipo de trámite por grupo y datos de ejemplo — 2026-12-02
 
 La lista de grupos en administración muestra el trámite del Plan de Trabajo de cada grupo: «Aprobación interna», «Validación para trámite externo» o «Sin flujo». En el entorno de desarrollo, cuatro unidades terminan en validación interna por el cargo de ejemplo Subdecano/a: UPE, Vinculación, Investigación y Tutor de seguimiento. Son asignaciones de ejemplo, no reglas institucionales. [Reporte](docs/reports/2026-12-02-72-procedure-type-and-example-validation.md).
+
+## Reinicio de datos de desarrollo — 2026-12-02
+
+`start-development.ps1 -ResetData` conserva las tablas de referencia creadas por migraciones (`institutional_unit`, `institutional_document_template` y `academic_career`), y la semilla vuelve a arrancar. [Reporte](docs/reports/2026-12-02-73-development-reset-reference-data.md).
