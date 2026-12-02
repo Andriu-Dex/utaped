@@ -11,11 +11,15 @@
 .pending-filters button[aria-pressed='true'] { background: var(--blue-800); border-color: var(--blue-800); color: white; }
 .pending-filters button[aria-pressed='true'] span { background: rgba(255,255,255,.17); color: white; }
 .pending-list { list-style: none; padding: 0; margin: 16px 0; }
-.pending-list li { display: flex; align-items: center; justify-content: space-between; gap: 24px; border-top: 1px solid var(--border); padding: 22px 4px; }
+.pending-list li { display: flex; align-items: center; justify-content: space-between; gap: 20px; border-top: 1px solid var(--border); padding: 14px 4px; }
 .pending-list li > div { min-width: 0; }
 .pending-list li > button { flex-shrink: 0; }
-.pending-list h3 { font-size: .98rem; line-height: 1.5; margin: 10px 0 5px; overflow-wrap: anywhere; }
-.pending-list p { margin: 0 0 6px; font-size: .88rem; overflow-wrap: anywhere; }
+.pending-list h3 { font-size: .98rem; line-height: 1.4; margin: 0; overflow-wrap: anywhere; flex: 1 1 260px; }
+.pending-list p { margin: 6px 0 0; font-size: .86rem; overflow-wrap: anywhere; }
+.pending-detail { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.pending-detail small { font-size: .8rem; }
+.pending-filters button.is-empty { opacity: .55; }
+.pending-filters button.is-empty:hover { opacity: 1; }
 .pending-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: .8rem; }
 .pending-deadline { color: var(--amber-700); font-weight: 600; }
 .pending-pagination { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 18px; border-top: 1px solid var(--border); color: var(--muted); font-size: .85rem; }

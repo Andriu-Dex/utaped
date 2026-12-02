@@ -22,10 +22,10 @@ test('management overview distinguishes declared progress, coverage and evidence
   expect(queries.length).toBe(0)
   const homeIndicators = page.getByRole('region', { name: 'Indicadores de gestión', exact: true })
   await expect(homeIndicators).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Ver reportes de gestión', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Ver reportes de gestión', exact: true })).toHaveCount(0)
 
   // 2. Navigate to Reportes de gestión
-  await page.getByRole('button', { name: 'Ver reportes de gestión', exact: true }).click()
+  await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Reportes de gestión', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Reportes de gestión', exact: true })).toBeVisible()
   const overview = page.getByRole('region', { name: 'Indicadores de gestión', exact: true })
   await expect(overview.getByText('70 %', { exact: true })).toBeVisible()
@@ -107,7 +107,7 @@ test('personal home requests only recent documents and pending work, avoiding an
   expect(pendingCalled).toBe(true)
 
   // Verify header navigation button
-  await expect(page.getByRole('button', { name: 'Ver reportes de gestión', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Ver reportes de gestión', exact: true })).toHaveCount(0)
 
   await page.screenshot({ path: 'test-results/home-desktop-separated-light.png', fullPage: true })
   await page.getByRole('button', { name: 'Modo oscuro', exact: true }).click()
@@ -345,7 +345,7 @@ test('administrative home includes institutional indicators without implicit pri
   const metrics = await api(page, '/reporting')
   expect(metrics.upcoming).toEqual([])
   await expect(page.getByRole('region', { name: 'Indicadores de gestión', exact: true })).toBeVisible()
-  await page.getByRole('button', { name: 'Ver reportes de gestión', exact: true }).click()
+  await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Reportes de gestión', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Reportes de gestión', exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: /^Abrir ejecución:/ })).toHaveCount(0)
 })

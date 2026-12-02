@@ -60,3 +60,22 @@ test('administration offers a next step on every selection screen', async ({ pag
   const filterBox = await page.getByRole('button', { name: 'Filtrar auditoría', exact: true }).boundingBox()
   expect(exportBox!.y).toBeLessThan(filterBox!.y)
 })
+
+test('home shows the period phase, a context rail and no document twice', async ({ page }) => {
+  await login(page, 'dev.principal')
+  await expect(page.getByRole('heading', { name: /^Hola, \S+$/ })).toBeVisible()
+  const periods = await api(page, '/periods')
+  if (periods.some((period: { is_current: boolean }) => period.is_current)) {
+    await expect(page.getByRole('region', { name: 'Período vigente', exact: true })).toBeVisible()
+    const phases = page.getByRole('region', { name: 'Fases del período', exact: true })
+    await expect(phases.getByRole('listitem').first()).toBeVisible()
+    // Gaps between phases leave no current step; overlaps must never mark two.
+    expect(await phases.locator('[aria-current="step"]').count()).toBeLessThanOrEqual(1)
+  }
+  await expect(page.getByRole('region', { name: 'Resumen de mis documentos', exact: true })).toBeVisible()
+  const inbox = page.getByRole('region', { name: 'Mis pendientes', exact: true })
+  const recent = page.getByRole('region', { name: 'Documentos recientes', exact: true })
+  await expect(recent).toBeVisible()
+  const pendingTitles = await inbox.locator('.pending-list h3').allTextContents()
+  for (const title of pendingTitles) await expect(recent.locator('.tracking-item strong', { hasText: title })).toHaveCount(0)
+})

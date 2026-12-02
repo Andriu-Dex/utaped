@@ -894,3 +894,8 @@ tbody tr.row-selected { background: var(--blue-100) !important; }
 :root[data-theme="dark"] .catalog-reference-option:has(input:checked) { background: rgba(44, 123, 172, .2); }
 
 .action-form-dialog:has(.catalog-reference-list) .action-form-actions { position: sticky; bottom: 0; z-index: 2; background: var(--surface); padding: 12px 0; margin-bottom: 0; }
+/* The account group sits at the bottom of the navigation, next to the account block. */
+.primary-nav { flex: 1 0 auto; }
+.sidebar-group-account { margin-top: auto; padding-top: 12px; }
+.nav-count { margin-left: auto; min-width: 22px; padding: 1px 7px; border-radius: 999px; background: var(--teal-600, #0f8f7d); color: #fff; font-size: .72rem; font-weight: 700; text-align: center; }
+.primary-nav button:has(.nav-count) .nav-active-dot { margin-left: 8px; }
