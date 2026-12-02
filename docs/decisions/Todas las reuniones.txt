@@ -1797,3 +1797,251 @@ Claro, seria buenazo, si la API te dice que no es valida, entonces ya no hay fir
 
 Andriu:
 Muchas gracias, hasta luego.
+
+---
+
+# Transcripción corregida
+
+**Orador 1**
+
+(0:02) ¿La base de datos permite configurar quién es el revisor y quién es el aprobador?
+
+(0:05) Sí.
+
+(0:06) ¿Puedes indicarles qué datos tienen?
+
+(0:09) La base de datos...
+
+(0:12) ¿En cuanto a la base de datos o en la interfaz?
+
+(0:15) En la interfaz, para poder configurar cómo se puede cambiar el revisor, porque había condiciones que no se utilizaban para...
+
+(0:26) Exactamente, en las comisiones debería utilizar la quina, como alguien que va a la línea de centro y ya estaría...
+
+**Orador 2**
+
+(0:33) Pero ¿quién labora ahí?
+
+**Orador 1**
+
+(0:34) No, no labora aquí, pero el revisor ya está allá. Ah, pero eso es lo que dice el interno, en el tema de la facultad, cuando...
+
+**Orador 2**
+
+(0:43) Sí, ya que se descargue y dejamos que...
+
+**Orador 1**
+
+(0:45) Sí, sí. La duda es, por ejemplo, en nuestro caso, no va a comisión, sino va a su decano, que luego se va a configurar con su Consejo Directivo. Nosotros no lo tenemos en [fragmento poco claro], ni en la comisión ni en la última vez. Entonces, esa situación sí...
+
+(1:05) Es que esa es la parte de configuración cuando son externos, que no sé quién se encarga en este caso, porque se realiza aquí internamente, pero la aprobación es externa. Fueron muchos casos donde se aprovechó lo interno, pero...
+
+**Orador 2**
+
+(1:22) Entonces, de ahí no...
+
+(1:24) ¿Cómo es esa parte final?
+
+(1:34) No sé dónde está para configurar...
+
+(1:38) ¿Quiénes son los que programan?
+
+**Orador 1**
+
+(1:42) Cargos institucionales...
+
+(1:45) Sí, su decano, coordinador...
+
+(1:51) Ahora está abierto...
+
+(1:53) Un segundito...
+
+(1:59) Sí, esto es...
+
+(2:05) Flujos de aprobación...
+
+(2:07) No, estos son los flujos...
+
+(2:10) Cargos institucionales...
+
+(2:12) Aquí tenía preparado...
+
+(2:16) Usuarios, actividades...
+
+(2:18) Aquí son importaciones de usuarios, las carreras, los ámbitos...
+
+(2:26) Aquí están las diferentes carreras...
+
+(2:29) Cargos institucionales...
+
+**Orador 2**
+
+(2:31) ¿Cómo se configuran los de la parte de aquí?
+
+**Orador 1**
+
+(2:36) En este caso, al momento de que el administrador crea un usuario, se le delega qué puede hacer: si puede revisar, crear o...
+
+(2:45) Si puede aprobar, solo una de las tres actividades. Eso es al momento en que se crea un usuario, porque, como me había mencionado, alguien que crea un documento no puede aprobar ni revisar; alguien que revisa no puede aprobar. Entonces, al momento de crear un usuario, ahí se determina...
+
+(3:02) ¿Tiene la propia sede de coordinación?
+
+(3:03) Sí, tiene la propia sede de coordinación.
+
+(3:06) ¿Esto quiere decir que hay que identificar qué condiciones de coordinación tienen que ser validadas por [fragmento poco claro]?
+
+(3:11) Por [fragmento poco claro] y no aprobados.
+
+(3:13) Yo, por ejemplo, en este caso, porque sería lo de las coordinaciones, donde de pronto hay que poner el cargo o algo de eso. Pero, en cambio, ¿cómo se gestiona el tema de las firmas? Porque ahí estamos bastantes...
+
+(3:27) ¿Tienen que firmar todos?
+
+(3:29) Claro, tienen que firmar todos. Suponiendo el caso de un documento que tenga más personas que lo elaboraron, ¿tienen que firmar todos?
+
+(3:38) Todos, sí. ¿Y cómo tú le agregas?
+
+(3:40) Ah, le agregan...
+
+(3:42) Para la firma...
+
+(3:44) Para que firmen el documento final.
+
+(3:47) Cada uno, mientras va haciendo... Por ejemplo, si hay más de un creador, siempre hay una jerarquía.
+
+(3:53) El primero que crea pasa al siguiente y tienen que ir firmando uno por uno para que recién ahí pasen a los revisores y después a los aprobadores. Pero siempre hay una jerarquía.
+
+(4:02) Una vez que termina el primer creador, automáticamente se le envía el correo al segundo para que firme el documento.
+
+(4:09) ¿Pero ellos pueden modificar el documento o no?
+
+(4:12) Los creadores pueden modificar el documento.
+
+(4:14) Pero, suponiendo el caso, si yo ya firmé, fui el primero y mandé a otra persona, él me modifica el documento, pero yo ya firmé.
+
+(4:21) Como son creadores, sí pueden modificar en este caso.
+
+(4:26) Entonces, tendríamos que... No tendría que ser el caso de que sean creadores, tal vez mediante otro rol.
+
+(4:32) Otro rol tienen que tener: miembros.
+
+(4:33) Tal vez son miembros y ahí sí no tendrían permiso para modificar, solo para firmar.
+
+(4:40) Entendido, ingeniero.
+
+(4:41) En la parte de elaboración, cuando les toca colocar a la persona que elaboró, esa es la única que puede modificar. En cambio, los miembros tienen que comenzar a firmar.
+
+(4:51) Entendido, ingeniero.
+
+(4:52) Y ellos, en la interfaz, ¿se reflejan como elaboradores, mas no pueden editar?
+
+(4:58) No pueden editar. Son las mismas personas. Solo van a estar como las personas que pertenecen, que son miembros de la comisión.
+
+(5:05) Pues sí, solo el primero puede modificar y los demás constan como elaboradores, pero no pueden modificar el documento.
+
+(5:11) Imagínate, voy a ponerle este aquí. Él fue el que creó, entonces él puede modificar, pero el resto solo pueden firmar, nada más.
+
+(5:19) Entendido, ingeniero.
+
+(5:20) Sí, hay ciertos documentos que únicamente tienen la parte de validación, pero no tienen la parte de aprobación cuando son documentos externos.
+
+(5:28) Entendido, ingeniero. ¿Qué documentos son externos?
+
+(5:31) ¿Cómo externos?
+
+(5:32) O sea, que son validados y aprobados externamente.
+
+(5:35) Creo que el tema de Marcelo, que nunca llega acá...
+
+(5:39) Son las coordinaciones.
+
+(5:41) Las coordinaciones y vinculación, porque eso quiere decir que mandan a que revisen la [fragmento poco claro].
+
+(5:45) Todas las coordinaciones.
+
+(5:46) Entonces, coordinación de investigación, de vinculación, las coordinaciones de las unidades académicas, la coordinación de aquí, de la UPE.
+
+(5:53) Claro, ese es el caso especial, porque, como puede ver ahí, todos somos de diferentes carreras y solamente entra un ente validador, nada más. Solo entra el subdecano y no hay quien lo apruebe.
+
+(6:07) Otra función más...
+
+(6:10) Otras son las coordinaciones.
+
+(6:11) ¿Y lo que hace...? ¿Cómo se llama? Lo que hacía Javier...
+
+(6:17) Es el tema del seguimiento al desempeño académico.
+
+(6:20) ¿También es externo?
+
+(6:21) Sí, también es externo. Son las cinco entonces, no hay más.
+
+(6:30) A ver, son las comisiones, las que tienen únicamente hasta «Validado por» son las... ¿Cómo se llaman?
+
+(6:45) Las coordinaciones.
+
+(6:49) Ya.
+
+(6:50) Tienen lo que es la parte de vinculación, investigación, seguimiento al desempeño... Creo que es seguimiento al desempeño estudiantil.
+
+(7:05) Vinculación, investigación.
+
+(7:07) La UPE.
+
+(7:08) La UPE también, la Unidad de Planificación.
+
+(7:10) Sí, sí.
+
+(7:16) ¿Y las coordinaciones como tal?
+
+(7:20) ¿Lo que es coordinación de SODU, ATI?
+
+(7:28) Daniel dice que ha tenido un inconveniente con el tema de las notas, que por eso no podía entrar. ¿Usted pudo descargar su certificado?
+
+**Orador 2**
+
+(7:37) Es que no pudo entrar a esa plataforma. Siempre se la...
+
+**Orador 1**
+
+(7:40) No sé si son los talleres. Estos son hasta «Validado por» Daniel. Es que también el documento que era raro que revisaba era el que faltaba. Pero, de todas maneras, todo sí está ahí.
+
+(8:03) ¿Lo que son los talleres tecnológicos? ¿Es interno?
+
+**Orador 2**
+
+(8:06) No sé. ¿Los talleres?
+
+**Orador 1**
+
+(8:08) ¿Alguien revisó detalles?
+
+(8:10) Sí, es interno.
+
+(8:15) Solo esos son los ciertos.
+
+(8:27) Solo eso sería.
+
+(8:29) Entonces, tal vez si me permitiría otro día para venir a presentar, para considerar sus modificaciones. Frank, ¿cuándo sería para que haya algunas modificaciones?
+
+**Orador 2**
+
+(8:37) Pero ahí sí que lo hagas en vivo, sin video. ¿Cuándo?
+
+**Orador 1**
+
+(8:42) Próximo martes. ¿Cuándo?
+
+**Orador 2**
+
+(8:45) Próximo martes.
+
+**Orador 1**
+
+(8:48) Próximo martes sí lo tiene disponible. Yo lo presento con todos los cambios que me acaba de mencionar.
+
+**Orador 2**
+
+(8:55) Próximo martes.
+
+**Orador 1**
+
+(8:56) Listo.

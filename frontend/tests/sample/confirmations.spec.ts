@@ -25,7 +25,7 @@ test('nested confirmation preserves the draft, theme and focus without browser d
   const creation = page.getByRole('dialog', { name: 'Crear documento', exact: true })
   const scopeInput = page.getByRole('combobox', { name: 'Comisión o unidad asignada' })
   await scopeInput.click()
-  await creation.getByRole('option').first().click()
+  await creation.getByRole('listbox').getByRole('option').first().click()
   const scope = await scopeInput.inputValue()
   await page.route('**/api/work-plans', route => route.abort())
   await page.getByRole('button', { name: 'Crear borrador', exact: true }).click()
