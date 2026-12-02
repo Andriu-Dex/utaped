@@ -31,6 +31,8 @@ Base `/api/work-plans/{targetDocId}`:
 |---|---|
 | GET /artifacts/{artifactId}/signing | preparation, signingEnabled, signingBlockers, signed. Condiciones de firma del elaborador independientes de las de finalización. |
 | POST /artifacts/{artifactId}/signing?rowVersion=…&inputHash=…&requestKey=… | Firma única del elaborador sobre artefacto vigente, con hash/contador exactos. |
+| POST /artifacts/{artifactId}/signing/cancel | JSON `{rowVersion}`. Solo el responsable, con el documento en borrador y firmas de elaboración vigentes sobre ese artefacto. Anula todas esas firmas (`cancelled_at`, `cancelled_by`; V51), incrementa `rowVersion` para exigir una nueva previsualización y avisa por notificación y correo a quienes ya habían firmado. Errores: 403 si no es el responsable, 409 si no hay firmas vigentes o el contador no coincide. |
+| POST /artifacts/{artifactId}/signing/reminder | Solo el responsable, cuando el turno es de otro elaborador. Reenvía el aviso de turno (notificación y correo). Devuelve 429 si ya se envió un aviso a esa persona hace menos de 10 minutos. |
 | GET /signed-artifacts/{signedId}/content | Ruta preliminar bloqueada (403), también para documentos anteriores sin ámbito. La descarga final autorizada usa `GET /reviews/{id}/content` tras aprobación. |
 | GET /signed-artifacts/{signedId}/pages/{pageIndex} | PNG del mismo PDF, índice base cero. |
 
@@ -47,3 +49,7 @@ No publicar con SIGNING_ALLOW_HTTP=true. Configurar TLS de modo que request.isSe
 No activar captura de cuerpos en proxy, APM, depuración o logs. Revisar tratamiento de secretos y memoria/volcados de proceso antes de despliegue institucional. Los arrays propios se limpian, pero no existe garantía de borrar todas las copias internas del runtime o del navegador. El archivo del usuario permanece en su dispositivo.
 
 Conservar volumen privado y backups conforme a la política que se confirme. Edición del borrador y cambios de configuración no regeneran PDFs firmados históricos. Una firma por artefacto/elaborador; múltiples firmantes y rondas se implementarán tras confirmar flujos. La aceptación visual/legal institucional del formato y la política de confianza/revocación siguen pendientes.
+
+## Anulación de firmas y reenvío de avisos — 2026-12-01
+
+Decisión del propietario: si el responsable necesita modificar el documento después de que firmó al menos un elaborador, se anulan todas las firmas de esa versión y la secuencia se repite en el mismo orden. Las firmas anuladas no se borran: conservan sus bytes, quedan excluidas del estado de firma y se muestran como anuladas en el seguimiento. `GET .../signing` incluye `actorResponsible` para que la interfaz muestre las acciones del responsable.

@@ -23,6 +23,13 @@ public class AuthorSignatureController {
         try { return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(signatures.sign(targetDocId,artifactId,p.getName(),rowVersion,inputHash,requestKey,body,request.isSecure(),certificateFingerprint)); }
         finally { Arrays.fill(body,(byte)0); }
     }
+    public record CancelInput(long rowVersion) {}
+    @PostMapping("/artifacts/{artifactId}/signing/cancel") public void cancel(@PathVariable UUID targetDocId,@PathVariable UUID artifactId,@RequestBody CancelInput input,Principal p) {
+        signatures.cancel(targetDocId,artifactId,p.getName(),input.rowVersion());
+    }
+    @PostMapping("/artifacts/{artifactId}/signing/reminder") public void remind(@PathVariable UUID targetDocId,@PathVariable UUID artifactId,Principal p,HttpServletRequest request) {
+        signatures.remind(targetDocId,artifactId,p.getName(),request.isSecure());
+    }
     @GetMapping("/signed-artifacts/{signedId}/content") public ResponseEntity<byte[]> content(@PathVariable UUID targetDocId,@PathVariable UUID signedId,Principal p) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).contentType(MediaType.APPLICATION_PDF).header(HttpHeaders.CONTENT_DISPOSITION,"attachment; filename=\"plan-t1-firmado.pdf\"").body(signatures.export(targetDocId,signedId,p.getName()));
     }

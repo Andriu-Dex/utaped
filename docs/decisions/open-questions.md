@@ -1,5 +1,10 @@
 # Decisiones pendientes y contradicciones
 
+## Decisiones del propietario — 2026-12-01
+
+- **Anulación de firmas de elaboración.** Si el responsable modifica el documento después de que firmó algún elaborador, se anulan las firmas de esa versión y la secuencia se repite. Las firmas anuladas se conservan como historial. Pendiente: que el cliente confirme la regla en la próxima reunión. [Contrato](../api/author-signing.md).
+- **Ramas.** El propietario indicó entregar las fases de esta etapa en una sola rama, `feature/live-demo-readiness`, con un pull request hacia `main`. Para esta entrega reemplaza la convención de PR hacia `develop`.
+
 ## Reunión corregida del 30/10/2026 — revisión del 31/10/2026
 
 El [plan OCT30](../planning/2026-10-30-client-corrections.md) usa la transcripción corregida por el propietario. Firma de todos los participantes **personales** (incluidos varios revisores/aprobadores), nota de matriz siempre presente y editable, autoguardado y correo administrativo son explícitos: no dejarlos como dudas basadas en el TXT automático anterior.

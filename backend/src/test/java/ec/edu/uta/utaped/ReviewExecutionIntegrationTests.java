@@ -263,7 +263,8 @@ class ReviewExecutionIntegrationTests extends DocumentIntegrationTests {
         probe.save("evidence-and-signing");
     }
     @Autowired ec.edu.uta.utaped.planning.DocumentAuthors authors;
-    boolean multipleAuthors,collegiate,requiresQuipux,multiplePersonalStages;
+    boolean multipleAuthors,collegiate,requiresQuipux,multiplePersonalStages,cancelSequence;
+    UUID thirdAuthor;String thirdAuthorEmail="third-author@example.invalid";
     UUID secondReviewer,secondApprover;
     UUID coauthor;
     String coauthorEmail="coauthor@example.invalid";
@@ -290,7 +291,11 @@ class ReviewExecutionIntegrationTests extends DocumentIntegrationTests {
             coauthor=UUID.randomUUID();jdbc.update("INSERT INTO app_user(id,email,display_name,password_hash,system_role,must_change_password) VALUES (?,?,?,'unused','USER',false)",coauthor,coauthorEmail,"Coautora académica");
             organization.member(scope,email,new OrganizationService.MemberInput(coauthor,"MEMBER","Docente integrante",true,0L));
             assertEquals(404,assertThrows(ResponseStatusException.class,()->authors.save(id,coauthorEmail,new ec.edu.uta.utaped.planning.DocumentAuthors.Save(version(),List.of()))).getStatusCode().value());
-            authors.save(id,email,new ec.edu.uta.utaped.planning.DocumentAuthors.Save(version(),List.of(coauthor)));
+            if(cancelSequence) {
+                thirdAuthor=UUID.randomUUID();jdbc.update("INSERT INTO app_user(id,email,display_name,password_hash,system_role,must_change_password) VALUES (?,?,?,'unused','USER',false)",thirdAuthor,thirdAuthorEmail,"Tercera elaboradora");
+                organization.member(scope,email,new OrganizationService.MemberInput(thirdAuthor,"MEMBER","Docente integrante",true,0L));
+            }
+            authors.save(id,email,new ec.edu.uta.utaped.planning.DocumentAuthors.Save(version(),cancelSequence?List.of(coauthor,thirdAuthor):List.of(coauthor)));
             var matrix=activities.get(id,email);var a=matrix.activities().getFirst();
             activities.save(id,email,new ec.edu.uta.utaped.planning.ActivityModels.Save(version(),matrix.source(),List.of(new ec.edu.uta.utaped.planning.ActivityModels.Activity(a.id(),a.catalogId(),a.title(),a.category(),a.mandatory(),a.startsOn(),a.endsOn(),a.responsibleIds(),false,a.resources(),a.means()))));
         }
@@ -322,9 +327,43 @@ class ReviewExecutionIntegrationTests extends DocumentIntegrationTests {
             var signed=signatures.sign(id,artifact.id(),coauthorEmail,version(),next.preparation().pdfHash(),UUID.randomUUID(),signingBody(coauthorCert,"Test-only-signing-password"),true);
             byte[] cumulative=signatures.content(id,signed.id(),email);assertArrayEquals(signedBefore,Arrays.copyOf(cumulative,signedBefore.length));
             try(var parsed=org.apache.pdfbox.Loader.loadPDF(cumulative)) { assertEquals(2,parsed.getSignatureDictionaries().size()); }
+            if(cancelSequence) { assertCancellationRestartsSequence(artifact.id()); return null; }
         }
         assertEquals("IN_REVIEW",plans.get(id,email).documentState());assertFalse(plans.get(id,email).editable());
         return reviews.inbox(reviewerEmail).getFirst().reviewId();
+    }
+    @Test void responsibleReopeningCancelsAuthorSignaturesNotifiesSignersAndRestartsSequence() throws Exception {
+        multipleAuthors=true;cancelSequence=true;submit(false);
+    }
+    private void assertCancellationRestartsSequence(UUID artifact) throws Exception {
+        assertEquals("DRAFT",plans.get(id,email).documentState());assertEquals("SIGNED",plans.get(id,email).readOnlyReason());
+        // The coauthor's signature just requested the third author's turn, so an immediate reminder is throttled.
+        assertEquals(429,assertThrows(ResponseStatusException.class,()->signatures.remind(id,artifact,email,true)).getStatusCode().value());
+        assertEquals(403,assertThrows(ResponseStatusException.class,()->signatures.remind(id,artifact,coauthorEmail,true)).getStatusCode().value());
+        jdbc.update("UPDATE audit_event SET occurred_at=now()-interval '11 minutes' WHERE action='AUTHOR_SIGNATURE_REQUESTED' AND target_id=?",id);
+        signatures.remind(id,artifact,email,true);
+        assertEquals(2,jdbc.queryForObject("SELECT count(*) FROM personal_notification WHERE recipient_id=? AND kind='AUTHOR_SIGNATURE_REQUESTED'",Integer.class,thirdAuthor));
+
+        assertEquals(403,assertThrows(ResponseStatusException.class,()->signatures.cancel(id,artifact,coauthorEmail,version())).getStatusCode().value());
+        assertEquals(409,assertThrows(ResponseStatusException.class,()->signatures.cancel(id,artifact,email,version()-1)).getStatusCode().value());
+        long before=version();signatures.cancel(id,artifact,email,before);
+        var reopened=plans.get(id,email);assertTrue(reopened.editable());assertEquals(before+1,reopened.rowVersion());
+        assertTrue(signatures.list(id,artifact,email).isEmpty());
+        assertEquals(2,jdbc.queryForObject("SELECT count(*) FROM signed_document_artifact WHERE work_plan_id=? AND cancelled_at IS NOT NULL AND cancelled_by=?",Integer.class,id,user));
+        var cancelled=jdbc.queryForList("SELECT id FROM personal_notification WHERE recipient_id=? AND kind='AUTHOR_SIGNATURES_CANCELLED'",UUID.class,coauthor);
+        assertEquals(1,cancelled.size());
+        assertEquals(1,jdbc.queryForObject("SELECT count(*) FROM signature_mail_delivery WHERE notification_id=?",Integer.class,cancelled.getFirst()));
+        assertEquals(0,jdbc.queryForObject("SELECT count(*) FROM personal_notification WHERE recipient_id IN (?,?) AND kind='AUTHOR_SIGNATURES_CANCELLED'",Integer.class,user,thirdAuthor));
+        assertTrue(timeline.timeline(id,email,"asc").stream().filter(i->"SIGNATURE".equals(i.kind())).allMatch(i->i.detail().contains("Anulada")));
+        assertEquals(409,assertThrows(ResponseStatusException.class,()->signatures.cancel(id,artifact,email,version())).getStatusCode().value());
+
+        var source=plans.get(id,email);plans.update(id,email,new ec.edu.uta.utaped.planning.WorkPlanModels.Update(version(),source.title(),source.institutionalUnit(),source.career(),"Justificación corregida antes de completar firmas",source.objective()));
+        var fresh=artifacts.generate(id,email,new Generate(version()));
+        assertFalse(signatures.state(id,fresh.id(),coauthorEmail,true).signingEnabled());
+        var restart=signatures.state(id,fresh.id(),email,true);assertTrue(restart.signingEnabled(),restart.signingBlockers().toString());
+        assertEquals(List.of(user,coauthor,thirdAuthor),restart.pendingAuthors().stream().map(a->a.id()).toList());
+        signatures.sign(id,fresh.id(),email,version(),restart.preparation().pdfHash(),UUID.randomUUID(),signingBody(authorFixture,"Test-only-signing-password"),true);
+        assertEquals(1,signatures.list(id,fresh.id(),email).size());
     }
     @Test void coauthorsSignSequentiallyAndOnlyTheLastSignatureStartsReview() throws Exception {
         multipleAuthors=true;UUID review=submit(false);

@@ -16,7 +16,7 @@ Unidad sugerida: **Comisión de Redes y Laboratorios**.
 1. **Administración (`dev.admin`) → Flujos de aprobación.** Mostrar dónde se configura quién revisa y quién aprueba. En la reunión no lograron ubicar esta pantalla. En «Editar flujo», mostrar la plantilla «Comisión — aprobación interna», que carga las etapas y deja elegir a los participantes. Resultado del trámite: «Aprobación interna». Etapas: Revisión y Aprobación, ambas con firma personal.
 2. **Períodos académicos.** Asignar el flujo al ámbito y activar. Explicar que las reglas quedan fijas durante el período.
 3. **Responsable (`dev.principal`).** Crear el Plan, completar el contenido y la matriz, y en «Elaboradores» agregar a `dev.member`. Destacar que solo el responsable edita; el integrante solo firma.
-4. **Firmas en orden.** Firma el responsable; abrir Mailpit y mostrar el correo al integrante. El integrante (`dev.member`) entra, intenta editar (no puede) y firma. Recién entonces el documento pasa a revisión.
+4. **Firmas en orden.** Firma el responsable; mostrar el panel de estado de firmas («Firmó», «En turno») y el botón «Reenviar aviso». Opcional: «Reabrir edición y anular firmas», que deja el documento editable y repite la secuencia. Abrir Mailpit y mostrar el correo al integrante. El integrante (`dev.member`) entra, intenta editar (no puede) y firma. Recién entonces el documento pasa a revisión.
 5. **Revisión y aprobación.** El revisor observa y devuelve; el responsable corrige (ronda 2) y las firmas se repiten; el revisor firma y el aprobador aprueba. Mostrar la tabla de firmas en la última página y la descarga.
 
 ## Circuito 2 — Coordinación con validación para trámite externo (unos 4 min)
@@ -45,7 +45,7 @@ Unidad sugerida: **Comisión de Organización de Eventos Académicos Nacionales 
 
 1. ¿Cuál es la lista definitiva de unidades que terminan en «Validado por»?
 2. En esas unidades, ¿quién valida en cada caso: el Subdecano u otra autoridad?
-3. Si el responsable modifica el documento después de que un coelaborador firmó, ¿está de acuerdo con que se anulen las firmas y se repita la secuencia? Es la regla prevista para la siguiente entrega.
+3. Si el responsable modifica el documento después de que un coelaborador firmó, se anulan las firmas y se repite la secuencia. Ya está implementado: confirmar con el cliente que es la regla correcta.
 4. ¿Debe registrarse en el sistema la resolución externa (por ejemplo, la del Consejo Directivo), o basta con la descarga del PDF validado?
 
 ## Ensayo automatizado

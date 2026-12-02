@@ -39,7 +39,7 @@ public class WorkPlanService {
           g.name AS group_name,p.name AS period_name,p.status AS period_status,p.preparation_starts_on,p.preparation_ends_on,p.starts_on,p.ends_on,
           GREATEST(p.preparation_ends_on,s.preparation_extended_until) AS preparation_effective_ends_on,
           (actor.id=COALESCE(s.principal_user_id,w.teacher_id)) AS is_editor,
-          EXISTS(SELECT 1 FROM signed_document_artifact sig JOIN document_artifact a ON a.id=sig.artifact_id WHERE sig.work_plan_id=w.id AND a.source_row_version=w.row_version) AS authors_locked
+          EXISTS(SELECT 1 FROM signed_document_artifact sig JOIN document_artifact a ON a.id=sig.artifact_id WHERE sig.work_plan_id=w.id AND sig.cancelled_at IS NULL AND a.source_row_version=w.row_version) AS authors_locked
         FROM work_plan w JOIN app_user actor ON actor.id=?
         JOIN institutional_group g ON g.id=w.group_id JOIN academic_period p ON p.id=w.period_id
         LEFT JOIN organizational_scope s ON s.id=w.scope_id
