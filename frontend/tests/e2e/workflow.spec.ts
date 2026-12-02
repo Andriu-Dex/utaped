@@ -52,10 +52,10 @@ test('versioned workflows preserve history and require explicit recipients', asy
   await withConfirmation(page, true, async () => { await page.getByLabel('Espacio de trabajo', { exact: true }).selectOption('documents') });
   await expect(page.getByRole('button', { name: 'Documentos', exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Usuarios', exact: true })).toHaveCount(0)
-  await expect(page.getByLabel('Contexto de grupo')).toContainText(group)
+  await expect(page.getByLabel('Grupo a consultar')).toContainText(group)
   expect((await (await page.request.get('/api/auth/me')).json()).id).toBe(identity.id)
   await page.getByRole('button', { name: 'Documentos', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Gestión Documental Académica', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Documentos', exact: true })).toBeVisible()
   await page.getByLabel('Espacio de trabajo', { exact: true }).selectOption('administration')
   await expect(page.getByRole('heading', { name: 'Panel general', exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Documentos', exact: true })).toHaveCount(0)

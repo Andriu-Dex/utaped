@@ -101,7 +101,7 @@ test('local identity, administration, context isolation, recovery and logout', a
   await page.getByRole('button', { name: 'Guardar contraseña' }).click()
   await expect(page.getByRole('heading', { name: 'Bienvenido, ' + displayName })).toBeVisible()
   expect((await page.request.get('/api/admin/users/directory')).status()).toBe(403)
-  await page.getByLabel('Contexto de grupo').selectOption({ label: group })
+  await page.getByLabel('Grupo a consultar').selectOption({ label: group })
   await expect(page.getByText(displayName + ' · Miembro', { exact: true })).toBeVisible()
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Bienvenido, ' + displayName })).toBeVisible()

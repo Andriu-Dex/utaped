@@ -425,3 +425,7 @@ La lista de grupos en administración muestra el trámite del Plan de Trabajo de
 ## Vista continua del documento — 2026-12-02
 
 La previsualización muestra todas las páginas seguidas, con la barra de páginas fija y desplazamiento a la sección de cada paso. El campo del código de verificación muestra lo escrito en mayúsculas. [Reporte](docs/reports/2026-12-02-74-continuous-preview-and-captcha.md).
+
+## Revisión de usabilidad — 2026-12-02
+
+Guías del siguiente paso en firma, Mi organización, lista y creación de documentos, matriz e inicio; ajustes visuales menores. [Reporte](docs/reports/2026-12-02-75-usability-guidance.md).

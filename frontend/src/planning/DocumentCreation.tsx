@@ -79,7 +79,6 @@ export function DocumentCreation({ options, busy, onBusyChange, onCreated, onDir
     finally { onBusyChange(false) }
   }
   return <section className="card animate-reveal document-creation">
-    {kind === 'T1' && <label>Formato del Plan<select value={eventVariant ? 'EVENT' : 'GENERAL'} disabled={busy} onChange={e => setEventVariant(e.target.value === 'EVENT')}><option value="GENERAL">Plan de trabajo general</option><option value="EVENT">Planificación específica de evento</option></select></label>}
     <div className="section-heading"><span className="section-icon"><Icon name="document" size={20} /></span><div><span className="section-kicker">NUEVO DOCUMENTO</span><h2>¿Qué documento desea crear?</h2></div></div>
     <p className="muted">Seleccione el formato y su ámbito institucional. El nombre se completa automáticamente.</p>
     <div className="document-kind-options" role="group" aria-label="Tipo de documento">
@@ -89,6 +88,7 @@ export function DocumentCreation({ options, busy, onBusyChange, onCreated, onDir
         <span><strong>{label}</strong><small>{help}</small><span className="document-kind-format">{format}</span></span>
       </label>)}
     </div>
+    {kind === 'T1' && <label className="document-format-choice">Formato del Plan<select value={eventVariant ? 'EVENT' : 'GENERAL'} disabled={busy} onChange={e => setEventVariant(e.target.value === 'EVENT')}><option value="GENERAL">Plan de trabajo general</option><option value="EVENT">Planificación específica de evento</option></select></label>}
     {error && <><Toast message={error} />{kind === 'T3' && <button type="button" className="secondary" disabled={busy || loading} onClick={() => { setError('');setLoading(true);setExecutionOptions(null);setExecutionReload(n => n + 1) }}>Reintentar carga de Planes</button>}</>}
     {kind === 'T3' ? loading ? <p role="status">Cargando Planes aprobados…</p> : executionOptions?.length ? <form onSubmit={create}><fieldset disabled={busy} className="document-create-fields">
         <label>Plan base del Informe de ejecución<select aria-label="Plan base del Informe de ejecución" required value={executionBaseId} onChange={e => setExecutionBaseId(e.target.value)}><option value="">Seleccione un Plan aprobado</option>{executionOptions.map(p => <option key={p.id} value={p.id}>{p.title} · {p.periodName} · {p.reports} informe(s) de ejecución{p.draftId ? ' · Borrador abierto' : ''}</option>)}</select></label>

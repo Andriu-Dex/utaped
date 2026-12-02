@@ -859,8 +859,9 @@ tbody tr.row-selected { background: var(--blue-100) !important; }
 }
 
 /* Document lifecycle actions remain discoverable beside Edit/View. */
-.documents-table .doc-col-action { width: 104px; min-width: 96px; text-align: center; }
-.document-row-actions { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: nowrap; }
+.documents-table .doc-col-action { width: 172px; min-width: 160px; text-align: right; }
+.document-row-actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; flex-wrap: nowrap; }
+.document-open-action { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; font-weight: 600; }
 .document-row-actions .document-discard-action {
   color: var(--danger);
   border-color: color-mix(in srgb, var(--danger) 25%, var(--border));

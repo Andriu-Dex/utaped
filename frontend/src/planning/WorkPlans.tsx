@@ -19,8 +19,10 @@ export function WorkPlans({
   initialStep,
   onDocumentSelect,
   onStepChange,
+  createSignal = 0,
 }: {
   accountId: string
+  createSignal?: number
   onDirtyChange: (dirty: boolean) => void
   initialDocId?: string | null
   initialStep?: string | null
@@ -30,6 +32,10 @@ export function WorkPlans({
   const [options, setOptions] = useState<PlanOptions | null>(null)
   const [result, setResult] = useState<PlanPage | null>(null)
   const [selected, setSelected] = useState<WorkPlan | null>(null)
+  const [seenCreate, setSeenCreate] = useState(0)
+  // Once a document is open the request is consumed, so returning to the list does not reopen the dialog.
+  if (selected && createSignal && seenCreate !== createSignal) setSeenCreate(createSignal)
+  const createOpenSignal = createSignal && createSignal !== seenCreate ? 'create-' + createSignal : undefined
   const [error, setError] = useState(''); const [loading, setLoading] = useState(true); const [busy, setBusy] = useState(false)
   const [listFailed, setListFailed] = useState(false)
   const [filters, setFilters] = useState({ groupId: '', periodId: '', query: '', sort: 'UPDATED_DESC', page: 0 })
@@ -145,7 +151,7 @@ export function WorkPlans({
     return (
       <section>
         <span className="section-kicker">ESPACIO DOCUMENTAL</span>
-        <h1>Gestión Documental Académica</h1>
+        <h1>Documentos</h1>
         <p role="status">Cargando documento…</p>
       </section>
     )
@@ -153,7 +159,7 @@ export function WorkPlans({
 
   return <section>
     <span className="section-kicker">ESPACIO DOCUMENTAL</span>
-    <h1>Gestión Documental Académica</h1>
+    <h1>Documentos</h1>
     <p className="muted">Planes de Trabajo T1 e Informes T2 de sus ámbitos institucionales. La edición corresponde al responsable principal.</p>
     {error && <Toast message={error} />}
     {success && <Toast message={success} tone="success" onDismiss={() => setSuccess('')} />}
@@ -163,7 +169,8 @@ export function WorkPlans({
       if (result?.items.length === 1 && filters.page > 0 && archiveTarget.documentState === 'DRAFT') setFilters(f => ({ ...f, page: f.page - 1 }))
       else setReload(n => n + 1)
     }} />}
-    {options && (options.scopes.some(scope => scope.canCreate || scope.canCreateEvent) || options.canCreateDerived) && <ActionForm modal label="Crear documento" dirty={creationDirty} disabled={busy || loading || listFailed} onCancel={() => { setCreationKey(n => n + 1); creationChanged(false) }}><DocumentCreation key={creationKey} options={options} busy={busy || loading} onBusyChange={setBusy} onDirtyChange={creationChanged} onCreated={document => { creationChanged(false); setSelected(document); onDocumentSelect?.(document.id, 'general') }} /></ActionForm>}
+    {createOpenSignal && options && !(options.scopes.some(scope => scope.canCreate || scope.canCreateEvent) || options.canCreateDerived) && <p className="notice" role="status">Por ahora no tiene comisiones o unidades donde crear documentos. Solicite la asignación a administración.</p>}
+    {options && (options.scopes.some(scope => scope.canCreate || scope.canCreateEvent) || options.canCreateDerived) && <ActionForm modal label="Crear documento" openSignal={createOpenSignal} dirty={creationDirty} disabled={busy || loading || listFailed} onCancel={() => { setCreationKey(n => n + 1); creationChanged(false) }}><DocumentCreation key={creationKey} options={options} busy={busy || loading} onBusyChange={setBusy} onDirtyChange={creationChanged} onCreated={document => { creationChanged(false); setSelected(document); onDocumentSelect?.(document.id, 'general') }} /></ActionForm>}
     {!options && loading ? <p role="status">Cargando documentos…</p> : <>
       <section className="card">
         <div className="section-heading">
@@ -178,14 +185,14 @@ export function WorkPlans({
           <label>Filtrar por grupo<select aria-label="Filtrar por grupo" value={filters.groupId} onChange={e => { setLoading(true); setFilters(f => ({ ...f, groupId: e.target.value, page: 0 })) }}><option value="">Todos mis grupos</option>{options?.groups.map(g => <option value={g.id} key={g.id}>{g.name}</option>)}</select></label>
           <label>Filtrar por período<select aria-label="Filtrar por período" value={filters.periodId} onChange={e => { setLoading(true); setFilters(f => ({ ...f, periodId: e.target.value, page: 0 })) }}><option value="">Todos los períodos</option>{options?.periods.map(p => <option value={p.id} key={p.id}>{p.name}{p.status === 'CLOSED' ? ' · Cerrado' : ''}</option>)}</select></label>
           <label>Ordenar por<select aria-label="Ordenar por" value={filters.sort} onChange={e => { setLoading(true); setFilters(f => ({ ...f, sort: e.target.value, page: 0 })) }}><option value="UPDATED_DESC">Actualizados recientemente</option><option value="UPDATED_ASC">Actualizados hace más tiempo</option><option value="TITLE_ASC">Título: A–Z</option><option value="TITLE_DESC">Título: Z–A</option></select></label>
-          <button disabled={loading}><Icon name="refresh" size={16} />Buscar</button>
+          <button disabled={loading}><Icon name="search" size={16} />Buscar</button>
         </form>
         {periodInitialized && !filters.periodId && options && options.periods.filter(period => period.current).length !== 1 && <p className="field-help">{options.periods.some(period => period.current) ? 'Hay varios períodos vigentes. Seleccione el que desea consultar.' : 'No hay un período vigente para hoy. Puede consultar el historial disponible.'}</p>}
         {options?.periods.find(p => p.id === filters.periodId)?.status === 'CLOSED' && <div className="notice"><p>Período cerrado: los documentos se conservan en solo lectura. El ZIP contiene únicamente los documentos que tiene autorizados en este período.</p><button type="button" className="secondary" disabled={busy} onClick={async () => { setBusy(true); try { await download('/periods/' + filters.periodId + '/archive', 'historial-utaped-' + filters.periodId + '.zip') } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo descargar el archivo.') } finally { setBusy(false) } }}><Icon name="document" size={16} />Descargar archivo del período</button></div>}
         <div className={'table-container-wrapper' + (loading ? ' is-searching' : '')} aria-busy={loading}>
-          {loading ? <p role="status">Buscando documentos…</p> : listFailed ? <div className="empty-state" role="region" aria-label="Documentos no disponibles"><p>No se pudo cargar la lista de documentos.</p><button type="button" className="secondary" onClick={() => { setLoading(true); setError(''); setReload(n => n + 1) }}>Reintentar documentos</button></div> : !result?.items.length ? <div className="empty-state"><Icon name="document" size={32} /><p>No hay documentos que coincidan con los filtros.</p><small>Prueba ajustando los criterios de búsqueda o seleccionando otro grupo.</small></div> : <div className="table-scroll" role="region" aria-label="Lista de documentos" tabIndex={0}><table className="documents-table"><thead><tr><th>Documento</th><th>Grupo</th><th>Período</th><th className="doc-col-status">Estado</th><th className="doc-col-action">Acciones</th></tr></thead><tbody>{result.items.map(plan => <tr key={plan.id}><td><div className="doc-title-cell"><span className={'doc-type-pill doc-type-' + plan.documentType.toLowerCase()}>{plan.documentType === 'T1' ? 'Plan T1' : plan.documentType === 'T3' ? 'Informe de ejecución' : 'Informe T2'}</span><strong>{plan.title}</strong></div><small className="field-help">Versión formal {plan.formalVersion}</small></td><td>{plan.groupName}</td><td>{plan.periodName}</td><td className="doc-col-status"><span className={'status-badge ' + (plan.archivedAt ? 'status-archived' : plan.documentState === 'DRAFT' ? 'status-draft' : plan.documentState === 'APPROVED' ? 'status-approved' : 'status-in_review')}>{plan.archivedAt ? 'Archivado' : plan.documentState === 'DRAFT' ? 'Borrador' : plan.documentState === 'VALIDATED' ? 'Validado internamente' : plan.documentState === 'APPROVED' ? 'Aprobado' : 'En revisión'}</span></td><td className="doc-col-action"><div className="document-row-actions"><button className="secondary table-action-icon-btn" title={plan.editable ? 'Editar borrador' : 'Ver documento'} aria-label={(plan.editable ? 'Editar ' : 'Ver ') + plan.title + ' · Versión ' + plan.formalVersion} disabled={busy} onClick={() => open(plan.id)}><Icon name={plan.editable ? 'edit' : 'eye'} size={16} /></button>{plan.canManage && !plan.archivedAt && plan.documentState !== 'IN_REVIEW' && <button type="button" className={'secondary table-action-icon-btn document-lifecycle-action' + (plan.documentState === 'DRAFT' ? ' document-discard-action' : '')} disabled={busy} title={plan.documentState === 'DRAFT' ? 'Descartar borrador' : 'Archivar documento'} aria-label={(plan.documentState === 'DRAFT' ? 'Descartar borrador: ' : 'Archivar documento: ') + plan.title} aria-haspopup="dialog" onClick={() => { setError(''); setSuccess(''); setArchiveTarget(plan) }}><Icon name={plan.documentState === 'DRAFT' ? 'trash' : 'archive'} size={16} /></button>}</div></td></tr>)}</tbody></table></div>}
+          {loading ? <p role="status">Buscando documentos…</p> : listFailed ? <div className="empty-state" role="region" aria-label="Documentos no disponibles"><p>No se pudo cargar la lista de documentos.</p><button type="button" className="secondary" onClick={() => { setLoading(true); setError(''); setReload(n => n + 1) }}>Reintentar documentos</button></div> : !result?.items.length ? <div className="empty-state"><Icon name="document" size={32} /><p>No hay documentos que coincidan con los filtros.</p><small>Prueba ajustando los criterios de búsqueda o seleccionando otro grupo.</small></div> : <div className="table-scroll" role="region" aria-label="Lista de documentos" tabIndex={0}><table className="documents-table"><thead><tr><th>Documento</th><th>Grupo</th><th>Período</th><th className="doc-col-status">Estado</th><th className="doc-col-action">Acciones</th></tr></thead><tbody>{result.items.map(plan => <tr key={plan.id}><td><div className="doc-title-cell"><span className={'doc-type-pill doc-type-' + plan.documentType.toLowerCase()}>{plan.documentType === 'T1' ? 'Plan T1' : plan.documentType === 'T3' ? 'Informe de ejecución' : 'Informe T2'}</span><strong>{plan.title}</strong></div><small className="field-help">Versión formal {plan.formalVersion}</small></td><td>{plan.groupName}</td><td>{plan.periodName}</td><td className="doc-col-status"><span className={'status-badge ' + (plan.archivedAt ? 'status-archived' : plan.documentState === 'DRAFT' ? 'status-draft' : plan.documentState === 'APPROVED' ? 'status-approved' : 'status-in_review')}>{plan.archivedAt ? 'Archivado' : plan.documentState === 'DRAFT' ? 'Borrador' : plan.documentState === 'VALIDATED' ? 'Validado internamente' : plan.documentState === 'APPROVED' ? 'Aprobado' : 'En revisión'}</span></td><td className="doc-col-action"><div className="document-row-actions"><button className="secondary document-open-action" title={plan.editable ? 'Continuar el borrador' : 'Ver documento'} aria-label={(plan.editable ? 'Editar ' : 'Ver ') + plan.title + ' · Versión ' + plan.formalVersion} disabled={busy} onClick={() => open(plan.id)}><Icon name={plan.editable ? 'edit' : 'eye'} size={16} /><span aria-hidden="true">{plan.editable ? 'Continuar' : 'Ver'}</span></button>{plan.canManage && !plan.archivedAt && plan.documentState !== 'IN_REVIEW' && <button type="button" className={'secondary table-action-icon-btn document-lifecycle-action' + (plan.documentState === 'DRAFT' ? ' document-discard-action' : '')} disabled={busy} title={plan.documentState === 'DRAFT' ? 'Descartar borrador' : 'Archivar documento'} aria-label={(plan.documentState === 'DRAFT' ? 'Descartar borrador: ' : 'Archivar documento: ') + plan.title} aria-haspopup="dialog" onClick={() => { setError(''); setSuccess(''); setArchiveTarget(plan) }}><Icon name={plan.documentState === 'DRAFT' ? 'trash' : 'archive'} size={16} /></button>}</div></td></tr>)}</tbody></table></div>}
           {!!result?.items.length && <p className="field-help documents-scroll-help">Desplaza la tabla horizontalmente para ver todas las columnas.</p>}
-          {!!result?.total && <div className="pagination"><span>{result.total} documentos · Página {result.page+1}</span><button className="secondary" disabled={result.page === 0 || loading} onClick={() => { setLoading(true); setFilters(f => ({ ...f, page: f.page-1 })) }}>Anterior</button><button className="secondary" disabled={(result.page+1)*result.size >= result.total || loading} onClick={() => { setLoading(true); setFilters(f => ({ ...f, page: f.page+1 })) }}>Siguiente</button></div>}
+          {!!result?.total && <div className="pagination"><span>{result.total} documentos{result.total > result.size ? ' · Página ' + (result.page + 1) : ''}</span>{result.total > result.size && <><button className="secondary" disabled={result.page === 0 || loading} onClick={() => { setLoading(true); setFilters(f => ({ ...f, page: f.page-1 })) }}>Anterior</button><button className="secondary" disabled={(result.page+1)*result.size >= result.total || loading} onClick={() => { setLoading(true); setFilters(f => ({ ...f, page: f.page+1 })) }}>Siguiente</button></>}</div>}
         </div>
       </section>
     </>}

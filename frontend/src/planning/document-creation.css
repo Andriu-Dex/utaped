@@ -531,3 +531,6 @@
   .document-kind-card { padding: 12px 14px; gap: 12px; }
   .document-create-fields { grid-template-columns: 1fr; gap: 14px; }
 }
+
+/* The Plan format refines the selected document type, so it sits right below the type cards. */
+.document-creation .document-format-choice { margin: 4px 0 18px; max-width: 420px; }

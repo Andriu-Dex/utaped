@@ -179,3 +179,8 @@
 }
 
 .signature-checklist .checklist-pending { background: var(--amber-100); color: var(--amber-700); }
+
+/* In narrow split panes the status badge wraps below the title instead of breaking words. */
+.assistance-heading { flex-wrap: wrap; }
+.assistance-heading .section-heading { flex: 1 1 220px; min-width: 0; }
+.assistance-heading h2 { overflow-wrap: normal; word-break: normal; hyphens: manual; }

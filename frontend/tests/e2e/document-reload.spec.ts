@@ -81,11 +81,11 @@ test('page reload preserves active document editor and step without resetting to
 
   // 1. Navigate to Documentos
   await page.getByRole('button', { name: 'Documentos', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Gestión Documental Académica', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Documentos', exact: true })).toBeVisible()
 
   // 2. Reload while on Documentos list -> should stay on Documentos, not Inicio
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Gestión Documental Académica', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Documentos', exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: /Bienvenido,/ })).toHaveCount(0)
 
   // 3. Create a document in our scope
@@ -142,11 +142,11 @@ test('page reload preserves active document editor and step without resetting to
   await returnToPlan(page)
   await expect(page.getByRole('button', { name: 'Volver a documentos', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Volver a documentos', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Gestión Documental Académica', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Documentos', exact: true })).toBeVisible()
 
   // 10. Reload on documents list -> stays on documents list
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Gestión Documental Académica', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Documentos', exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: /Bienvenido,/ })).toHaveCount(0)
 
   // A browser history transition must not silently discard an editor draft.
