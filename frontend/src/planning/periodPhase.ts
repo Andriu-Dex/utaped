@@ -22,6 +22,8 @@ export function periodPhase(period: Period, today = localToday()): PeriodPhase {
   const raw: Omit<PeriodStage, 'state'>[] = []
   if (period.preparation_starts_on) raw.push({ key: 'preparation', label: 'Elaboración', from: period.preparation_starts_on.slice(0, 10), to: (period.preparation_ends_on ?? period.review_starts_on ?? end).slice(0, 10) })
   if (period.review_starts_on) raw.push({ key: 'review', label: 'Revisión', from: period.review_starts_on.slice(0, 10), to: (period.review_ends_on ?? end).slice(0, 10) })
+  // Preparation may stay open during review; for display the later phase owns the overlap.
+  for (let index = 1; index < raw.length; index++) if (raw[index].from < raw[index - 1].to) raw[index - 1].to = raw[index].from
   const followUpFrom = raw.length ? raw[raw.length - 1].to : start
   if (followUpFrom < end) raw.push({ key: 'follow-up', label: 'Ejecución y cierre', from: followUpFrom, to: end })
   const stages: PeriodStage[] = raw.map(stage => ({ ...stage, state: today > stage.to ? 'done' : today >= stage.from ? 'current' : 'upcoming' }))

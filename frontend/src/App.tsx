@@ -305,6 +305,7 @@ export default function App() {
           <>
             <div className="sidebar-group sidebar-group-overview" role="group" aria-label="Visión general">
               {navButton('home', 'Panel general', 'home')}
+              {navButton('profile', 'Mi perfil', 'user')}
             </div>
             {adminNavGroups.map(group => (
               <div key={group.title} className="sidebar-group" role="group" aria-label={group.title}>
@@ -320,11 +321,11 @@ export default function App() {
             {navButton('reviews', 'Revisión documental', 'eye', reviewCount)}
             {navButton('my-organization', 'Mi organización', 'users')}
             {navButton('reporting', 'Reportes de gestión', 'chart')}
+            {navButton('profile', 'Mi perfil', 'user')}
           </>
         )}
       </nav>}
       {!account.mustChangePassword && account.systemRole === 'ADMIN' && canUseDocuments && <label className="workspace-context">Espacio de trabajo<select aria-label="Espacio de trabajo" value={administrative ? 'administration' : 'documents'} onChange={event => switchWorkspace(event.target.value as 'administration' | 'documents')}><option value="administration">Administración</option><option value="documents">Espacio documental</option></select></label>}
-      <button type="button" className="sidebar-account" aria-current={view === 'profile' ? 'page' : undefined} aria-label="Abrir mi perfil" title={account.displayName} disabled={account.mustChangePassword} onClick={() => navigate('profile')}><Avatar account={account} /><div><strong>{shortName(account)}</strong>{account.systemRole === 'ADMIN' ? <small>Administrador</small> : <small className="sidebar-account-hint">Ver mi perfil</small>}</div>{!account.mustChangePassword && <Icon name="chevronRight" size={16} />}</button>
       <button className="logout-button" aria-label="Cerrar sesión" title="Cerrar sesión" onClick={logout}><Icon name="logout" /><span>Cerrar sesión</span></button>
     </aside>
     <div className="workspace">
@@ -335,7 +336,7 @@ export default function App() {
             <span className="workspace-caption">Gestión Documental Académica</span>
           </div>
         </div>
-        <div className="topbar-actions"><span className="institution-pill">FISEI · UTA</span>{!account.mustChangePassword && <NotificationIndicator onOpenTarget={openNotification} />}</div>
+        <div className="topbar-actions"><span className="institution-pill">FISEI · UTA</span>{!account.mustChangePassword && <NotificationIndicator onOpenTarget={openNotification} />}{!account.mustChangePassword && <button type="button" className="topbar-account" aria-label="Abrir mi perfil" title={account.displayName} onClick={() => navigate('profile')}><Avatar account={account} /><span>{shortName(account)}</span></button>}</div>
       </header>
       <main id="main-content" ref={content} tabIndex={-1}>{error && <Toast message={error} />}
       {account.mustChangePassword ? <ChangePassword temporary onComplete={async () => { try { setAccount(await api<Account>('/auth/me')); setView('home') } catch { clearAccount() } }} /> : <>

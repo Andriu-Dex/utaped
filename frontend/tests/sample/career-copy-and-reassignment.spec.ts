@@ -458,7 +458,7 @@ test.describe('Functional closeout: Review Reassignment and Multi-Career Copy', 
     await page.getByRole('button', { name: 'Revisar ' + docTitle + ' · Ronda 1', exact: true }).click()
 
     // Verify session identity remains Carlos Eduardo Benítez Paredes (substituteActor.displayName)
-    await expect(page.locator('.sidebar-account')).toHaveAttribute('title', substituteActor.displayName)
+    await expect(page.locator('.topbar-account')).toHaveAttribute('title', substituteActor.displayName)
 
     // Substitute reviewer sees "Preparar firma de revisión" and "Devolver para corrección"
     await expect(page.getByRole('button', { name: 'Preparar firma de revisión', exact: true })).toBeVisible()

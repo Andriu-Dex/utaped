@@ -38,7 +38,7 @@ test('template-based example scopes use July–December 2026 inside the document
 
 test('fictional people have realistic names in the profile and activity responsibilities', async ({ page }) => {
   await login(page, 'dev.principal')
-  await expect(page.locator('.sidebar-account')).toHaveAttribute('title', 'Andrés Sebastián Molina Vera')
+  await expect(page.locator('.topbar-account')).toHaveAttribute('title', 'Andrés Sebastián Molina Vera')
   const options = await api(page, '/work-plans/options')
   const scope = options.scopes.find((item: { canCreate: boolean; groupName: string }) => item.canCreate && item.groupName === 'Unidad de Titulación')
   expect(scope).toBeTruthy()
