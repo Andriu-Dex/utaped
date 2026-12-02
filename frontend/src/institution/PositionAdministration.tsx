@@ -54,7 +54,7 @@ export function PositionAdministration({ periods, onDirtyChange }: { periods: Pe
 
     <section className="card positions-card animate-reveal">
       <div className="section-heading">
-        <span className="section-icon indigo"><Icon name="users" /></span>
+        <span className="section-icon indigo"><Icon name="briefcase" /></span>
         <div>
           <span className="section-kicker">FLUJOS POR CARGO</span>
           <h2>Cargos institucionales</h2>
@@ -63,6 +63,22 @@ export function PositionAdministration({ periods, onDirtyChange }: { periods: Pe
           </p>
         </div>
       </div>
+
+      <ActionForm label="Registrar cargo" disabled={busy} dirty={dirty} onCancel={() => setDirty(false)}>
+        <form onChange={() => setDirty(true)} onSubmit={create} style={{ marginTop: 16 }}>
+          <fieldset disabled={busy}>
+            <div className="grid">
+              <label>Nombre del cargo<input name="name" required maxLength={160} placeholder="Ej: Responsable de la Unidad de Planificación" /></label>
+              <label>Código<input name="code" required maxLength={40} pattern="[A-Za-z0-9_]+" placeholder="SUBDEAN" /></label>
+            </div>
+            <label className="check" style={{ margin: '12px 0 16px' }}>
+              <input type="checkbox" name="careerSpecific" defaultChecked />
+              Se asigna por carrera (desmarcar para cargos a nivel de Facultad)
+            </label>
+            <button disabled={busy}><Icon name="check" size={16} />Guardar cargo</button>
+          </fieldset>
+        </form>
+      </ActionForm>
 
       <div className="table-scroll" style={{ marginTop: 16 }}>
         <table>
@@ -119,22 +135,6 @@ export function PositionAdministration({ periods, onDirtyChange }: { periods: Pe
         </table>
       </div>
       {!positions.length && <p className="muted" style={{ margin: '14px 0' }}>No hay cargos registrados.</p>}
-
-      <ActionForm label="Registrar cargo" disabled={busy} dirty={dirty} onCancel={() => setDirty(false)}>
-        <form onChange={() => setDirty(true)} onSubmit={create} style={{ marginTop: 16 }}>
-          <fieldset disabled={busy}>
-            <div className="grid">
-              <label>Nombre del cargo<input name="name" required maxLength={160} placeholder="Ej: Responsable de la Unidad de Planificación" /></label>
-              <label>Código<input name="code" required maxLength={40} pattern="[A-Za-z0-9_]+" placeholder="SUBDEAN" /></label>
-            </div>
-            <label className="check" style={{ margin: '12px 0 16px' }}>
-              <input type="checkbox" name="careerSpecific" defaultChecked />
-              Se asigna por carrera (desmarcar para cargos a nivel de Facultad)
-            </label>
-            <button disabled={busy}><Icon name="check" size={16} />Guardar cargo</button>
-          </fieldset>
-        </form>
-      </ActionForm>
     </section>
 
     <section className="card positions-assignments-card" style={{ marginTop: 24 }}>

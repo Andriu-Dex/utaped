@@ -86,6 +86,7 @@ nav:not(.primary-nav) { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0
 nav:not(.primary-nav) button { background: white; color: var(--blue-800); border-color: var(--border); }
 nav:not(.primary-nav) button[aria-current] { background: var(--blue-800); color: white; }
 .section-kicker, .eyebrow { font-size: .68rem; font-weight: 750; letter-spacing: .13em; color: var(--teal-700); }
+.section-heading .section-kicker + :is(h2, h3) { margin-top: 4px; }
 .section-heading { display: flex; align-items: center; gap: 14px; }
 .section-heading h2 { margin: 3px 0 0; }
 .section-icon { width: 44px; height: 44px; display: grid; place-items: center; background: var(--teal-100); color: var(--teal-700); border-radius: 12px; flex-shrink: 0; }
@@ -135,6 +136,9 @@ nav:not(.primary-nav) button[aria-current] { background: var(--blue-800); color:
 .password-control button { position: absolute; right: 4px; }
 .captcha-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
 .captcha-heading label { margin: 0; }
+/* The code alphabet is uppercase only, so typed letters are shown as the image shows them. */
+#captcha-answer { text-transform: uppercase; letter-spacing: .12em; }
+#captcha-answer::placeholder { text-transform: none; letter-spacing: normal; }
 .captcha-actions { display: inline-flex; align-items: center; gap: 4px; }
 .captcha-actions .icon-button {
   width: 36px;
@@ -856,8 +860,9 @@ tbody tr.row-selected { background: var(--blue-100) !important; }
 }
 
 /* Document lifecycle actions remain discoverable beside Edit/View. */
-.documents-table .doc-col-action { width: 104px; min-width: 96px; text-align: center; }
-.document-row-actions { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: nowrap; }
+.documents-table .doc-col-action { width: 172px; min-width: 160px; text-align: right; }
+.document-row-actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; flex-wrap: nowrap; }
+.document-open-action { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; font-weight: 600; }
 .document-row-actions .document-discard-action {
   color: var(--danger);
   border-color: color-mix(in srgb, var(--danger) 25%, var(--border));

@@ -1165,3 +1165,6 @@ button.management-open {
   color: #ff9ca8;
   border-color: rgba(255, 120, 136, 0.35);
 }
+
+.tracking-home-actions { display:flex; flex-wrap:wrap; gap:10px; justify-content:flex-end; align-items:center; }
+.tracking-home-actions button { display:inline-flex; align-items:center; gap:8px; }

@@ -2,8 +2,9 @@ import { confirmAction } from '../shared/confirm-action'
 import { ActionForm } from '../shared/ActionForm'
 import { Toast } from '../shared/Toast'
 import { useEffect, useState } from 'react'
-import { api, type Group, type User } from '../shared/api'
+import { api, groupChoices, type Group, type User } from '../shared/api'
 import { Icon } from '../shared/Icon'
+import { ChoicePicker } from '../shared/ChoicePicker'
 import './workflow-admin.css'
 
 interface Stage { positionLabel?: string; positionId?: string | null; id: string; label: string; action: string; recipientKind: string; assigneeIds: string[]; groupRole: string | null; recipientLabel: string; requiresSignature: boolean }
@@ -63,7 +64,7 @@ export function WorkflowAdministration({ groups, users, suggestedQuery, onDirtyC
     <div className="section-heading">
       <div className="section-heading-icon" aria-hidden="true"><Icon name="settings" size={24} /></div>
       <div>
-        <span className="section-heading-kicker">GESTIÓN DE PROCESOS</span>
+        <span className="section-kicker">GESTIÓN DE PROCESOS</span>
         <h3>Revisores, validadores y aprobadores</h3>
         <p className="muted">Prepare revisiones reutilizables para Planes e Informes. En Períodos, asigne la configuración al grupo, carrera y período correspondientes y active sus flujos. Cambiar esta plantilla no modifica las asignaciones ni los PDFs históricos.</p>
       </div>
@@ -75,12 +76,7 @@ export function WorkflowAdministration({ groups, users, suggestedQuery, onDirtyC
       </div>
     </div>
     {error && <Toast message={error} />}{notice && <Toast tone="success" message={notice} />}
-    {!group && (
-      <div className="empty-state" style={{ margin: '24px 0 12px' }}>
-        <Icon name="settings" size={32} />
-        <p>Seleccione un grupo institucional y un tipo documental para consultar o configurar sus etapas de aprobación.</p>
-      </div>
-    )}
+    {!group && <ChoicePicker label="Grupos institucionales" hint="Elija el grupo cuyo flujo desea consultar o configurar. El tipo documental puede cambiarse arriba." disabled={busy} choices={groupChoices(groups)} onChoose={id => void choose(id, type)} />}
     {group && !state && (loadFailed ? <div className="empty-state"><p>No se pudo cargar la configuración del flujo.</p><button type="button" className="secondary" onClick={() => { setLoadFailed(false); setError(''); setRefresh(n => n + 1) }}>Reintentar configuración del flujo</button></div> : <p role="status">Cargando flujo…</p>)}
     {state && <>
       <div className="workflow-status-card">

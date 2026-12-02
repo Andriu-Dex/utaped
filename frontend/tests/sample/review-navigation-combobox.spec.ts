@@ -28,7 +28,7 @@ test('la vista previa en memoria no sobrevive al cierre de sesión', async ({ pa
   const path = '/?view=documents&doc=' + plan.id + '&step=general&workspace=documents'
   await page.goto(path)
   const viewer = page.getByRole('complementary', { name: 'Previsualización simultánea del Plan' })
-  await expect(viewer.locator('img.document-page')).toBeVisible({ timeout: 90000 })
+  await expect(viewer.locator('img.document-page').first()).toBeVisible({ timeout: 90000 })
   await page.getByRole('button', { name: 'Cerrar sesión', exact: true }).click()
   await login(page, 'dev.principal')
   let release!: () => void
@@ -39,5 +39,5 @@ test('la vista previa en memoria no sobrevive al cierre de sesión', async ({ pa
   await request
   try { await expect(viewer.locator('img.document-page')).toHaveCount(0) }
   finally { release() }
-  await expect(viewer.locator('img.document-page')).toBeVisible({ timeout: 90000 })
+  await expect(viewer.locator('img.document-page').first()).toBeVisible({ timeout: 90000 })
 })

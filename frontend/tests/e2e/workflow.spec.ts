@@ -23,7 +23,7 @@ test('versioned workflows preserve history and require explicit recipients', asy
   }
   await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Usuarios', exact: true }).click()
   const suffix = Date.now(); const group = 'Grupo de flujo ' + suffix; const person = 'Revisor de flujo ' + suffix
-  await page.getByRole('button', { name: '+ Agregar Usuario', exact: true }).click()
+  await page.getByRole('button', { name: 'Crear usuario', exact: true }).click()
   await page.getByLabel('Nombres', { exact: true }).fill('Revisor de flujo')
   await page.getByLabel('Apellidos', { exact: true }).fill(String(suffix))
   await page.getByLabel('Correo', { exact: true }).fill('flow-' + suffix + '@example.invalid')
@@ -52,10 +52,10 @@ test('versioned workflows preserve history and require explicit recipients', asy
   await withConfirmation(page, true, async () => { await page.getByLabel('Espacio de trabajo', { exact: true }).selectOption('documents') });
   await expect(page.getByRole('button', { name: 'Documentos', exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Usuarios', exact: true })).toHaveCount(0)
-  await expect(page.getByLabel('Contexto de grupo')).toContainText(group)
+  await expect(page.getByLabel('Grupo a consultar')).toContainText(group)
   expect((await (await page.request.get('/api/auth/me')).json()).id).toBe(identity.id)
   await page.getByRole('button', { name: 'Documentos', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Gestión Documental Académica', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Documentos', exact: true })).toBeVisible()
   await page.getByLabel('Espacio de trabajo', { exact: true }).selectOption('administration')
   await expect(page.getByRole('heading', { name: 'Panel general', exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Documentos', exact: true })).toHaveCount(0)

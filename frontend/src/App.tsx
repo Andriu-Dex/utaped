@@ -16,8 +16,8 @@ import { ReportingDashboard } from './planning/ReportingDashboard'
 import { ContextualOrganization } from './institution/ContextualOrganization'
 import { ReviewWorkspace } from './workflow/ReviewWorkspace'
 
-type View = 'home' | 'password' | 'documents' | 'reviews' | 'notifications' | 'my-organization' | AdminPage
-const titles: Record<string, string> = { 'my-organization': 'Mi organización', home: 'Mi espacio de trabajo', documents: 'Gestión documental', reviews: 'Revisión documental', ...Object.fromEntries(adminPages.map(page => [page.id, page.title])), password: 'Seguridad de la cuenta', notifications: 'Centro de notificaciones' }
+type View = 'home' | 'password' | 'documents' | 'reviews' | 'my-organization' | AdminPage
+const titles: Record<string, string> = { 'my-organization': 'Mi organización', home: 'Mi espacio de trabajo', documents: 'Gestión documental', reviews: 'Revisión documental', ...Object.fromEntries(adminPages.map(page => [page.id, page.title])), password: 'Seguridad de la cuenta' }
 function displayDate(value: string) { return value.slice(0,10).split('-').reverse().join('/') }
 
 function parseRoute(): {
@@ -39,7 +39,7 @@ function parseRoute(): {
   const group = params.get('group')
 
   const validViews: View[] = [
-    'home', 'password', 'documents', 'reviews', 'notifications', 'my-organization', 'reporting',
+    'home', 'password', 'documents', 'reviews', 'my-organization', 'reporting',
     ...adminPages.map(page => page.id)
   ]
   const view = (viewParam && validViews.includes(viewParam as View)) ? (viewParam as View) : (doc ? 'documents' : 'home')
@@ -90,6 +90,8 @@ function syncRoute(
 export default function App() {
   const initialRoute = parseRoute()
   const [account,setAccount] = useState<Account | null>(null); const [loading,setLoading] = useState(true)
+  // Home shortcut: asks the Documents page to open its creation dialog once.
+  const [createRequest, setCreateRequest] = useState(0)
   const [error,setError] = useState(''); const [groups,setGroups] = useState<Group[]>([]); const [periods,setPeriods] = useState<Period[]>([])
   const [selected,setSelected] = useState(initialRoute.groupId ?? ''); const [members,setMembers] = useState<Member[]>([]); const [membersLoading,setMembersLoading] = useState(false)
   const [draftDirty,setDraftDirty] = useState(false)
@@ -128,6 +130,7 @@ export default function App() {
     if (next === view && targetDocId === documentTarget && targetStep === documentStep) return
     if (!draftDirty || (await confirmAction('Hay cambios sin guardar. ¿Salir y descartarlos?'))) {
       setDraftDirty(false)
+      setCreateRequest(0)
       setDocumentTarget(targetDocId)
       setDocumentStep(targetStep)
       setView(next)
@@ -302,7 +305,7 @@ export default function App() {
             {navButton('documents', 'Documentos', 'document')}
             {navButton('reviews', 'Revisión documental', 'eye')}
             {navButton('my-organization', 'Mi organización', 'users')}
-            {navButton('reporting', 'Reportes de gestión', 'document')}
+            {navButton('reporting', 'Reportes de gestión', 'chart')}
           </>
         )}
         <div className="sidebar-group sidebar-group-account" role="group" aria-label="Cuenta personal">
@@ -326,11 +329,11 @@ export default function App() {
       </header>
       <main id="main-content" ref={content} tabIndex={-1}>{error && <Toast message={error} />}
       {account.mustChangePassword ? <ChangePassword temporary onComplete={async () => { try { setAccount(await api<Account>('/auth/me')); setView('home') } catch { clearAccount() } }} /> : <>
-        {view === 'my-organization' && !administrative ? <ContextualOrganization initialScopeId={organizationScope} onScopeChange={setOrganizationScope} onDirtyChange={setDraftDirty} /> : view === 'reporting' ? <ReportingDashboard initialPeriodId={reportingPeriod} onPeriodChange={setReportingPeriod} administrative={administrative} onOpenDocument={administrative ? undefined : id => navigate('documents', id, 'execution')} /> : view === 'reviews' && !administrative ? <ReviewWorkspace accountId={account.id} onDirtyChange={setDraftDirty} initialReviewId={documentTarget} onReviewSelect={selectDocument} onNavigateToDocuments={() => navigate('documents')} /> : view === 'documents' && !administrative && canUseDocuments ? <WorkPlans accountId={account.id} onDirtyChange={setDraftDirty} initialDocId={documentTarget} initialStep={documentStep} onDocumentSelect={selectDocument} onStepChange={setDocumentStep} /> : view === 'password' ? <ChangePassword temporary={false} onComplete={clearAccount} /> : isAdminPage(view) && account.systemRole === 'ADMIN' ? <Administration key={view + (view === 'groups' ? selected : '')} page={view} periods={periods} initialGroupId={selected} onChange={refreshInstitution} onDirtyChange={setDraftDirty} /> : administrative ? <AdminDashboard onOpen={(page, periodId) => { if (page === 'reporting') setReportingPeriod(periodId ?? ''); void navigate(page) }} /> : <>
+        {view === 'my-organization' && !administrative ? <ContextualOrganization initialScopeId={organizationScope} onScopeChange={setOrganizationScope} onDirtyChange={setDraftDirty} /> : view === 'reporting' ? <ReportingDashboard initialPeriodId={reportingPeriod} onPeriodChange={setReportingPeriod} administrative={administrative} onOpenDocument={administrative ? undefined : id => navigate('documents', id, 'execution')} /> : view === 'reviews' && !administrative ? <ReviewWorkspace accountId={account.id} onDirtyChange={setDraftDirty} initialReviewId={documentTarget} onReviewSelect={selectDocument} onNavigateToDocuments={() => navigate('documents')} /> : view === 'documents' && !administrative && canUseDocuments ? <WorkPlans accountId={account.id} createSignal={createRequest} onDirtyChange={setDraftDirty} initialDocId={documentTarget} initialStep={documentStep} onDocumentSelect={selectDocument} onStepChange={setDocumentStep} /> : view === 'password' ? <ChangePassword temporary={false} onComplete={clearAccount} /> : isAdminPage(view) && account.systemRole === 'ADMIN' ? <Administration key={view + (view === 'groups' ? selected : '')} page={view} periods={periods} initialGroupId={selected} onChange={refreshInstitution} onDirtyChange={setDraftDirty} /> : administrative ? <AdminDashboard onOpen={(page, periodId) => { if (page === 'reporting') setReportingPeriod(periodId ?? ''); void navigate(page) }} /> : <>
 
-          <TrackingDashboard displayName={account.displayName} onOpen={(id, step = 'general') => navigate('documents', id, step)} onOpenReports={() => navigate('reporting')} onOpenDocuments={() => navigate('documents')} />
-          <div className="context-grid"><section className="card context-card"><div className="section-heading"><span className="section-icon"><Icon name="users" /></span><div><span className="section-kicker">COLABORACIÓN</span><h2>Grupos institucionales</h2></div></div><p className="muted">Consulta tus integrantes. Tu identidad se conserva al cambiar de contexto.</p>
-            {documentGroups.length === 0 ? <div className="empty-state"><Icon name="users" size={32} /><p>No tiene grupos disponibles.</p><small>Solicita la asignación al administrador.</small></div> : <label>Contexto de grupo<select aria-label="Contexto de grupo" value={selected} onChange={e => { setMembers([]); setMembersLoading(!!e.target.value); setSelected(e.target.value) }}><option value="">Seleccione un grupo</option>{documentGroups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></label>}
+          <TrackingDashboard displayName={account.displayName} onOpen={(id, step = 'general') => navigate('documents', id, step)} onOpenReports={() => navigate('reporting')} onOpenDocuments={() => navigate('documents')} onCreateDocument={canUseDocuments ? () => void navigate('documents').then(() => setCreateRequest(n => n + 1)) : undefined} />
+          <div className="context-grid"><section className="card context-card"><div className="section-heading"><span className="section-icon"><Icon name="users" /></span><div><span className="section-kicker">COLABORACIÓN</span><h2>Integrantes de mis grupos</h2></div></div><p className="muted">Elija uno de sus grupos para ver quiénes lo integran y qué función cumple cada persona.</p>
+            {documentGroups.length === 0 ? <div className="empty-state"><Icon name="users" size={32} /><p>No tiene grupos disponibles.</p><small>Solicita la asignación al administrador.</small></div> : <label>Grupo a consultar<select aria-label="Grupo a consultar" value={selected} onChange={e => { setMembers([]); setMembersLoading(!!e.target.value); setSelected(e.target.value) }}><option value="">Seleccione un grupo</option>{documentGroups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></label>}
             {selected && <><h3>Integrantes</h3>{membersLoading ? <p role="status">Cargando integrantes…</p> : members.length === 0 ? <p className="muted">Sin integrantes disponibles.</p> : <ul className="member-list">{members.map(m => <li key={m.id}>{m.display_name} · {m.membership_role === 'COORDINATOR' ? 'Coordinador' : 'Miembro'}</li>)}</ul>}</>}
           </section><section className="card context-card"><div className="section-heading"><span className="section-icon amber"><Icon name="calendar" /></span><div><span className="section-kicker">ORGANIZACIÓN ACADÉMICA</span><h2>Períodos académicos</h2></div></div>{periods.length === 0 ? <div className="empty-state"><Icon name="calendar" size={32} /><p>No hay períodos registrados.</p></div> : <ul className="period-list">{(allPeriods ? periods : periods.slice(0,4)).map(p => <li key={p.id}><strong>{p.name}</strong><span>{displayDate(p.starts_on)} — {displayDate(p.ends_on)}</span></li>)}</ul>}{periods.length > 4 && <button className="link" aria-expanded={allPeriods} onClick={() => setAllPeriods(value => !value)}>{allPeriods ? 'Mostrar menos períodos' : 'Ver todos los períodos (' + periods.length + ')'}</button>}</section></div>
         </>}

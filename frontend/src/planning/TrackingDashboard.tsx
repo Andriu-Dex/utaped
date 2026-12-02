@@ -48,11 +48,13 @@ export function TrackingDashboard({
   onOpen,
   onOpenReports,
   onOpenDocuments,
+  onCreateDocument,
 }: {
   displayName?: string
   onOpen: (id: string, step?: string) => void
   onOpenReports: () => void
   onOpenDocuments?: () => void
+  onCreateDocument?: () => void
 }) {
   const [data, setData] = useState<PlanPage | null>(null)
   const [loading, setLoading] = useState(true)
@@ -90,9 +92,14 @@ export function TrackingDashboard({
           <h1>Bienvenido, {displayName || 'Inicio'}</h1>
           <p className="muted">Organiza tu planificación, atiende tus pendientes y retoma tus documentos recientes.</p>
         </div>
-        <button type="button" className="secondary" onClick={onOpenReports}>
-          <Icon name="document" size={17} />Ver reportes de gestión
-        </button>
+        <div className="tracking-home-actions">
+          <button type="button" className="secondary" onClick={onOpenReports}>
+            <Icon name="document" size={17} />Ver reportes de gestión
+          </button>
+          {onCreateDocument && <button type="button" onClick={onCreateDocument}>
+            <Icon name="plus" size={17} />Crear documento
+          </button>}
+        </div>
       </header>
 
       <PendingInbox onOpen={onOpen} />

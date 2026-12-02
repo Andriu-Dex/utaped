@@ -34,6 +34,10 @@
   background: #227cb8;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
 }
+.action-form > button.secondary { background: var(--surface); color: var(--blue-800); border-color: #bdccd9; box-shadow: var(--shadow-sm); }
+.action-form > button.secondary:hover:not(:disabled) { background: var(--blue-100); border-color: #98b8cf; box-shadow: var(--shadow-sm); }
+:root[data-theme='dark'] .action-form > button.secondary { background: #14283b; color: #bce0fc; border-color: #33495e; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5); }
+:root[data-theme='dark'] .action-form > button.secondary:hover:not(:disabled) { background: #172b3e; border-color: #bce0fc; }
 .action-form-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
 .action-form-heading strong { color: var(--text); font-size: 1rem; }
 .action-form-body { padding: 20px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }

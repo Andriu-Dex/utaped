@@ -780,3 +780,11 @@
   border-color: #ff9ca8 !important;
   color: #ffb9c4 !important;
 }
+.admin-create-button { display: inline-flex; align-items: center; gap: 8px; }
+/* Closed create forms sit beside their heading; once opened, the form takes the full card width. */
+.admin-compact-create { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.admin-compact-create .section-heading p.muted { margin: 4px 0 0; }
+.admin-compact-create > .action-form { margin: 0; }
+.admin-compact-create > .action-form:has(.action-form-body) { flex-basis: 100%; }
+.units-table tbody th { background: transparent; color: var(--text); font-size: inherit; font-weight: 600; letter-spacing: normal; text-transform: none; }
+:root[data-theme='dark'] .units-table tbody th { background: transparent; color: #e2e8f0; }

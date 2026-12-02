@@ -2,11 +2,14 @@ import { Toast } from '../shared/Toast'
 import { useEffect, useState } from 'react'
 import { api, type User } from '../shared/api'
 import { Icon } from '../shared/Icon'
+import { ChoicePicker } from '../shared/ChoicePicker'
+
+const SUGGESTED_ACCOUNTS = 12
 
 interface Binding { id: string; fingerprint: string; active: boolean; createdAt: string }
 
 export function CertificateAdministration({ onDirtyChange }: { onDirtyChange: (dirty: boolean) => void }) {
-  const [query, setQuery] = useState(''), [users, setUsers] = useState<User[]>([]), [user, setUser] = useState('')
+  const [query, setQuery] = useState(''), [users, setUsers] = useState<User[]>([]), [loadedQuery, setLoadedQuery] = useState<string | null>(null), [user, setUser] = useState('')
   const [bindings, setBindings] = useState<Binding[]>([]), [error, setError] = useState('')
 
   useEffect(() => { onDirtyChange(false) }, [onDirtyChange])
@@ -14,7 +17,7 @@ export function CertificateAdministration({ onDirtyChange }: { onDirtyChange: (d
   useEffect(() => {
     let active = true
     const controller = new AbortController()
-    api<{ items: User[] }>('/admin/users/directory?' + new URLSearchParams({ query, active: 'true', size: '100' }), 'GET', undefined, controller.signal).then(result => { if (active) setUsers(result.items) }).catch(e => { if (active) setError(e.message) })
+    api<{ items: User[] }>('/admin/users/directory?' + new URLSearchParams({ query, active: 'true', size: '100' }), 'GET', undefined, controller.signal).then(result => { if (active) { setUsers(result.items); setLoadedQuery(query) } }).catch(e => { if (active) setError(e.message) })
     return () => { active = false; controller.abort() }
   }, [query])
 
@@ -29,8 +32,8 @@ export function CertificateAdministration({ onDirtyChange }: { onDirtyChange: (d
     <div className="section-heading">
       <div className="section-heading-icon" aria-hidden="true"><Icon name="lock" size={24} /></div>
       <div>
-        <span className="section-heading-kicker">FIRMA ELECTRÓNICA</span>
-        <h2 style={{ fontSize: '1.25rem', margin: 0 }}>Historial de certificados públicos</h2>
+        <span className="section-kicker">FIRMA ELECTRÓNICA</span>
+        <h2 style={{ fontSize: '1.25rem', margin: 0 }}>Certificados públicos por firmante</h2>
         <p className="muted" style={{ margin: '4px 0 0' }}>Consulte los certificados públicos y huellas digitales criptográficas registradas para cada usuario.</p>
       </div>
     </div>
@@ -49,10 +52,9 @@ export function CertificateAdministration({ onDirtyChange }: { onDirtyChange: (d
       </div>
     </div>
     {!user ? (
-      <div className="empty-state" style={{ margin: '24px 0 12px' }}>
-        <Icon name="lock" size={32} />
-        <p>Seleccione una cuenta institucional para consultar el registro de sus certificados públicos de firma.</p>
-      </div>
+      users.length === 0
+        ? <div className="empty-state" style={{ margin: '24px 0 12px' }}><Icon name="lock" size={32} /><p>{loadedQuery === query ? 'Ninguna cuenta activa coincide con la búsqueda.' : 'Cargando cuentas institucionales…'}</p></div>
+        : <ChoicePicker label="Cuentas institucionales" hint={users.length > SUGGESTED_ACCOUNTS ? 'Elija una cuenta o escriba en «Buscar firmante» para encontrar otras.' : 'Elija la cuenta cuyos certificados públicos desea consultar.'} choices={users.slice(0, SUGGESTED_ACCOUNTS).map(person => ({ id: person.id, title: person.display_name, detail: person.email }))} onChoose={id => { setUser(id); setBindings([]); setError('') }} />
     ) : bindings.length === 0 ? (
       <div className="empty-state" style={{ margin: '24px 0 12px' }}>
         <Icon name="document" size={32} />

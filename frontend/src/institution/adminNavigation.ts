@@ -31,29 +31,29 @@ export const adminNavGroups: readonly AdminNavGroup[] = [
   {
     title: 'Organización y acceso',
     items: [
-      { id: 'users', label: 'Usuarios', title: 'Gestión de usuarios', icon: 'users' },
+      { id: 'users', label: 'Usuarios', title: 'Gestión de usuarios', icon: 'user' },
       { id: 'groups', label: 'Grupos y pertenencias', title: 'Grupos y pertenencias', icon: 'users' },
-      { id: 'organization', label: 'Carreras y ámbitos', title: 'Organización institucional', icon: 'users' },
-      { id: 'positions', label: 'Cargos institucionales', title: 'Cargos institucionales', icon: 'users' },
+      { id: 'organization', label: 'Carreras y ámbitos', title: 'Organización institucional', icon: 'building' },
+      { id: 'positions', label: 'Cargos institucionales', title: 'Cargos institucionales', icon: 'briefcase' },
     ],
   },
   {
     title: 'Planificación y reglas',
     items: [
       { id: 'periods', label: 'Períodos académicos', title: 'Períodos académicos', icon: 'calendar' },
-      { id: 'templates', label: 'Plantillas', title: 'Plantillas institucionales', icon: 'document' },
-      { id: 'activities', label: 'Catálogo de actividades', title: 'Catálogo de actividades', icon: 'document' },
-      { id: 'resources', label: 'Recursos y medios', title: 'Recursos y medios', icon: 'document' },
-      { id: 'holidays', label: 'Feriados y restricciones', title: 'Feriados y restricciones', icon: 'calendar' },
-      { id: 'workflows', label: 'Flujos de aprobación', title: 'Flujos de aprobación', icon: 'settings' },
+      { id: 'templates', label: 'Plantillas', title: 'Plantillas institucionales', icon: 'layout' },
+      { id: 'activities', label: 'Catálogo de actividades', title: 'Catálogo de actividades', icon: 'list' },
+      { id: 'resources', label: 'Recursos y medios', title: 'Recursos y medios', icon: 'archive' },
+      { id: 'holidays', label: 'Feriados y restricciones', title: 'Feriados y restricciones', icon: 'flag' },
+      { id: 'workflows', label: 'Flujos de aprobación', title: 'Flujos de aprobación', icon: 'route' },
     ],
   },
   {
     title: 'Control y auditoría',
     items: [
-      { id: 'reporting', label: 'Reportes de gestión', title: 'Reportes de gestión', icon: 'document' },
+      { id: 'reporting', label: 'Reportes de gestión', title: 'Reportes de gestión', icon: 'chart' },
       { id: 'audit', label: 'Auditoría', title: 'Auditoría administrativa', icon: 'eye' },
-      { id: 'certificates', label: 'Certificados', title: 'Historial de certificados', icon: 'lock' },
+      { id: 'certificates', label: 'Certificados', title: 'Historial de certificados', icon: 'key' },
     ],
   },
 ]

@@ -34,7 +34,7 @@ export function MatrixEditor({ targetDocId, onBack, onPrevious, onNext, onDirtyC
   const indicators = [...new Set(availableDefinitions.filter(d => (!objective || d.context?.objective === objective) && (!criterion || d.context?.criterion === criterion)).map(d => d.context?.indicator).filter((value): value is string => !!value))]
   const filteredDefinitions = availableDefinitions.filter(d => (!strategy || d.context?.strategy === strategy) && (!objective || d.context?.objective === objective) && (!criterion || d.context?.criterion === criterion) && (!indicator || d.context?.indicator === indicator) && [d.title, d.context?.objective, d.context?.criterion, d.context?.indicator, d.context?.strategy].join(' ').toLocaleLowerCase('es').includes(activityQuery.toLocaleLowerCase('es')))
   const [editingActivityId, setEditingActivityId] = useState<string | null>(null)
-  const [addKey, setAddKey] = useState(0)
+  const [addKey, setAddKey] = useState(0), [addRequest, setAddRequest] = useState(0)
   const [attempted, setAttempted] = useState(false)
   const formRef = useRef<HTMLFormElement>(null)
   const activityDialog = useRef<HTMLDialogElement>(null)
@@ -86,7 +86,7 @@ export function MatrixEditor({ targetDocId, onBack, onPrevious, onNext, onDirtyC
       const entries = saved.definitions.filter(d => selectedDefinitions.includes(d.id) && !draft.activities.some(a => a.catalogId === d.id))
       if (draft.activities.length + entries.length > 100) { setError('La matriz admite hasta 100 actividades.'); return }
       const additions: Activity[] = entries.map(d => ({ id: crypto.randomUUID(), catalogId: d.id, title: d.title, category: d.category, mandatory: d.mandatory, context: d.context, startsOn: null, endsOn: null, responsibleIds: [], collective: false, resources: [], means: [] }))
-      setDraft({ ...draft, activities: [...draft.activities, ...additions] }); setSelectedDefinitions([]); setCatalogId(''); setAddKey(k => k + 1); setNotice(`${additions.length} actividades incorporadas. Configure su planificación.`); setError(''); return
+      setDraft({ ...draft, activities: [...draft.activities, ...additions] }); setSelectedDefinitions([]); setCatalogId(''); setAddKey(k => k + 1); setAddRequest(0); setNotice(`${additions.length} actividades incorporadas. Configure su planificación.`); setError(''); return
     }
     const definition = saved.definitions.find(d => d.id === catalogId)
     if (!definition && !otherTitle.trim()) { setError('Escriba el título de la actividad Otra.'); return }
@@ -94,7 +94,7 @@ export function MatrixEditor({ targetDocId, onBack, onPrevious, onNext, onDirtyC
     setDraft({ ...draft, activities: [...draft.activities, activity] })
     setCatalogId('')
     setOtherTitle('')
-    setAddKey(k => k + 1)
+    setAddKey(k => k + 1); setAddRequest(0)
     setEditingActivityId(activity.id)
     setError('')
     setNotice('')
@@ -368,9 +368,10 @@ export function MatrixEditor({ targetDocId, onBack, onPrevious, onNext, onDirtyC
           <h2>Resumen de la matriz</h2>
           <p className="field-help">Revise la planificación completa y abra el detalle de una actividad para ajustarla.</p>
         </div>
-        {onToggleSplit && (
+        {(onToggleSplit || saved.editable) && (
           <div className="matrix-heading-actions">
-            <button
+            {saved.editable && <button type="button" className="matrix-toggle-split-btn" disabled={busy} aria-label="Agregar actividad desde el resumen" onClick={() => setAddRequest(n => n + 1)}><Icon name="plus" size={14} /><span>Agregar actividad</span></button>}
+            {onToggleSplit && <button
               type="button"
               className="secondary matrix-toggle-split-btn"
               onClick={onToggleSplit}
@@ -379,7 +380,7 @@ export function MatrixEditor({ targetDocId, onBack, onPrevious, onNext, onDirtyC
             >
               <Icon name={isSplitView ? 'maximize' : 'columns'} size={14} />
               <span>{isSplitView ? 'Ver matriz completa' : 'Vista dividida'}</span>
-            </button>
+            </button>}
           </div>
         )}
       </div>
@@ -531,6 +532,7 @@ export function MatrixEditor({ targetDocId, onBack, onPrevious, onNext, onDirtyC
               modal
               key={addKey}
               label="Agregar actividad"
+              openSignal={addRequest ? String(addRequest) : undefined}
               disabled={busy || !saved.editable}
               dirty={!!catalogId || !!otherTitle || !!selectedDefinitions.length}
               onCancel={() => { setCatalogId(''); setOtherTitle(''); setSelectedDefinitions([]) }}

@@ -89,7 +89,9 @@ async function signAuthor(page: Page, cert: ReturnType<typeof certificate>, docu
   if (await page.locator('.plan-wizard-header').count()) {
     await expect(signedImage).toHaveAttribute('src', new RegExp('/signed-artifacts/' + latestSigned.id + '/pages/' + latestSigned.signaturePageIndex))
     const preview = page.getByRole('complementary', { name: 'Previsualización simultánea del Plan' })
-    await expect(preview.locator('img')).toHaveCount(1)
+    // Continuous view: every page shown must come from the signed PDF, never from the unsigned artifact.
+    const signedSource = '/signed-artifacts/' + latestSigned.id + '/pages/'
+    await expect.poll(() => preview.locator('img').evaluateAll((images, source) => images.length > 0 && images.every(image => image.getAttribute('src')?.includes(source)), signedSource)).toBe(true)
     await preview.getByRole('button', { name: 'Ampliar página', exact: true }).click()
     const enlarged = page.getByRole('dialog', { name: /Documento firmado/ })
     await expect(enlarged.locator('img')).toHaveAttribute('src', new RegExp('/signed-artifacts/' + latestSigned.id + '/pages/'))
@@ -202,7 +204,7 @@ test('independent scoped T1, return, sequential signatures, evidence, T2 and for
     const row=author.getByRole('region',{name:'Actividad 1',exact:true});await row.getByLabel('Desde', {exact:true}).fill(date(-1));await row.getByLabel('Hasta',{exact:true}).fill(date(2));await row.getByLabel(identities[1].displayName,{exact:true}).check()
     await row.getByRole('group',{name:'Recursos',exact:true}).getByLabel('Matriz de seguimiento de titulación',{exact:true}).check();await row.getByRole('group',{name:'Medios de verificación',exact:true}).getByLabel('Informe de aplicación del proceso de titulación de grado aprobado',{exact:true}).check();await row.getByRole('group',{name:'Medios de verificación',exact:true}).getByLabel(externalLabel,{exact:true}).check();await author.getByRole('button',{name:'Guardar matriz',exact:true}).click();await expect(author.getByText('Matriz guardada en el servidor.',{exact:true})).toBeVisible();await returnToPlan(author)
     const memberCsrf=await api(member,'/auth/csrf');expect((await member.request.post('/api/work-plans/'+doc.id+'/artifacts',{headers:{[memberCsrf.headerName]:memberCsrf.token},data:{rowVersion:0}})).status()).toBe(403)
-    await author.getByRole('button',{name:/5\s*Revisar/}).click();await generatePreview(author,doc.id);await expect(author.getByAltText(/^Página \d+ del Plan T1$/)).toBeVisible({timeout:90000})
+    await author.getByRole('button',{name:/5\s*Revisar/}).click();await generatePreview(author,doc.id);await expect(author.getByAltText(/^Página \d+ del Plan T1$/).first()).toBeVisible({timeout:90000})
     const preview=(await api(author,'/work-plans/'+doc.id+'/artifacts'))[0];await author.getByLabel('Ir a página',{exact:true}).fill(String(preview.pageCount));await author.getByLabel('Ir a página',{exact:true}).press('Enter');await expect(author.getByAltText('Página '+preview.pageCount+' del Plan T1')).toBeVisible();await author.getByLabel('Ir a página',{exact:true}).fill(String(preview.pageCount+1));await expect(author.getByLabel('Ir a página',{exact:true})).toHaveAttribute('aria-invalid','true');await author.getByLabel('Referencias del documento').selectOption(String(preview.signatureSlots[0].pageNumber-1));await expect(author.getByAltText('Página '+preview.signatureSlots[0].pageNumber+' del Plan T1')).toBeVisible();await expect.poll(()=>author.getByAltText('Página '+preview.signatureSlots[0].pageNumber+' del Plan T1').evaluate((image:HTMLImageElement)=>image.complete&&image.naturalWidth>0)).toBeTruthy();await author.screenshot({path:'test-results/document-navigator-desktop.png',fullPage:true});await author.getByRole('button',{name:'Modo oscuro',exact:true}).click();await author.setViewportSize({width:820,height:1180});await expect.poll(()=>author.locator('.theme-toggle').evaluate(e=>getComputedStyle(e).backgroundColor)).toMatch(/^rgb\((23, 43, 62|29, 58, 83)\)$/);await author.screenshot({path:'test-results/document-navigator-tablet-dark.png',fullPage:true});expect(await author.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();await author.getByRole('button',{name:'Modo claro',exact:true}).click();await author.setViewportSize({width:1440,height:1000})
     await returnToPlan(author);await signAuthor(author,authorCert,doc.id)
     await author.getByRole('button', { name: /3\s*Actividades y matriz/ }).click()
@@ -226,7 +228,7 @@ test('independent scoped T1, return, sequential signatures, evidence, T2 and for
     const approvedRound = (await api(author, '/work-plans/' + doc.id + '/reviews')).find((round: { status: string }) => round.status === 'APPROVED')
     const approvedBytes = await (await author.request.get('/api/reviews/' + approvedRound.id + '/content')).body()
     const approvedPreview = author.getByRole('complementary', { name: 'Previsualización simultánea del Plan' })
-    await expect(approvedPreview.locator('img')).toHaveAttribute('src', new RegExp('/reviews/' + approvedRound.id + '/pages/'))
+    await expect.poll(() => approvedPreview.locator('img').evaluateAll((images, source) => images.length > 0 && images.every(image => image.getAttribute('src')?.includes(source)), '/reviews/' + approvedRound.id + '/pages/')).toBe(true)
     const downloaded = author.waitForEvent('download')
     await author.getByRole('button', { name: 'Descargar PDF aprobado', exact: true }).click()
     const localFile = await (await downloaded).path()

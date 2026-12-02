@@ -38,7 +38,7 @@ export function InstitutionalUnitsEditor({ onDirtyChange, onSaved }: { onDirtyCh
     </div>
     {error && <Toast message={error} onDismiss={() => setError('')} />}{notice && <Toast tone="success" message={notice} onDismiss={() => setNotice('')} />}
     <div className="table-scroll" style={{ marginTop: 16 }}>
-      <table>
+      <table className="units-table">
         <thead>
           <tr>
             <th>Unidad</th>
@@ -50,7 +50,7 @@ export function InstitutionalUnitsEditor({ onDirtyChange, onSaved }: { onDirtyCh
         <tbody>
           {units.map(unit => (
             <tr key={unit.id}>
-              <th scope="row" style={{ fontWeight: 600 }}>{unit.name}</th>
+              <th scope="row">{unit.name}</th>
               <td><span className="scope-tag">{unit.unit_type === 'ACADEMIC' ? 'Académica' : 'Administrativa'}</span></td>
               <td><span className={'status-badge ' + (unit.active ? 'active' : 'inactive')}>{unit.active ? 'Activa' : 'Inactiva'}</span></td>
               <td className="row-actions">
