@@ -72,6 +72,7 @@ export function DirectoryAdministration({ mode, groups, reload, suggestedQuery, 
               <tr>
                 <th>Denominación del grupo</th>
                 <th>Tipo institucional</th>
+                <th>Trámite del plan</th>
                 <th>Estado</th>
                 <th>Acciones</th>
               </tr>
@@ -83,6 +84,7 @@ export function DirectoryAdministration({ mode, groups, reload, suggestedQuery, 
                   <tr key={g.id} className={group?.id === g.id ? 'row-selected' : undefined}>
                     <td><strong>{g.name}</strong></td>
                     <td><span className="status-badge">{groupTypeLabels[g.group_type] ?? g.group_type}</span></td>
+                    <td><span className="status-badge">{g.completion_status === 'VALIDATED' ? 'Validación para trámite externo' : g.completion_status === 'APPROVED' ? 'Aprobación interna' : 'Sin flujo'}</span></td>
                     <td><span className={'status-badge ' + (g.active ? 'active' : '')}>{g.active ? 'Activo' : 'Inactivo'}</span></td>
                     <td className="row-actions">
                       <button type="button" disabled={busy} className="secondary table-action-icon-btn" title={'Editar ' + g.name} aria-label={'Editar perfil de ' + g.name} onClick={() => editGroup(g)}>

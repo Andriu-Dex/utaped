@@ -413,3 +413,7 @@ Mientras se recopilan las firmas de elaboración, el responsable ve el estado de
 ## Funciones de usuario — 2026-12-02
 
 Al crear o editar un usuario, administración indica sus funciones: elaborar, revisar, validar o aprobar; puede marcar varias (V52). Las funciones acotan quién puede ser responsable principal o coelaborador, quién puede elegirse en una etapa por persona de revisión, validación o aprobación (si no tiene la función, la persona aparece deshabilitada y el flujo muestra un bloqueo) y a quién se puede sustituir un participante de revisión. La regla que impide repetir funciones en un mismo documento sigue vigente. Las cuentas existentes e importadas conservan todas las funciones. [Reporte](docs/reports/2026-12-02-71-user-capabilities.md).
+
+## Tipo de trámite por grupo y datos de ejemplo — 2026-12-02
+
+La lista de grupos en administración muestra el trámite del Plan de Trabajo de cada grupo: «Aprobación interna», «Validación para trámite externo» o «Sin flujo». En el entorno de desarrollo, cuatro unidades terminan en validación interna por el cargo de ejemplo Subdecano/a: UPE, Vinculación, Investigación y Tutor de seguimiento. Son asignaciones de ejemplo, no reglas institucionales. [Reporte](docs/reports/2026-12-02-72-procedure-type-and-example-validation.md).

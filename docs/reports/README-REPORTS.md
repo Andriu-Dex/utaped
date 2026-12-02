@@ -4,6 +4,7 @@ Crear Markdown nuevo por entrega: YYYY-MM-DD-NN-description.md. No restaurar rep
 
 Contenido: objetivo, cambios, fuentes, validaciones ejecutadas, pendientes y alcance.
 
+- [2026-12-02 — Tipo de trámite por grupo y validación de ejemplo](2026-12-02-72-procedure-type-and-example-validation.md).
 - [2026-12-02 — Funciones de usuario](2026-12-02-71-user-capabilities.md).
 - [2026-12-01 — Anulación de firmas de elaboración y panel de estado](2026-12-01-70-author-signature-cancellation.md).
 - [2026-12-01 — Plantillas de flujo y ayuda en pantalla](2026-12-01-69-workflow-templates-and-help.md).

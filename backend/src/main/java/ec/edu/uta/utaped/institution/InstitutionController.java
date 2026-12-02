@@ -42,7 +42,7 @@ public class InstitutionController {
         return jdbc.queryForList("SELECT u.id,u.display_name,m.membership_role FROM membership m JOIN app_user u ON u.id=m.user_id WHERE m.group_id=? AND u.active ORDER BY u.display_name",id);
     }
     public record GroupInput(@NotBlank @Size(max=160) String name,@NotBlank @Pattern(regexp="COMMISSION|UNIT|CLUB|OTHER") String groupType) {}
-    @GetMapping("/admin/groups") public List<Map<String,Object>> adminGroups() { return jdbc.queryForList("SELECT id,name,group_type,active,collective_label,row_version,NULL::varchar AS membership_role FROM institutional_group ORDER BY name,id"); }
+    @GetMapping("/admin/groups") public List<Map<String,Object>> adminGroups() { return jdbc.queryForList("SELECT g.id,g.name,g.group_type,g.active,g.collective_label,g.row_version,NULL::varchar AS membership_role,r.definition->>'completionStatus' AS completion_status FROM institutional_group g LEFT JOIN workflow_configuration c ON c.group_id=g.id AND c.document_type='T1' LEFT JOIN workflow_revision r ON r.id=c.current_revision_id ORDER BY g.name,g.id"); }
     public record GroupUpdate(@NotNull @PositiveOrZero Long rowVersion,@NotBlank @Size(max=160) String name,
         @NotBlank @Pattern(regexp="COMMISSION|UNIT|CLUB|OTHER") String groupType,@NotNull Boolean active) {}
     @PutMapping("/admin/groups/{id}") @Transactional public void updateGroup(@PathVariable UUID id,@Valid @RequestBody GroupUpdate data,Principal principal) {
