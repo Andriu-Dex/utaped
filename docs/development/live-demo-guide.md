@@ -13,7 +13,7 @@ Guía para presentar al cliente los cambios de la última reunión, en el entorn
 
 Unidad sugerida: **Comisión de Redes y Laboratorios**.
 
-1. **Administración (`dev.admin`) → Flujos de aprobación.** Mostrar dónde se configura quién revisa y quién aprueba. En la reunión no lograron ubicar esta pantalla. Resultado del trámite: «Aprobación interna». Etapas: Revisión y Aprobación, ambas con firma personal.
+1. **Administración (`dev.admin`) → Flujos de aprobación.** Mostrar dónde se configura quién revisa y quién aprueba. En la reunión no lograron ubicar esta pantalla. En «Editar flujo», mostrar la plantilla «Comisión — aprobación interna», que carga las etapas y deja elegir a los participantes. Resultado del trámite: «Aprobación interna». Etapas: Revisión y Aprobación, ambas con firma personal.
 2. **Períodos académicos.** Asignar el flujo al ámbito y activar. Explicar que las reglas quedan fijas durante el período.
 3. **Responsable (`dev.principal`).** Crear el Plan, completar el contenido y la matriz, y en «Elaboradores» agregar a `dev.member`. Destacar que solo el responsable edita; el integrante solo firma.
 4. **Firmas en orden.** Firma el responsable; abrir Mailpit y mostrar el correo al integrante. El integrante (`dev.member`) entra, intenta editar (no puede) y firma. Recién entonces el documento pasa a revisión.
@@ -23,7 +23,7 @@ Unidad sugerida: **Comisión de Redes y Laboratorios**.
 
 Unidad sugerida: **Unidad de Planificación y Evaluación (UPE)**, que corresponde al ejemplo `Plan de Tranbajo con validación externa.pdf`.
 
-1. **Flujos de aprobación.** Resultado del trámite: «Validación interna para trámite externo». Una sola etapa de Validación (en el ejemplo, el Subdecanato), con firma.
+1. **Flujos de aprobación.** En «Editar flujo», aplicar la plantilla «Coordinación — validación para trámite externo» y leer la ayuda que aparece bajo el resultado. Resultado del trámite: «Validación interna para trámite externo». Una sola etapa de Validación (en el ejemplo, el Subdecanato), con firma.
 2. **Elaboración y firmas en orden**, igual que en el circuito 1.
 3. **Validación.** El validador firma; el documento queda como «Validado internamente» y se ofrece «Descargar validado». Explicar que la aprobación ocurre fuera del sistema, por el Consejo Directivo o la instancia correspondiente.
 
