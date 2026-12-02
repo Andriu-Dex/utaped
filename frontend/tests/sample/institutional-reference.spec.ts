@@ -22,12 +22,16 @@ test('template-based example scopes use July–December 2026 inside the document
   await expect(page.getByLabel('Título del nuevo Plan')).toHaveValue('Plan de Trabajo: Unidad de Titulación')
   await expect(page.getByText('Período:')).toBeVisible()
   // Escape must reach the dialog, not a still-open scope list.
+  // Focus returns to its origin one frame after a confirmation closes; wait for it before the next key press.
+  const createDialog = page.getByRole('dialog', { name: 'Crear documento', exact: true })
   await expect(page.getByRole('listbox')).toHaveCount(0)
-   await withConfirmation(page, false, async () => { await page.keyboard.press('Escape') });
-  await expect(page.getByRole('dialog', { name: 'Crear documento', exact: true })).toBeVisible()
+  await expect.poll(() => createDialog.evaluate(dialog => dialog.contains(document.activeElement))).toBe(true)
+  await withConfirmation(page, false, async () => { await page.keyboard.press('Escape') })
+  await expect(createDialog).toBeVisible()
   await expect(page.getByRole('combobox', { name: 'Comisión o unidad asignada' })).toHaveValue(scope.groupName)
-   await withConfirmation(page, true, async () => { await page.keyboard.press('Escape') });
-  await expect(page.getByRole('dialog', { name: 'Crear documento', exact: true })).not.toBeVisible()
+  await expect.poll(() => createDialog.evaluate(dialog => dialog.contains(document.activeElement))).toBe(true)
+  await withConfirmation(page, true, async () => { await page.keyboard.press('Escape') })
+  await expect(createDialog).not.toBeVisible()
   await openAction(page, 'Crear documento')
   await expect(page.getByRole('combobox', { name: 'Comisión o unidad asignada' })).toHaveValue('')
 })
