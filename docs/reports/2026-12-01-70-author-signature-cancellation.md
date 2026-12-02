@@ -31,6 +31,6 @@ Aplicar la regla aceptada por el propietario el 2026-12-01: si el responsable ne
   - la edición posterior y el reinicio de la secuencia con una nueva firma.
 
   Pasó junto con las pruebas de firma secuencial, de validación y de notificaciones.
-- Suite completa del backend y ensayo de aceptación: ver el mensaje de entrega.
+- Suite completa del backend en PostgreSQL aislado: 422 pruebas, sin fallos. Un primer intento se interrumpió por un error del entorno Docker (clase de prueba no encontrada en el volumen compartido); al repetirlo pasó completa.
 - Frontend: lint y compilación sin errores.
 - Aceptación: `validation-circuit.spec.ts` ahora también comprueba el panel, el límite de reenvío, la reapertura y la segunda firma. Aprobado.
