@@ -56,7 +56,8 @@ test('live A4 preview follows autosaved content without creating an artifact, wi
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   await page.route('**/artifacts/draft-preview', route => route.fulfill({ status: 503, json: { message: 'Vista temporalmente ocupada.' } }))
   await preview.getByRole('button', { name: 'Actualizar vista', exact: true }).click()
-  await expect(page.getByText('Vista temporalmente ocupada.', { exact: true })).toBeVisible()
+  // Busy responses are retried quietly; the notice appears once the retries run out.
+  await expect(page.getByText('Vista temporalmente ocupada.', { exact: true })).toBeVisible({ timeout: 20000 })
   await page.unroute('**/artifacts/draft-preview')
   await preview.getByRole('button', { name: 'Actualizar vista', exact: true }).click()
   await expect(preview.getByRole('status').filter({ hasText: /Vista (del contenido guardado|actualizada)/ }).first()).toBeVisible({ timeout: 90000 })

@@ -431,3 +431,21 @@
 .matrix-summary-heading { flex-wrap:wrap; }
 .matrix-summary-heading > div:not(.matrix-heading-actions) { flex:1 1 240px; min-width:0; }
 .matrix-heading-actions { display:flex; flex-wrap:wrap; gap:8px; }
+
+/* Split matrix cards: deadline and configuration share one line; labels are implied by icon and badge. */
+.plan-persistent-workspace[data-pane='split'] .matrix-summary-table tr {
+  grid-template-columns:auto minmax(0,1fr) auto !important;
+  grid-template-areas:
+    "title title actions"
+    "dates coverage coverage"
+    "responsibles responsibles responsibles" !important;
+  row-gap:6px !important;
+  padding:12px 14px !important;
+}
+.plan-persistent-workspace[data-pane='split'] .matrix-card-field-label { display:none; }
+.plan-persistent-workspace[data-pane='split'] .matrix-cell-coverage {
+  border-top:1px solid color-mix(in srgb, var(--border) 60%, transparent) !important;
+  padding-top:8px !important;
+}
+.plan-persistent-workspace[data-pane='split'] .matrix-summary-table tr > * { background:transparent !important; }
+:root[data-theme='dark'] .plan-persistent-workspace[data-pane='split'] .matrix-summary-table tr { background:#14283b !important; border-color:#244360 !important; }

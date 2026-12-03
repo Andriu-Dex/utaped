@@ -38,6 +38,7 @@ export function MatrixEditor({ targetDocId, onBack, onPrevious, onNext, onDirtyC
   const [attempted, setAttempted] = useState(false)
   const formRef = useRef<HTMLFormElement>(null)
   const activityDialog = useRef<HTMLDialogElement>(null)
+  const addActivityButton = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     const dialog = activityDialog.current
     if (!editingActivityId || !dialog) return
@@ -168,7 +169,7 @@ export function MatrixEditor({ targetDocId, onBack, onPrevious, onNext, onDirtyC
     setError(''); setNotice('')
     if (!draft.activities.length) {
       setError('Agregue al menos una actividad para continuar.')
-      formRef.current?.querySelector<HTMLButtonElement>('button[aria-expanded]')?.focus()
+      addActivityButton.current?.focus()
       return false
     }
     setAttempted(true)
@@ -343,9 +344,9 @@ export function MatrixEditor({ targetDocId, onBack, onPrevious, onNext, onDirtyC
         </div>
       </div>
 
-      <header className="matrix-main-header">
+      {!embedded && <header className="matrix-main-header">
         <div className="matrix-title-group">
-          {embedded ? <h2 className="plan-step-title">Actividades y matriz T1</h2> : <h1>Actividades y matriz T1</h1>}
+          <h1>Actividades y matriz T1</h1>
           <p className="matrix-subtitle">
             Planificación operativa y articulación institucional: configure actividades, cronograma, integrantes responsables, recursos y medios de verificación.
           </p>
@@ -356,21 +357,21 @@ export function MatrixEditor({ targetDocId, onBack, onPrevious, onNext, onDirtyC
           <span className="dot-sep">·</span>
           <span className="matrix-author-pill">Elaborado por: <strong>{saved.elaboratedBy}</strong></span>
         </div>
-      </header>
+      </header>}
 
       <DocumentReadOnlyNotice document={saved} />
 
-    {!!draft.activities.length && <section className="card matrix-summary-card">
+    <section className="card matrix-summary-card">
       <div className="section-heading matrix-summary-heading">
         <span className="section-icon"><Icon name="document" /></span>
         <div>
-          <span className="section-kicker">CONSOLIDADO T1</span>
-          <h2>Resumen de la matriz</h2>
-          <p className="field-help">Revise la planificación completa y abra el detalle de una actividad para ajustarla.</p>
+          <span className="section-kicker">PLAN OPERATIVO · T1</span>
+          <h2>Actividades del Plan</h2>
+          <p className="field-help">{draft.activities.length} {draft.activities.length === 1 ? 'actividad' : 'actividades'}{saved.elaboratedBy ? ' · Elaborado por ' + saved.elaboratedBy : ''}{dirty ? ' · Cambios pendientes de guardar' : ''}</p>
         </div>
         {(onToggleSplit || saved.editable) && (
           <div className="matrix-heading-actions">
-            {saved.editable && <button type="button" className="matrix-toggle-split-btn" disabled={busy} aria-label="Agregar actividad desde el resumen" onClick={() => setAddRequest(n => n + 1)}><Icon name="plus" size={14} /><span>Agregar actividad</span></button>}
+            {saved.editable && <button ref={addActivityButton} type="button" className="matrix-toggle-split-btn" disabled={busy} onClick={() => setAddRequest(n => n + 1)}><Icon name="plus" size={14} /><span>Agregar actividad</span></button>}
             {onToggleSplit && <button
               type="button"
               className="secondary matrix-toggle-split-btn"
@@ -384,8 +385,12 @@ export function MatrixEditor({ targetDocId, onBack, onPrevious, onNext, onDirtyC
           </div>
         )}
       </div>
-      <p className="matrix-summary-state" role="status">{dirty ? 'Vista de sus cambios locales · Pendiente de guardar' : 'Información guardada en el servidor'}</p>
-      <div className="table-scroll matrix-summary-table" role="region" aria-label="Resumen de actividades" tabIndex={0}>
+      {draft.activities.length === 0 ? (
+        <div className="empty-state-notice">
+          <Icon name="document" size={24} />
+          <p>No hay actividades seleccionadas. Use «Agregar actividad» para incorporar actividades al Plan.</p>
+        </div>
+      ) : <div className="table-scroll matrix-summary-table" role="region" aria-label="Resumen de actividades" tabIndex={0}>
         <table>
           <caption className="matrix-table-caption">Planificación de actividades, plazo, responsables y estado de configuración</caption>
           <thead>
@@ -498,12 +503,13 @@ export function MatrixEditor({ targetDocId, onBack, onPrevious, onNext, onDirtyC
             })}
           </tbody>
         </table>
-      </div>
-    </section>}
+      </div>}
+    </section>
 
       <form ref={formRef} onSubmit={save}>
         <fieldset disabled={busy || !saved.editable}>
           <div className="card matrix-source-card">
+            <span className="section-kicker">DATOS DE LA MATRIZ</span>
             <label htmlFor="matrix-source" className="matrix-source-label">
               <span className="matrix-field-label">Fuente de la matriz</span>
               <p className="field-help">Indique de dónde procede la información: puede ser esta misma comisión o un documento de referencia institucional.</p>
@@ -516,20 +522,11 @@ export function MatrixEditor({ targetDocId, onBack, onPrevious, onNext, onDirtyC
                 onChange={e => { setDraft({ ...draft, source: e.target.value }); setNotice('') }}
               />
             </label>
-          </div>
-
-          <div className="card matrix-source-card"><label htmlFor="matrix-note">Nota de la matriz</label><textarea id="matrix-note" required maxLength={2000} value={draft.note} onChange={e => { setDraft({ ...draft, note: e.currentTarget.value }); setNotice('') }} /></div>
-          <div className="matrix-activities-section-header">
-            <div className="section-heading">
-              <span className="section-icon"><Icon name="document" /></span>
-              <div>
-                <span className="section-kicker">PLANIFICACIÓN OPERATIVA</span>
-                <h2>Actividades del Plan ({draft.activities.length})</h2>
-              </div>
-            </div>
-
+            <label htmlFor="matrix-note" className="matrix-note-label">Nota de la matriz</label><textarea id="matrix-note" required maxLength={2000} value={draft.note} onChange={e => { setDraft({ ...draft, note: e.currentTarget.value }); setNotice('') }} /></div>
+          <div className="matrix-add-activity">
             <ActionForm
               modal
+              hideTrigger
               key={addKey}
               label="Agregar actividad"
               openSignal={addRequest ? String(addRequest) : undefined}
@@ -576,12 +573,6 @@ export function MatrixEditor({ targetDocId, onBack, onPrevious, onNext, onDirtyC
             </ActionForm>
           </div>
 
-          {draft.activities.length === 0 && (
-            <div className="empty-state-notice">
-              <Icon name="document" size={24} />
-              <p>No hay actividades seleccionadas. Use el botón «Agregar actividad» para incorporar actividades al Plan.</p>
-            </div>
-          )}
         </fieldset>
           {activeActivity && (
             <dialog
@@ -753,17 +744,17 @@ export function MatrixEditor({ targetDocId, onBack, onPrevious, onNext, onDirtyC
               </section>
             </dialog>
           )}
-          {!activeActivity && (
+          {!activeActivity && (dirty || autosaving) && (
             <div className="matrix-footer-actions">
               <div className="matrix-footer-status">
-                <span role="status" className={'step-save-status' + (dirty ? ' is-dirty' : '')}>
-                  {autosaving ? 'Guardando borrador…' : dirty && recoverySaved === recoveryContent ? 'Borrador guardado · faltan datos por completar' : dirty ? 'Hay cambios pendientes de guardar' : 'Matriz sincronizada con el servidor'}
+                <span role="status" className="step-save-status is-dirty">
+                  {autosaving ? 'Guardando borrador…' : recoverySaved === recoveryContent ? 'Borrador guardado · faltan datos por completar' : 'Hay cambios pendientes de guardar'}
                 </span>
               </div>
               <div className="matrix-footer-buttons">
                 <button
                   disabled={busy || autosaving || conflict || !saved.editable}
-                  className={dirty ? 'primary-save-btn' : 'secondary'}
+                  className="primary-save-btn"
                 >
                   <Icon name="check" size={15} />
                   <span>{busy ? 'Guardando…' : 'Guardar matriz'}</span>

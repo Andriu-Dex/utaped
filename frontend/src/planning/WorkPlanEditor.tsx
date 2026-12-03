@@ -260,7 +260,6 @@ function GeneralWorkPlanEditor({
       </div>
     </div>
     {error && <Toast message={error} onDismiss={() => setError('')} />}
-    {section === 'matrix' && previewPane === 'split' && <p className="field-help">Puede ampliar la matriz con «Ver matriz completa» o consultar el documento en paralelo.</p>}
     <div className={'plan-persistent-workspace' + (isResizing ? ' is-resizing' : '')} data-step={section} data-pane={previewPane} style={{ '--editor-width': editorWidth + '%' } as CSSProperties}>
     <div className="plan-wizard-workspace plan-editor-pane live-preview-editor">
     {childStep ? <>
@@ -277,7 +276,7 @@ function GeneralWorkPlanEditor({
           <h2>{section === 'general' ? 'Información general del Plan' : 'Contenido y redacción académica'}</h2>
         </div>
       </div>
-      <dl className="plan-metadata"><div><dt>Responsable actual</dt><dd>{plan.teacherName}</dd></div><div><dt>Comisión</dt><dd>{plan.groupName}</dd></div><div><dt>Período</dt><dd>{plan.periodName}</dd></div><div><dt>Fecha de elaboración</dt><dd>{plan.documentState === 'DRAFT' ? 'Se fija al preparar la firma' : plan.preparationDate.split('-').reverse().join('/')}</dd></div></dl>
+      {section === 'general' && <dl className="plan-metadata"><div><dt>Responsable actual</dt><dd>{plan.teacherName}</dd></div><div><dt>Comisión</dt><dd>{plan.groupName}</dd></div><div><dt>Período</dt><dd>{plan.periodName}</dd></div><div><dt>Fecha de elaboración</dt><dd>{plan.documentState === 'DRAFT' ? 'Se fija al preparar la firma' : plan.preparationDate.split('-').reverse().join('/')}</dd></div></dl>}
       <DocumentReadOnlyNotice document={plan} />
       <form onSubmit={save}><fieldset disabled={!plan.editable || busy || authorsDirty || lifecycleDirty}>
         {section === 'general' ? <>

@@ -481,3 +481,7 @@ Filtros en una barra compacta, indicadores con el ícono junto al número, detal
 ## Rediseño visual: editor del Plan (paso 1) y «Crear documento» — 2026-12-03
 
 Acciones junto al título, pasos y modos de vista en una sola barra, vista previa que ya no oculta su barra al cargar, procedencia heredada como datos de solo lectura, «Guardar borrador» solo con cambios, elaboradores como sección compacta y ventana de creación con cierre ✕ y un solo título. [Reporte](docs/reports/2026-12-03-88-plan-editor-general.md).
+
+## Rediseño visual: editor del Plan, Contenido y matriz — 2026-12-03
+
+El paso 2 sin datos repetidos; el paso 3 con un solo encabezado «Actividades del Plan», un solo «Agregar actividad», fuente y nota en «Datos de la matriz», «Guardar matriz» solo con cambios, fichas compactas en vista dividida y una vista previa que reintenta sin aviso cuando el servidor está ocupado. [Reporte](docs/reports/2026-12-03-89-plan-editor-content-matrix.md).

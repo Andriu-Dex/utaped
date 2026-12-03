@@ -131,11 +131,11 @@ test('page reload preserves active document editor and step without resetting to
   await page.goBack()
   await expect(page.getByRole('heading', { name: 'Información general del Plan', exact: true })).toBeVisible()
   await page.getByRole('button', { name: /3\s*Actividades y matriz/ }).click()
-  await expect(page.getByRole('heading', { name: 'Actividades y matriz T1', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Actividades del Plan', exact: true })).toBeVisible()
 
   // 8. Reload on Step 3 -> should stay on Step 3!
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Actividades y matriz T1', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Actividades del Plan', exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: /^Hola, / })).toHaveCount(0)
 
   // 9. Return to Plan and then return to documents list

@@ -93,9 +93,9 @@ export function PlanPreview({ plan, draft, step, focus, dirty, textDirty, prepar
           }
         } catch (e) {
           if (!active) return
+          // Another generation holds the server for a few seconds; that is a normal wait, so retry quietly and only report once retries run out.
+          if (e instanceof ApiError && e.status === 503 && busyRetries.current < 3) { busyRetries.current++; window.setTimeout(() => setRetry(value => value + 1), 2500); return }
           setError(e instanceof Error ? e.message : 'No se pudo actualizar la vista.')
-          // Another generation holds the server for a few seconds; retry on its own instead of leaving the reader stuck.
-          if (e instanceof ApiError && e.status === 503 && busyRetries.current < 3) { busyRetries.current++; window.setTimeout(() => setRetry(value => value + 1), 2500) }
         }
         finally { if (active) setBusy(false) }
       })()

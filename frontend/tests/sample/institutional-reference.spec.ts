@@ -100,7 +100,7 @@ test('fictional people have realistic names in the profile and activity responsi
   await people.screenshot({ path: 'test-results/realistic-responsibles-tablet-dark.png', animations: 'disabled' })
   await page.locator('dialog.activity-modal-overlay').screenshot({ path: 'test-results/activity-modal-tablet-dark.png', animations: 'disabled' })
   await page.getByRole('button', { name: 'Listo', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Resumen de la matriz', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Actividades del Plan', exact: true })).toBeVisible()
   const summary = page.getByRole('region', { name: 'Resumen de actividades', exact: true })
   await expect(summary).toContainText('Responsable de la unidad')
   await expect(summary.locator('.matrix-collective-badge')).toHaveAttribute('title', /Todos seleccionados/)

@@ -2579,3 +2579,10 @@ dialog.activity-modal-overlay::backdrop { background: transparent; }
 @media (max-width: 1199px) {
   .plan-editor-header .plan-document-tools { margin-top: 0; }
 }
+
+/* Matrix step: single heading card, one data card and a table that fits the full-width editor. */
+.matrix-summary-table table { min-width: 940px; }
+.matrix-summary-table thead th:nth-child(2) { width: 220px; min-width: 220px; }
+.matrix-summary-table thead th:nth-child(4) { width: 170px; min-width: 170px; }
+.matrix-summary-table thead th:nth-child(5) { width: 104px; min-width: 104px; }
+.card.matrix-source-card label.matrix-note-label { margin: 18px 0 6px; }
