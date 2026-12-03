@@ -111,16 +111,11 @@ export function DocumentPreparation({ targetDocId, onBack, documentType = 'T1', 
       </header>
     ) : (
       <>
-        <h2 className="plan-step-title">{mode === 'sign' ? externalPreview ? 'Revisar y firmar' : 'Firma y finalización' : externalPreview ? 'Preparación de firma' : 'Preparación y previsualización ' + documentType}</h2>
+        {!(finalReview && selected) && <h2 className="plan-step-title">{mode === 'sign' ? externalPreview ? 'Revisar y firmar' : 'Firma y finalización' : externalPreview ? 'Preparación de firma' : 'Preparación y previsualización ' + documentType}</h2>}
       </>
     )}
     {error && <Toast message={error} onDismiss={() => setError('')} />}
     {notice && <Toast tone="success" message={notice} onDismiss={() => setNotice('')} />}
-    {finalReview && <details className="final-document-options"><summary>Elaboradores, opciones y circuito de revisión</summary>
-      {selected && <><SignaturePlacement key={selected.id} current={selected.current} targetDocId={targetDocId} artifactId={selected.id} slots={selected.signatureSlots} disabled={operationBusy || pendingChanges} onEditAuthors={onResolveSection ? () => void navigate(() => onResolveSection('general')) : undefined} /><SignaturePreparation targetDocId={targetDocId} artifactId={selected.id} /></>}
-      <FormalSubmission targetDocId={targetDocId} disabled={operationBusy || signingDirty} onDirtyChange={setFormalDirty} onBusyChange={setFormalBusy} onRegistered={() => setReload(n => n + 1)} />
-      <DocumentSections key={targetDocId + reload} targetDocId={targetDocId} disabled={operationBusy || signingDirty} onDirtyChange={setSectionsDirty} onBusyChange={setSectionsBusy} onSaved={() => setReload(n => n + 1)} />
-    </details>}
     {!finalReview && <><FormalSubmission targetDocId={targetDocId} disabled={busy || signingDirty || signingBusy || sectionsBusy} onDirtyChange={setFormalDirty} onBusyChange={setFormalBusy} onRegistered={() => setReload(n => n + 1)} />
     <DocumentSections key={targetDocId + reload} targetDocId={targetDocId} disabled={busy || signingDirty || signingBusy || formalBusy} onDirtyChange={setSectionsDirty} onBusyChange={setSectionsBusy} onSaved={() => setReload(n => n + 1)} /></>}
     {finalReview && !busy && ready && !ready.ready && <SignatureChecklist documentType={documentType} blockers={ready.blockers} disabled={pendingChanges} onResolve={onResolveSection ? section => void navigate(() => onResolveSection(section)) : undefined} />}
@@ -135,18 +130,19 @@ export function DocumentPreparation({ targetDocId, onBack, documentType = 'T1', 
       {!busy && ready && !ready.ready && <section className="card" aria-label="Datos pendientes"><h2>Complete los datos pendientes</h2><ul>{ready.blockers.map((blocker, index) => <li key={index}><strong>{blocker.section}:</strong> {blocker.message}{onResolveSection && blockerSections[blocker.section] && <button type="button" className="link" disabled={formalDirty || sectionsDirty} onClick={() => void navigate(() => onResolveSection(blockerSections[blocker.section]))}>Ir a {blocker.section.toLowerCase()}</button>}</li>)}</ul></section>}
       {!busy && !error && plan && !plan.editable && !selected && <p role="status">Este documento de solo lectura todavía no tiene una previsualización conservada.</p>}
     </> : !ready ? (busy ? <p role="status">Consultando preparación…</p> : <button type="button" className="secondary" disabled={operationBusy || pendingChanges} onClick={() => setReload(n => n + 1)}>Reintentar preparación</button>) : <div className="card"><div className="section-heading"><span className="section-icon"><Icon name="document" /></span><div><span className="section-kicker">PREPARACIÓN DOCUMENTAL</span><h2>Revisión del contenido</h2></div></div>{ready.ready ? <p role="status">Contenido completo para previsualizar.</p> : <SignatureChecklist documentType={documentType} blockers={ready.blockers} disabled={operationBusy || pendingChanges} onResolveRequirement={onResolveRequirement ? section => void navigate(() => onResolveRequirement(section)) : undefined} />}{plan?.editable ? <button disabled={operationBusy || pendingChanges || !ready.ready} onClick={() => void generate()}>{busy ? 'Generando PDF…' : 'Generar previsualización'}</button> : <p className="field-help">Documento de solo lectura. Consulte su artefacto conservado y las rondas de revisión.</p>}</div>}
-    {finalReview && <p className="field-help">{signed && plan?.documentState !== 'DRAFT' ? 'Consulte el documento firmado y sus firmas registradas.' : 'Revise el documento en el visor y confirme que está listo antes de firmar.'}</p>}
+    {finalReview && !selected && <p className="field-help">{signed && plan?.documentState !== 'DRAFT' ? 'Consulte el documento firmado y sus firmas registradas.' : 'Revise el documento en el visor y confirme que está listo antes de firmar.'}</p>}
     {selected && <div id={externalPreview ? undefined : 'document-preview-' + targetDocId} className={'card ' + (externalPreview ? 'preparation-status-card' : 'document-keyboard-viewer')} role={externalPreview ? undefined : "region"} aria-label={externalPreview ? undefined : "Previsualización del documento"} tabIndex={automaticPreview && !externalPreview ? 0 : undefined} aria-keyshortcuts={automaticPreview ? 'ArrowLeft ArrowRight' : undefined} aria-describedby={automaticPreview && !externalPreview ? 'pdf-keyboard-help' : undefined} onKeyDown={event => { if (automaticPreview && !externalPreview) navigatePdfWithArrow(event, page, selected.pages.length, busy || (!imageError && loadedImage !== imageKey), target => { setPage(target); setImageError(false); setImageAttempt(0) }) }}>
       {automaticPreview && !externalPreview && <p id="pdf-keyboard-help" className="field-help">Con el visor seleccionado, usa ← → para cambiar de página.</p>}
+      {finalReview && <div className="section-heading final-review-heading"><span className="section-icon"><Icon name="eye" /></span><div><span className="section-kicker">{documentType === 'T1' ? 'PLAN DE TRABAJO · T1' : documentType === 'T2' ? 'INFORME FINAL · T2' : 'INFORME DE EJECUCIÓN · T3'}</span><h2>Revisar y firmar</h2><p className="field-help">{signed && plan?.documentState !== 'DRAFT' ? 'Consulte el documento firmado y sus firmas registradas.' : 'Revise el documento en el visor y confirme que está listo antes de firmar.'}</p></div></div>}
       <div className="review-summary">
         <div className="review-summary-meta">
           <span className={'status-badge ' + (selected.current ? 'active' : '')}>
             {signed ? 'Documento firmado' : selected.current ? 'Coincide con el contenido actual' : 'Artefacto conservado'}
           </span>
-          <details className="signature-slots-detail">
+          {!finalReview && <details className="signature-slots-detail">
             <summary>Espacios de firma ({selected.signatureSlots.length})</summary>
             <ul>{selected.signatureSlots.map(s => <li key={s.label + s.pageNumber}>{s.label} · página {s.pageNumber}</li>)}</ul>
-          </details>
+          </details>}
         </div>
         {artifacts.length > (automaticPreview ? 1 : 0) && (
           <label className="review-artifact-picker">
@@ -187,6 +183,11 @@ export function DocumentPreparation({ targetDocId, onBack, documentType = 'T1', 
         </div>
       </div></>}
     </div>}
+    {finalReview && <details className="final-document-options"><summary><Icon name="settings" size={18} /><span>Elaboradores, opciones y circuito de revisión</span><Icon name="chevronDown" size={18} className="final-document-options-chevron" /></summary>
+      {selected && <><SignaturePlacement key={selected.id} current={selected.current} targetDocId={targetDocId} artifactId={selected.id} slots={selected.signatureSlots} disabled={operationBusy || pendingChanges} onEditAuthors={onResolveSection ? () => void navigate(() => onResolveSection('general')) : undefined} /><SignaturePreparation targetDocId={targetDocId} artifactId={selected.id} /></>}
+      <FormalSubmission targetDocId={targetDocId} disabled={operationBusy || signingDirty} onDirtyChange={setFormalDirty} onBusyChange={setFormalBusy} onRegistered={() => setReload(n => n + 1)} />
+      <DocumentSections key={targetDocId + reload} targetDocId={targetDocId} disabled={operationBusy || signingDirty} onDirtyChange={setSectionsDirty} onBusyChange={setSectionsBusy} onSaved={() => setReload(n => n + 1)} />
+    </details>}
     {(onPrevious || onNext) && <StepPagination previous={onPrevious ? { label: mode === 'sign' ? externalPreview ? 'Anexos y opciones' : 'Preparación y previsualización' : 'Anexos y opciones', action: () => void navigate(onPrevious) } : undefined} next={onNext ? { label: externalPreview ? 'Revisar y firmar' : 'Firma y finalización', action: () => void navigate(onNext) } : undefined} disabled={operationBusy} nextDisabled={sectionsDirty || formalDirty || signingDirty || automaticPreview && (!selected || !selected.current || !ready?.ready || !!error)} />}
   </section>
 }

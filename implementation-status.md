@@ -489,3 +489,7 @@ El paso 2 sin datos repetidos; el paso 3 con un solo encabezado «Actividades de
 ## Rediseño visual: editor del Plan, Anexos — 2026-12-03
 
 Encabezado dentro de la tarjeta con número de anexos y espacio usado, interruptor «Sin anexos / Con anexos», límites en una línea, una fila compacta por anexo con acciones en íconos, edición en un diálogo, avisos para el estado vacío y sin el botón «Recargar anexos». Aplica también a los anexos de T2 y T3. [Reporte](docs/reports/2026-12-03-90-plan-editor-attachments.md).
+
+## Rediseño visual: editor del Plan, Revisar y firmar — 2026-12-03
+
+Encabezado «Revisar y firmar» dentro de la tarjeta de estado, firma sin tarjeta anidada, selector de versión sin texto cortado, sin lista duplicada de espacios de firma y «Elaboradores, opciones y circuito de revisión» como sección plegable con estilo propio debajo de la firma.

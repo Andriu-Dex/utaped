@@ -2627,3 +2627,27 @@ dialog.activity-modal-overlay::backdrop { background: transparent; }
   .attachment-list .attachment-actions { grid-column: 2; margin-left: -6px; }
 }
 .action-form-dialog:has(.attachment-edit-form) { min-height: 0; }
+
+/* Review and sign step: heading inside the status card, flat signing section and styled options disclosure. */
+.preparation-status-card .final-review-heading { margin-bottom: 14px; }
+.preparation-status-card .final-review-heading h2 { margin: 2px 0 0; }
+.preparation-status-card .final-review-heading .field-help { margin: 4px 0 0; }
+.preparation-status-card > .card { margin: 16px 0 0; padding: 4px 0 0; border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+.review-artifact-picker select { max-width: 400px; }
+.final-document-options { margin: 18px 0 0; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow-sm); }
+.final-document-options > summary { display: flex; align-items: center; gap: 10px; padding: 14px 18px; cursor: pointer; list-style: none; font-weight: 650; font-size: .92rem; color: var(--blue-800); border-radius: 12px; }
+.final-document-options > summary::-webkit-details-marker { display: none; }
+.final-document-options > summary:hover { background: var(--blue-50); }
+.final-document-options > summary:focus-visible { outline: 2px solid var(--blue-700); outline-offset: 2px; }
+.final-document-options > summary span { flex: 1; }
+.final-document-options-chevron { transition: transform .15s ease; }
+.final-document-options[open] > summary { border-bottom: 1px solid var(--border); border-radius: 12px 12px 0 0; }
+.final-document-options[open] .final-document-options-chevron { transform: rotate(180deg); }
+.final-document-options > .card { margin: 0; border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+.final-document-options > .card + .card { border-top: 1px solid var(--border); }
+:root[data-theme='dark'] .preparation-status-card > .card { border-top-color: #244360; background: transparent; }
+:root[data-theme='dark'] .final-document-options { background: #102131; border-color: #244360; box-shadow: 0 4px 14px rgba(0, 0, 0, .5); }
+:root[data-theme='dark'] .final-document-options > summary { color: #bce0fc; }
+:root[data-theme='dark'] .final-document-options > summary:hover { background: #172b3e; }
+:root[data-theme='dark'] .final-document-options[open] > summary, :root[data-theme='dark'] .final-document-options > .card + .card { border-color: #244360; }
+:root[data-theme='dark'] .final-document-options > .card { background: transparent; }
