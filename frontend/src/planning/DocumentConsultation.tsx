@@ -101,7 +101,7 @@ export function DocumentConsultation({ initial, accountId, initialStep, onStepCh
     {loading ? <p role="status">Cargando consulta del documento…</p> : error ? <button type="button" className="secondary" onClick={() => setReload(value => value + 1)}>Reintentar consulta</button> : state && <>
       <div className="document-consultation-layout" style={{ '--consultation-info-width': infoWidth + '%' } as CSSProperties}><div>
         <section className="card" aria-label="Información del documento"><h2>Información del documento</h2>
-          <dl className="consultation-facts"><div><dt>Responsable principal</dt><dd>{plan.teacherName}</dd></div><div><dt>Grupo</dt><dd>{plan.groupName}</dd></div><div><dt>Período</dt><dd>{plan.periodName}</dd></div><div><dt>Tipo</dt><dd>{plan.documentType}</dd></div></dl>
+          <dl className="consultation-facts"><div><dt>Responsable principal</dt><dd>{plan.teacherName}</dd></div><div><dt>Comisión</dt><dd>{plan.groupName}</dd></div><div><dt>Período</dt><dd>{plan.periodName}</dd></div><div><dt>Tipo</dt><dd>{plan.documentType}</dd></div></dl>
           <p className="field-help">La edición corresponde al responsable principal.</p>
         </section>
         {coauthor && plan.documentState === 'DRAFT' && state.artifact && <>

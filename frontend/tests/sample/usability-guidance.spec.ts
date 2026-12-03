@@ -89,7 +89,7 @@ test('the account block opens the profile with functions, groups and password ch
   await expect(account).toContainText('Andrés Molina')
   await account.click()
   await expect(page.getByRole('heading', { name: 'Andrés Sebastián Molina Vera', exact: true })).toBeVisible()
-  const functions = page.getByRole('region', { name: 'Funciones y grupos', exact: true })
+  const functions = page.getByRole('region', { name: 'Funciones y comisiones', exact: true })
   await expect(functions.getByRole('listitem').filter({ hasText: /^Elaborar/ })).toBeVisible()
   await expect(functions.locator('.profile-list li').first()).toBeVisible()
   await page.getByRole('button', { name: 'Cambiar contraseña', exact: true }).click()

@@ -473,3 +473,7 @@ Encabezado estándar con indicadores en etiquetas, actividades plegables (las co
 ## Rediseño visual: Mi organización y vocabulario «comisión» — 2026-12-03
 
 La interfaz dice «comisión» en lugar de «ámbito». Mi organización lista las comisiones agrupadas por carrera con búsqueda, filtros y rol del usuario (`my_role`), y el detalle es una vista propia con volver, integrantes con rol único y acciones secundarias. [Reporte](docs/reports/2026-12-03-86-my-organization.md).
+
+## Rediseño visual: Reportes de gestión y vocabulario «comisión» — 2026-12-03
+
+Filtros en una barra compacta, indicadores con el ícono junto al número, detalle de actividades abierto desde «Actividades por comisión», «Todo al día» en una línea y tabla de resultados con 10 columnas que cabe en PC. Fuera de administración la interfaz dice «comisión» en lugar de «grupo»; el catálogo administrativo pasa a «Catálogo de comisiones». [Reporte](docs/reports/2026-12-03-87-management-reports.md).

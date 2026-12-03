@@ -59,7 +59,7 @@ export function AuditViewer({ targetDocId, title, onBack }: { targetDocId?: stri
       <div className="grid">
         <label>Acción registrada<select aria-label="Acción registrada" value={draft.action} onChange={e => setDraft({ ...draft, action: e.target.value })}><option value="">Todas</option>{actions.map(action => <option key={action} value={action}>{auditActionLabels[action] ?? action}</option>)}</select></label>
         <label>Persona que realizó la acción<input value={draft.actor} maxLength={100} placeholder="Nombre de la persona" onChange={e => setDraft({ ...draft, actor: e.target.value })} /></label>
-        <label>Documento o registro afectado<input value={draft.target} maxLength={100} placeholder="Título, grupo, período o persona" onChange={e => setDraft({ ...draft, target: e.target.value })} /></label>
+        <label>Documento o registro afectado<input value={draft.target} maxLength={100} placeholder="Título, comisión, período o persona" onChange={e => setDraft({ ...draft, target: e.target.value })} /></label>
         <label>Desde (hora local)<input type="datetime-local" value={draft.from} onChange={e => setDraft({ ...draft, from: e.target.value })} /></label>
         <label>Hasta (hora local)<input type="datetime-local" value={draft.to} onChange={e => setDraft({ ...draft, to: e.target.value })} /></label>
       </div>

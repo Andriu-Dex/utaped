@@ -235,7 +235,7 @@ export function CareerCopyModal({
               </div>
               <div className="source-plan-metadata">
                 <div>
-                  <span className="metadata-label">Grupo:</span>
+                  <span className="metadata-label">Comisión:</span>
                   <span>{plan.groupName}</span>
                 </div>
                 <div>
@@ -250,7 +250,7 @@ export function CareerCopyModal({
             </div>
 
             <p id={id + '-description'} className="field-help">
-              Crea nuevos borradores independientes para otras carreras del mismo grupo y período donde usted sea el único responsable. Se copiarán la justificación, objetivo, secciones y la matriz guardada. No se copian firmas ni anexos.
+              Crea nuevos borradores independientes para otras carreras de la misma comisión y período donde usted sea el único responsable. Se copiarán la justificación, objetivo, secciones y la matriz guardada. No se copian firmas ni anexos.
             </p>
 
             {error && <Toast message={error} onDismiss={() => setError('')} />}
@@ -270,7 +270,7 @@ export function CareerCopyModal({
                 <Icon name="lock" size={24} />
                 <p>No hay carreras elegibles disponibles para copiar este Plan.</p>
                 <small>
-                  Solo se pueden copiar Planes T1 en borrador editable, con comisión unipersonal, hacia otras carreras del mismo grupo y período donde aún no exista un Plan vigente.
+                  Solo se pueden copiar Planes T1 en borrador editable, con comisión unipersonal, hacia otras carreras de la misma comisión y período donde aún no exista un Plan vigente.
                 </small>
               </div>
             ) : (

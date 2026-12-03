@@ -24,7 +24,7 @@ test('administrative modules remain readable and navigable across PC tablet and 
   await login(page, 'dev.admin')
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
-  const modules = ['Usuarios', 'Grupos y pertenencias', 'Carreras y comisiones', 'Períodos académicos', 'Plantillas', 'Catálogo de actividades', 'Recursos y medios', 'Feriados y restricciones', 'Cargos institucionales', 'Flujos de aprobación', 'Reportes de gestión', 'Auditoría', 'Certificados']
+  const modules = ['Usuarios', 'Catálogo de comisiones', 'Carreras y comisiones', 'Períodos académicos', 'Plantillas', 'Catálogo de actividades', 'Recursos y medios', 'Feriados y restricciones', 'Cargos institucionales', 'Flujos de aprobación', 'Reportes de gestión', 'Auditoría', 'Certificados']
   for (const [width, height, theme] of [[1440, 900, 'light'], [1920, 1080, 'dark'], [1024, 768, 'light'], [820, 1180, 'dark']] as const) {
     await page.setViewportSize({ width, height })
     await page.evaluate(value => { document.documentElement.dataset.theme = value }, theme)

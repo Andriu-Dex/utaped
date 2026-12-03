@@ -105,7 +105,7 @@ export function AdminOverview({ onOpen }: { onOpen: (page: AdminPage, periodId?:
   ].filter(alert => alert.value > 0) : []
 
   const kpis: { label: string; value: string | number; detail: string; icon: IconName; color: string; action: () => void }[] = data && metrics ? [
-    { label: 'Personal institucional', value: data.users, detail: data.activeUsers + ' con acceso activo · ' + data.activeGroups + ' grupos activos', icon: 'users', color: 'blue', action: () => onOpen('users') },
+    { label: 'Personal institucional', value: data.users, detail: data.activeUsers + ' con acceso activo · ' + data.activeGroups + ' comisiones activas en el catálogo', icon: 'users', color: 'blue', action: () => onOpen('users') },
     { label: 'Documentos', value: total, detail: metrics.plans + ' Planes · ' + metrics.reports + ' Informes', icon: 'document', color: 'blue', action: reports },
     { label: 'Evidencias pendientes', value: metrics.pendingEvidence, detail: 'Medios sin respaldo en Planes aprobados', icon: 'archive', color: 'amber', action: reports },
     { label: 'Avance declarado', value: metrics.declaredExecution === null ? 'Sin resultados' : formatPercent(metrics.declaredExecution), detail: metrics.declaredActivities + ' de ' + metrics.activities + ' actividades informadas · Cobertura ' + formatPercent(metrics.declarationCoverage), icon: 'check', color: 'teal', action: reports },

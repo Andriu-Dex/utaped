@@ -5,7 +5,7 @@ import { openAction } from '../open-action'
 
 test('administrative creation forms stay closed and cancellation clears only confirmed drafts', async ({ page }) => {
   await login(page, 'dev.admin')
-  await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Grupos y pertenencias', exact: true }).click()
+  await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Catálogo de comisiones', exact: true }).click()
   await expect(page.getByLabel('Nombre del grupo')).toHaveCount(0)
   await expect(page.getByLabel('Buscar usuario para asignar')).toHaveCount(0)
   await openAction(page, 'Crear grupo')

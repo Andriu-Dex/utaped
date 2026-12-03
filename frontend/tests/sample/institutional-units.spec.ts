@@ -21,7 +21,7 @@ test('admin configures administrative provenance and the Plan inherits locked ca
   await page.getByLabel('Tipo de unidad de la comisión', { exact: true }).selectOption('ADMINISTRATIVE')
   await page.getByLabel('Unidad de la comisión', { exact: true }).selectOption(unit.id)
   await expect(page.getByLabel('Carrera de la comisión', { exact: true })).toBeDisabled()
-  await page.getByLabel('Grupo de la comisión', { exact: true }).selectOption(group.id)
+  await page.getByLabel('Comisión del catálogo', { exact: true }).selectOption(group.id)
   await page.getByLabel('Período de la comisión', { exact: true }).selectOption(period.id)
   await page.getByRole('region', { name: 'Formulario: Crear comisión', exact: true }).getByRole('button', { name: 'Crear comisión', exact: true }).click()
   await expect(page.getByText('Configuración guardada.', { exact: true })).toBeVisible()

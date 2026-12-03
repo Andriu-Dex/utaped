@@ -89,14 +89,14 @@ public class ActivityService {
                 var prior=current.activities().stream().filter(a->row.catalogId().equals(a.catalogId())).findFirst();
                 if(prior.isPresent()) { title=prior.get().title();category=prior.get().category();mandatory=prior.get().mandatory();context=prior.get().context(); }
                 else {
-                    var d=current.definitions().stream().filter(a->a.id().equals(row.catalogId()) && a.active()).findFirst().orElseThrow(()->invalid("Actividad no disponible para este grupo."));
+                    var d=current.definitions().stream().filter(a->a.id().equals(row.catalogId()) && a.active()).findFirst().orElseThrow(()->invalid("Actividad no disponible para esta comisión."));
                     title=d.title();category=d.category();mandatory=d.mandatory();context=d.context();
                 }
             } else if(!category.equals("OTHER")) throw invalid("Las actividades libres deben clasificarse como Otra.");
             if(row.startsOn().isAfter(row.endsOn()) || row.startsOn().isBefore(current.periodStartsOn()) || row.endsOn().isAfter(current.periodEndsOn())) throw invalid("Las fechas deben estar ordenadas y dentro del período.");
             if(current.restrictHolidayEndpoints() && current.holidays().stream().anyMatch(h->h.date().equals(row.startsOn()) || h.date().equals(row.endsOn()))) throw invalid("La configuración del período impide iniciar o finalizar en un feriado.");
             var responsible=new HashSet<>(row.responsibleIds());
-            if(responsible.size()!=row.responsibleIds().size() || !memberIds.containsAll(responsible)) throw invalid("Seleccione responsables activos del grupo, sin duplicados.");
+            if(responsible.size()!=row.responsibleIds().size() || !memberIds.containsAll(responsible)) throw invalid("Seleccione responsables activos de la comisión, sin duplicados.");
             if(row.collective() && (current.collectiveLabel().isBlank() || !responsible.equals(memberIds))) throw invalid("La representación colectiva requiere todos los integrantes y una denominación configurada.");
             var prior=previous.orElse(null);
             result.add(new Activity(row.id(),row.catalogId(),title,category,mandatory,row.startsOn(),row.endsOn(),List.copyOf(row.responsibleIds()),row.collective(),

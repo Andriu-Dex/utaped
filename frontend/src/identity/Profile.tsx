@@ -76,14 +76,14 @@ export function ProfileView({ account, onPasswordChanged, onAccountChanged }: { 
         <p className="muted">Al guardar una nueva contraseña se cerrarán sus sesiones activas y deberá ingresar de nuevo.</p>
         <ActionForm label="Cambiar contraseña" icon="lock"><ChangePassword temporary={false} embedded onComplete={onPasswordChanged} /></ActionForm>
       </section>
-      <section className="card profile-card profile-wide" aria-label="Funciones y grupos">
-        <div className="section-heading"><span className="section-icon"><Icon name="users" /></span><div><span className="section-kicker">PARTICIPACIÓN</span><h2>Mis funciones y grupos</h2></div></div>
-        {!profile ? (error ? <button type="button" className="secondary" onClick={() => setReload(n => n + 1)}>Reintentar perfil</button> : <p role="status">Consultando funciones y grupos…</p>) : <>
+      <section className="card profile-card profile-wide" aria-label="Funciones y comisiones">
+        <div className="section-heading"><span className="section-icon"><Icon name="users" /></span><div><span className="section-kicker">PARTICIPACIÓN</span><h2>Mis funciones y comisiones</h2></div></div>
+        {!profile ? (error ? <button type="button" className="secondary" onClick={() => setReload(n => n + 1)}>Reintentar perfil</button> : <p role="status">Consultando funciones y comisiones…</p>) : <>
           <h3 className="profile-subtitle">Funciones habilitadas</h3>
           <ul className="profile-capabilities">{capabilityLabels.map(([key, label]) => <li key={key} className={profile.capabilities[key] ? 'is-enabled' : 'is-disabled'}><Icon name={profile.capabilities[key] ? 'check' : 'x'} size={16} />{label}<span className="sr-only">{profile.capabilities[key] ? ': habilitada' : ': no habilitada'}</span></li>)}</ul>
           <p className="field-help">Determinan en qué etapas de los flujos puede participar.</p>
-          <h3 className="profile-subtitle">Grupos del período</h3>
-          {profile.scopes.length === 0 ? <p className="muted">No integra grupos en períodos abiertos.</p> : <ul className="profile-list">{profile.scopes.map((scope, index) => <li key={index}><div><strong>{scope.groupName}</strong><small>{(scope.careerName ?? 'Facultad') + ' · ' + scope.periodName}</small></div><span className="status-badge">{scope.positionLabel || roleLabels[scope.role]}</span></li>)}</ul>}
+          <h3 className="profile-subtitle">Comisiones del período</h3>
+          {profile.scopes.length === 0 ? <p className="muted">No integra comisiones en períodos abiertos.</p> : <ul className="profile-list">{profile.scopes.map((scope, index) => <li key={index}><div><strong>{scope.groupName}</strong><small>{(scope.careerName ?? 'Facultad') + ' · ' + scope.periodName}</small></div><span className="status-badge">{scope.positionLabel || roleLabels[scope.role]}</span></li>)}</ul>}
           {profile.positions.length > 0 && <><h3 className="profile-subtitle">Cargos institucionales</h3><ul className="profile-list">{profile.positions.map((position, index) => <li key={index}><div><strong>{position.name}</strong><small>{(position.careerName ?? 'Facultad') + ' · ' + position.periodName}</small></div></li>)}</ul></>}
         </>}
       </section>

@@ -12,6 +12,7 @@ export function ReportingDashboard({ administrative = false, onOpenDocument, ini
   const [groups, setGroups] = useState<Group[]>([]), [periods, setPeriods] = useState<Period[]>([])
   const [error, setError] = useState(''), [loading, setLoading] = useState(true), [reload, setReload] = useState(0)
   const [filters, setFilters] = useState({ groupId: '', periodId: initialPeriodId, archived: false })
+  const [activitiesOpen, setActivitiesOpen] = useState(false)
   const [exporting, setExporting] = useState(false), [exportError, setExportError] = useState('')
   const [catalogError, setCatalogError] = useState(''), [catalogReload, setCatalogReload] = useState(0)
   const query = new URLSearchParams({ archived: String(filters.archived), ...(filters.groupId ? { groupId: filters.groupId } : {}), ...(filters.periodId ? { periodId: filters.periodId } : {}) }).toString()
@@ -79,28 +80,26 @@ export function ReportingDashboard({ administrative = false, onOpenDocument, ini
     {error && <Toast message={error} onDismiss={() => setError('')} />}
     {exportError && <Toast message={exportError} onDismiss={() => setExportError('')} />}
 
-    <section className="card" style={{ marginBottom: '22px' }}>
-      <div className="management-filters">
-        <label>Grupo del reporte
-          <select aria-label="Grupo del reporte" value={filters.groupId} onChange={e => change({ ...filters, groupId: e.target.value })}>
-            <option value="">Todos disponibles</option>
-            {groups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
-          </select>
-        </label>
-        <label>Período del reporte
-          <select aria-label="Período del reporte" value={filters.periodId} onChange={e => change({ ...filters, periodId: e.target.value })}>
-            <option value="">Todos los períodos</option>
-            {periods.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-          </select>
-        </label>
-        <button className="secondary" type="button" disabled={loading} onClick={refresh}>
-          <Icon name="refresh" size={16} />Actualizar
-        </button>
-      </div>
-      <label className="check" style={{ marginTop: '14px', paddingTop: '10px', borderTop: '1px solid var(--border)' }}>
+    <section className="card reporting-filter-bar" aria-label="Filtros del reporte">
+      <label>Comisión del reporte
+        <select aria-label="Comisión del reporte" value={filters.groupId} onChange={e => change({ ...filters, groupId: e.target.value })}>
+          <option value="">Todas disponibles</option>
+          {groups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
+        </select>
+      </label>
+      <label>Período del reporte
+        <select aria-label="Período del reporte" value={filters.periodId} onChange={e => change({ ...filters, periodId: e.target.value })}>
+          <option value="">Todos los períodos</option>
+          {periods.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+        </select>
+      </label>
+      <label className="check">
         <input type="checkbox" checked={filters.archived} onChange={e => change({ ...filters, archived: e.target.checked })} />
         Incluir versiones archivadas
       </label>
+      <button className="secondary icon-only" type="button" disabled={loading} onClick={refresh} title="Actualizar reporte" aria-label="Actualizar reporte">
+        <Icon name="refresh" size={17} />
+      </button>
     </section>
 
     {catalogError && <div className="report-loading-notice" role="status"><span>No se pudieron cargar los filtros. El reporte se consulta de forma independiente.</span><button type="button" className="secondary" onClick={() => { setCatalogError(''); setCatalogReload(n => n + 1) }}>Reintentar filtros</button></div>}
@@ -113,8 +112,8 @@ export function ReportingDashboard({ administrative = false, onOpenDocument, ini
       </section>
     ) : (
       <>
-        <ManagementOverview data={data} onOpenDocument={onOpenDocument} />
-        {<UpcomingActivities key={query} groupId={filters.groupId} periodId={filters.periodId} onOpenDocument={onOpenDocument} />}
+        <ManagementOverview data={data} onOpenDocument={onOpenDocument} activitiesOpen={activitiesOpen} onShowActivities={() => setActivitiesOpen(true)} />
+        <UpcomingActivities key={query} groupId={filters.groupId} periodId={filters.periodId} open={activitiesOpen} onClose={() => setActivitiesOpen(false)} onOpenDocument={onOpenDocument} />
         <section className="card">
           <div className="section-heading">
             <span className="section-icon"><Icon name="users" /></span>
@@ -138,16 +137,16 @@ export function ReportingDashboard({ administrative = false, onOpenDocument, ini
               <table className="reporting-detail-table">
                 <thead>
                   <tr>
-                    <th>Grupo / carrera / período</th>
-                    <th>Planes / Informes</th>
+                    <th>Comisión</th>
+                    <th title="Planes / Informes">Planes / Inf.</th>
                     <th>Aprobados</th>
-                    <th>Validados internamente</th><th>En revisión</th>
+                    <th title="Validados internamente">Validados</th>
+                    <th>En revisión</th>
                     <th>Borradores</th>
-                    <th>Actividades con respaldo</th>
-                    <th>Cobertura documental</th>
+                    <th title="Actividades con respaldo documental completo">Respaldo documental</th>
                     <th>Avance declarado</th>
-                    <th>Evidencias pendientes</th>
-                    <th>Próximas / vencidas</th>
+                    <th title="Evidencias pendientes">Evid. pendientes</th>
+                    <th title="Actividades próximas a vencer / vencidas">Próx. / venc.</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -155,52 +154,30 @@ export function ReportingDashboard({ administrative = false, onOpenDocument, ini
                     <tr key={i}>
                       <td>
                         <strong>{r.groupName}</strong>
-                        <small className="review-caption">{r.careerName} · {r.periodName}</small>
+                        <small>{r.careerName} · {r.periodName}</small>
                       </td>
+                      <td className="numeric">{r.plans} / {r.reports}</td>
+                      <td className="numeric"><span className={'reporting-count tone-teal' + (r.approved ? '' : ' is-zero')}>{r.approved}</span></td>
+                      <td className="numeric"><span className={'reporting-count tone-blue' + (r.validated ? '' : ' is-zero')}>{r.validated}</span></td>
+                      <td className="numeric"><span className={'reporting-count tone-amber' + (r.inReview ? '' : ' is-zero')}>{r.inReview}</span></td>
+                      <td className="numeric"><span className={'reporting-count tone-blue' + (r.drafts ? '' : ' is-zero')}>{r.drafts}</span></td>
                       <td>
-                        <span className="reporting-ratio-badge">{r.plans} / {r.reports}</span>
-                      </td>
-                      <td>
-                        <span className="status-badge active" style={{ fontSize: '0.76rem', padding: '2px 8px' }}>{r.approved}</span>
-                      </td>
-                      <td>{r.validated}</td><td>
-                        <span className="status-badge pending" style={{ fontSize: '0.76rem', padding: '2px 8px' }}>{r.inReview}</span>
-                      </td>
-                      <td>
-                        <span className="status-badge" style={{ fontSize: '0.76rem', padding: '2px 8px', background: 'var(--blue-50)', color: 'var(--blue-700)', borderColor: 'rgba(23, 95, 148, 0.2)' }}>{r.drafts}</span>
-                      </td>
-                      <td>
-                        <strong>{r.completedActivities} / {r.activities}</strong>
-                      </td>
-                      <td>
-                        <div className="reporting-cell-metric">
-                          <span className="reporting-coverage-val">{formatPercent(r.evidenceCoverage)}</span>
+                        <div className="reporting-cell-metric" title={'Cobertura documental: ' + formatPercent(r.evidenceCoverage)}>
+                          <span><strong>{r.completedActivities} / {r.activities}</strong> <small>{formatPercent(r.evidenceCoverage)}</small></span>
                           <div className="reporting-mini-track" aria-hidden="true">
                             <span style={{ width: Math.min(100, Math.max(0, r.evidenceCoverage)) + '%' }} />
                           </div>
                         </div>
                       </td>
                       <td>
-                        <strong>{r.declaredExecution === null ? 'Sin resultado aprobado' : formatPercent(r.declaredExecution)}</strong>
-                        <span className="reporting-result-coverage">{r.declaredActivities} de {r.activities} actividades informadas</span>
+                        <strong>{r.declaredExecution === null ? 'Sin resultado' : formatPercent(r.declaredExecution)}</strong>
+                        <small>{r.declaredActivities} de {r.activities} informadas</small>
                       </td>
-                      <td>
-                        {r.pendingEvidence > 0 ? (
-                          <span className="status-badge" style={{ background: 'var(--amber-100)', color: 'var(--amber-700)', borderColor: 'rgba(217, 119, 6, 0.25)' }}>
-                            {r.pendingEvidence}
-                          </span>
-                        ) : (
-                          <span className="muted">0</span>
-                        )}
-                      </td>
-                      <td>
-                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                          <span className="reporting-due-soon" title="Próximas a vencer">{r.dueSoonActivities}</span>
-                          <span className="muted">/</span>
-                          <span className={'reporting-overdue-tag ' + (r.overdueActivities > 0 ? 'has-overdue' : '')} title="Vencidas">
-                            {r.overdueActivities}
-                          </span>
-                        </div>
+                      <td className="numeric"><span className={'reporting-count tone-amber' + (r.pendingEvidence ? '' : ' is-zero')}>{r.pendingEvidence}</span></td>
+                      <td className="numeric">
+                        <span className="reporting-due-soon" title="Próximas a vencer">{r.dueSoonActivities}</span>
+                        <span className="muted"> / </span>
+                        <span className={'reporting-overdue-tag ' + (r.overdueActivities > 0 ? 'has-overdue' : '')} title="Vencidas">{r.overdueActivities}</span>
                       </td>
                     </tr>
                   ))}

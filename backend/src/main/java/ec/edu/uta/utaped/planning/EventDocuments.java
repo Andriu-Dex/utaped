@@ -58,7 +58,7 @@ public class EventDocuments {
             var members=activities.get(doc,email).members();var names=new HashMap<UUID,String>();members.forEach(m->names.put(m.id(),m.name()));
             var ids=new HashSet<UUID>();var canonical=new ArrayList<Action>();
             for(var a:data.actions()) {
-                if(!ids.add(a.id()) || new HashSet<>(a.responsibleIds()).size()!=a.responsibleIds().size() || !names.keySet().containsAll(a.responsibleIds())) throw invalid("Seleccione responsables del grupo y actividades sin duplicados.");
+                if(!ids.add(a.id()) || new HashSet<>(a.responsibleIds()).size()!=a.responsibleIds().size() || !names.keySet().containsAll(a.responsibleIds())) throw invalid("Seleccione responsables de la comisión y actividades sin duplicados.");
                 if(a.startsAt()!=null && a.endsAt()!=null && a.endsAt().isBefore(a.startsAt())) throw invalid("La hora final de una actividad no puede ser anterior a su inicio.");
                 if(a.date()!=null && (data.startsOn()!=null && a.date().isBefore(data.startsOn()) || data.endsOn()!=null && a.date().isAfter(data.endsOn()))) throw invalid("Las actividades deben estar dentro de las fechas del evento.");
                 canonical.add(new Action(a.id(),a.title(),a.date(),a.startsAt(),a.endsAt(),a.responsibleIds(),String.join("\n",a.responsibleIds().stream().map(names::get).toList()),a.resources(),plan.documentType().equals("T1")?null:a.percentage(),a.observations()));

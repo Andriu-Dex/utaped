@@ -12,8 +12,8 @@ public class NotificationWriter {
         UUID recipient;String type,title,message;
         switch(action) {
             case "ADMIN_PASSWORD_RESET", "COORDINATOR_PASSWORD_RESET" -> { recipient=subject;type="ACCOUNT";title="Acceso restablecido";message="Su contraseña fue restablecida. Debe cambiar la contraseña temporal al ingresar. Si no solicitó esta acción, contacte al administrador."; }
-            case "MEMBERSHIP_ASSIGNED" -> { recipient=subject;type="GROUP";title="Pertenencia actualizada";message="Su acceso o rol de pertenencia al grupo fue actualizado."; }
-            case "MEMBERSHIP_REMOVED" -> { recipient=subject;type="GROUP";title="Pertenencia retirada";message="Su pertenencia fue retirada. El acceso al grupo y sus documentos se comprueba con sus permisos actuales."; }
+            case "MEMBERSHIP_ASSIGNED" -> { recipient=subject;type="GROUP";title="Pertenencia actualizada";message="Su acceso o rol en la comisión fue actualizado."; }
+            case "MEMBERSHIP_REMOVED" -> { recipient=subject;type="GROUP";title="Pertenencia retirada";message="Su pertenencia fue retirada. El acceso a la comisión y sus documentos se comprueba con sus permisos actuales."; }
             case "T1_PREVIEW_GENERATED" -> { recipient=actor;type="WORK_PLAN";title="Previsualización T1 guardada";message="Se guardó una previsualización del Plan. No constituye firma ni aprobación."; }
             case "T2_PREVIEW_GENERATED" -> { recipient=actor;type="WORK_PLAN";title="Previsualización T2 guardada";message="Se guardó una previsualización del Informe con sus evidencias conservadas."; }
             case "ACTIVITY_EXTENSION_GRANTED" -> { recipient=subject;type="WORK_PLAN";title="Prórroga individual concedida";message="Consulte el nuevo plazo personal de su actividad en ejecución."; }
