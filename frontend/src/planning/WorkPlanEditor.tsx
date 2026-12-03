@@ -207,7 +207,7 @@ function GeneralWorkPlanEditor({
   }
   if (section === 'timeline') return <DocumentTimeline documentId={plan.id} title={plan.title} documentType="T1" formalVersion={plan.formalVersion} documentState={plan.documentState} onDirtyChange={onDirtyChange} onBack={() => void returnToPlan()} onOpenDocument={onDocumentOpen ? docId => { api<WorkPlan>('/work-plans/' + docId).then(onDocumentOpen) } : undefined} />
   if (section === 'rounds') return <ReviewHistory documentId={plan.id} title={plan.title} onDirtyChange={onDirtyChange} onBack={() => void returnToPlan()} />
-  if (section === 'execution') return <ExecutionWorkspace targetDocId={plan.id} onDirtyChange={onDirtyChange} onBack={() => void returnToPlan()} />
+  if (section === 'execution') return <ExecutionWorkspace targetDocId={plan.id} title={plan.title} onDirtyChange={onDirtyChange} onBack={() => void returnToPlan()} />
   if (section === 'history') return <AuditViewer targetDocId={plan.id} title={plan.title} onBack={() => void returnToPlan()} />
   if (report) return <ReportEditor initial={report} onDirtyChange={onDirtyChange} onBack={() => setReport(null)} />
   async function createReport() {

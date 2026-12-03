@@ -4,6 +4,7 @@ Crear Markdown nuevo por entrega: YYYY-MM-DD-NN-description.md. No restaurar rep
 
 Contenido: objetivo, cambios, fuentes, validaciones ejecutadas, pendientes y alcance.
 
+- [2026-12-03 — Rediseño visual: actividades y evidencias](2026-12-03-85-execution-evidence.md).
 - [2026-12-03 — Rediseño visual: rondas y observaciones](2026-12-03-84-review-rounds.md).
 - [2026-12-03 — Rediseño visual: línea de tiempo e historial del documento](2026-12-03-83-document-timeline-history.md).
 - [2026-12-03 — Rediseño visual: consulta documental](2026-12-03-82-document-consultation.md).

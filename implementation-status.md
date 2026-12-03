@@ -465,3 +465,7 @@ Línea de tiempo compacta sin pestaña de auditoría duplicada; historial con en
 ## Rediseño visual: rondas y observaciones — 2026-12-03
 
 Lista de rondas en tarjetas con cierre y número de observaciones (`observation_count` en el historial de rondas), detalle con subtítulo de consulta y «Volver a rondas», y comparación solo desde la segunda ronda. [Reporte](docs/reports/2026-12-03-84-review-rounds.md).
+
+## Rediseño visual: actividades y evidencias — 2026-12-03
+
+Encabezado estándar con indicadores en etiquetas, actividades plegables (las completas empiezan plegadas), una fila por medio de verificación y acciones secundarias compactas. [Reporte](docs/reports/2026-12-03-85-execution-evidence.md).
