@@ -2,6 +2,8 @@
 
 Paso a paso para presentar UTAPED en el entorno manual `utaped`. El recorrido va desde crear el Plan de Trabajo hasta el Informe final aprobado. Los datos y las cuentas `dev.*` son de ejemplo, y los certificados son autofirmados de prueba, sin validez institucional.
 
+Para una variante con tres revisores y dos aprobadores, ver [extended-flow-demo-guide.md](extended-flow-demo-guide.md).
+
 El recorrido completo se ensayó el 2026-12-03 en este mismo entorno con la comisión «Club Académico de Software». Incluyó el Plan, la devolución y corrección, la evidencia, el Informe de ejecución y el Informe final, y todos los documentos quedaron aprobados.
 
 ## 1. Preparación (antes de la reunión)
@@ -59,6 +61,8 @@ El flujo de todas las comisiones del período Julio–Diciembre 2026 ya está ac
 4. Elegir **Recursos** y **Medios de verificación**, por ejemplo un acta o un informe.
 5. Completar **Fuente** y **Nota de la matriz** en «Datos de la matriz».
 6. Pulsar **Guardar matriz**. La vista previa se actualiza a la derecha.
+
+Las comisiones de Tecnologías de la Información exigen además una acción de mejora del catálogo; las de Ingeniería de Software, no. Si al firmar aparece «Seleccione al menos una acción de mejora aplicable a su comisión», agregar otra actividad y elegir una acción de mejora del catálogo.
 
 ### Paso 4 · Anexos y opciones
 
