@@ -17,7 +17,7 @@ interface Profile {
 const capabilityLabels = [['elaborate', 'Elaborar'], ['review', 'Revisar'], ['validate', 'Validar'], ['approve', 'Aprobar']] as const
 const roleLabels = { PRINCIPAL: 'Responsable principal', COORDINATOR: 'Coordinación', MEMBER: 'Integrante' }
 
-const maxPhotoBytes = 3 * 1024 * 1024
+const maxPhotoBytes = 5 * 1024 * 1024
 
 export function ProfileView({ account, onPasswordChanged, onAccountChanged }: { account: Account; onPasswordChanged: () => void; onAccountChanged: () => Promise<void> }) {
   const [profile, setProfile] = useState<Profile | null>(null), [error, setError] = useState(''), [reload, setReload] = useState(0)
@@ -28,7 +28,7 @@ export function ProfileView({ account, onPasswordChanged, onAccountChanged }: { 
     if (!file) return
     // Early client checks only spare a round trip; the server re-validates and re-encodes.
     if (!['image/jpeg', 'image/png'].includes(file.type)) { setError('Seleccione una imagen JPG o PNG.'); return }
-    if (file.size > maxPhotoBytes) { setError('La imagen debe pesar como máximo 3 MB.'); return }
+    if (file.size > maxPhotoBytes) { setError('La imagen debe pesar como máximo 5 MB.'); return }
     const body = new FormData(); body.append('file', file)
     setPhotoBusy(true); setError('')
     try { await api('/auth/profile/avatar', 'PUT', body); await onAccountChanged(); setNotice('Foto de perfil actualizada.') }
@@ -50,17 +50,16 @@ export function ProfileView({ account, onPasswordChanged, onAccountChanged }: { 
   const fields: [string, string][] = [['Nombres', account.firstNames ?? '—'], ['Apellidos', account.lastNames ?? '—'], ['Correo institucional', account.email], ['Usuario', account.username ?? '—'], ['Rol en el sistema', account.systemRole === 'ADMIN' ? 'Administración' : 'Usuario']]
   return <section className="profile-page" aria-label="Mi perfil">
     <header className="profile-hero card">
-      <Avatar account={account} size="large" />
+      <button type="button" className="profile-photo-trigger" disabled={photoBusy} onClick={() => photoInput.current?.click()} aria-label={account.avatarVersion ? 'Cambiar foto de perfil' : 'Subir foto de perfil'} title="JPG o PNG, hasta 5 MB">
+        <Avatar account={account} size="large" />
+        <span className="profile-photo-overlay" aria-hidden="true"><Icon name="camera" size={20} />{account.avatarVersion ? 'Cambiar' : 'Subir'}</span>
+      </button>
+      <input ref={photoInput} type="file" accept="image/jpeg,image/png" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={event => void changePhoto(event.target.files?.[0])} />
       <div>
         <span className="section-kicker">MI CUENTA</span>
         <h1>{account.displayName}</h1>
         <p className="muted">{account.email}</p>
-        <div className="profile-photo-actions">
-          <input ref={photoInput} type="file" accept="image/jpeg,image/png" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={event => void changePhoto(event.target.files?.[0])} />
-          <button type="button" className="secondary" disabled={photoBusy} onClick={() => photoInput.current?.click()}><Icon name="user" size={16} />{account.avatarVersion ? 'Cambiar foto' : 'Subir foto'}</button>
-          {account.avatarVersion && <button type="button" className="secondary" disabled={photoBusy} onClick={() => void removePhoto()}><Icon name="trash" size={16} />Quitar foto</button>}
-          <small className="field-help">JPG o PNG, hasta 3 MB. Se recorta en cuadrado.</small>
-        </div>
+        {account.avatarVersion && <button type="button" className="profile-photo-remove" disabled={photoBusy} onClick={() => void removePhoto()}>Quitar foto</button>}
       </div>
       {account.systemRole === 'ADMIN' && <span className="status-badge active">Administración</span>}
     </header>

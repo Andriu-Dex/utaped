@@ -30,7 +30,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 @RequestMapping("/api/auth/profile/avatar")
 public class AvatarController {
-    static final long MAX_UPLOAD_BYTES = 3 * 1024 * 1024;
+    static final long MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
     static final int MAX_SOURCE_SIDE = 8000, SIZE = 256;
     private static final Set<String> FORMATS = Set.of("jpeg", "png");
 
@@ -48,7 +48,7 @@ public class AvatarController {
 
     @PutMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE) public Map<String, Long> upload(@RequestPart MultipartFile file, Principal principal) throws IOException {
         var id = accounts.current(principal.getName()).id();
-        if (file.isEmpty() || file.getSize() > MAX_UPLOAD_BYTES) throw invalid("La imagen debe pesar como máximo 3 MB.");
+        if (file.isEmpty() || file.getSize() > MAX_UPLOAD_BYTES) throw invalid("La imagen debe pesar como máximo 5 MB.");
         var image = normalize(file.getBytes());
         var version = jdbc.queryForObject("""
             INSERT INTO user_avatar(user_id,image,updated_at) VALUES (?,?,now())

@@ -15,7 +15,7 @@ Primera pantalla de la revisión visual (rama `feature/visual-redesign`): inicio
   - Cambio de contraseña dentro de un `ActionForm` cerrado por defecto.
   - Funciones habilitadas, grupos del período activo y cargos institucionales.
 - Backend: `GET /api/auth/profile`, de solo lectura y limitado a la cuenta autenticada.
-- Foto de perfil: «Subir/Cambiar foto» y «Quitar foto» (con confirmación) en el encabezado del perfil. Acepta JPG o PNG de hasta 3 MB y hasta 8000 px por lado.
+- Foto de perfil: al pasar el puntero (o enfocar con teclado) sobre el avatar del perfil aparece una capa con cámara para subir o cambiar la foto; «Quitar foto» pide confirmación. Acepta JPG o PNG de hasta 5 MB y hasta 8000 px por lado.
   - El servidor decodifica la imagen, la recorta en cuadrado y la vuelve a codificar como JPEG de 256 px. No conserva los bytes ni los metadatos originales (EXIF/GPS).
   - Se guarda en PostgreSQL (`user_avatar`, migración V53) y se sirve solo a la cuenta autenticada (`/api/auth/profile/avatar`), con URL versionada y caché privada.
   - `/auth/me` expone `avatarVersion`. El avatar de la barra superior y el del perfil muestran la foto o, si no hay, las iniciales.

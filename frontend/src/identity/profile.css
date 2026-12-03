@@ -26,8 +26,15 @@
 :root[data-theme='dark'] .profile-list li, :root[data-theme='dark'] .profile-capabilities li.is-disabled { background: #14283b; }
 :root[data-theme='dark'] .profile-capabilities li.is-enabled { background: rgba(23, 115, 105, .25); color: #8ed6c4; }
 @media (max-width: 1199px) { .profile-grid { grid-template-columns: 1fr; } }
-.profile-photo-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 12px; }
-.profile-photo-actions button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; font-size: .82rem; }
-.profile-photo-actions .field-help { margin: 0; }
 img.avatar.avatar-photo { object-fit: cover; background: var(--surface); border: 1px solid var(--border); }
 :root[data-theme='dark'] img.avatar.avatar-photo { border-color: #244360; }
+.profile-photo-trigger { position: relative; padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: none; cursor: pointer; flex-shrink: 0; }
+.profile-photo-overlay { position: absolute; inset: 0; border-radius: 50%; display: grid; place-content: center; justify-items: center; gap: 2px; background: rgba(5, 24, 42, 0.82); color: #fff; font-size: .7rem; font-weight: 650; opacity: 0; transition: opacity .18s ease; }
+.profile-photo-trigger:hover .profile-photo-overlay, .profile-photo-trigger:focus-visible .profile-photo-overlay { opacity: 1; }
+.profile-photo-trigger:focus-visible { outline: 3px solid var(--teal-600); outline-offset: 3px; }
+.profile-photo-trigger:disabled { cursor: progress; }
+.profile-photo-trigger:disabled .profile-photo-overlay { opacity: 1; }
+.profile-photo-remove { margin-top: 8px; padding: 0; border: 0; background: none; box-shadow: none; color: var(--muted); font-size: .8rem; text-decoration: underline; cursor: pointer; }
+.profile-photo-remove:hover { color: var(--danger, #b42318); }
+:root[data-theme='dark'] .profile-photo-remove { color: #9fb3c8; }
+:root[data-theme='dark'] .profile-photo-overlay { background: rgba(0, 0, 0, 0.8); }
