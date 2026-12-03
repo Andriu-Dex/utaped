@@ -794,7 +794,7 @@ export function ReviewInspector({ id, accountId, title, onBack, onDirtyChange, b
             </ol>
           </section>
 
-          <RoundComparison key={id} reviewId={id} />
+          {state.review.round_number > 1 && <RoundComparison key={id} reviewId={id} />}
         </aside>
       </div>
     </>}

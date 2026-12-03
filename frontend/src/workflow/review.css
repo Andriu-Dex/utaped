@@ -941,3 +941,16 @@
 .review-row.is-pending .table-action-icon-btn { background: var(--blue-800); border-color: var(--blue-800); color: #fff; }
 .review-row.is-pending .table-action-icon-btn:hover { background: var(--blue-900); }
 :root[data-theme='dark'] .review-row.is-pending .table-action-icon-btn { background: #1d6fa8; border-color: #1d6fa8; color: #fff; }
+
+/* Review round list (document consultation) */
+.round-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.round-list-item { display: grid; grid-template-columns: minmax(170px, auto) 1fr auto; align-items: center; gap: 18px; padding: 14px 18px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.round-list-main { display: flex; align-items: center; gap: 10px; }
+.round-list-main strong { color: var(--text); }
+.round-list-facts { display: flex; flex-wrap: wrap; gap: 6px 28px; margin: 0; }
+.round-list-facts dt { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.round-list-facts dd { margin: 2px 0 0; font-size: .88rem; font-weight: 600; color: var(--text); }
+.round-list-item > button { display: inline-flex; align-items: center; gap: 6px; }
+:root[data-theme='dark'] .round-list-item { background: #14283b; border-color: #244360; }
+:root[data-theme='dark'] .round-list-main strong, :root[data-theme='dark'] .round-list-facts dd { color: #e2e8f0; }
+@media (max-width: 1199px) { .round-list-item { grid-template-columns: 1fr auto; } .round-list-facts { grid-column: 1 / -1; grid-row: 2; } }

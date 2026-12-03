@@ -461,3 +461,7 @@ Herramientas integradas en el encabezado, subtítulo de consulta, panel lateral 
 ## Rediseño visual: línea de tiempo e historial del documento — 2026-12-03
 
 Línea de tiempo compacta sin pestaña de auditoría duplicada; historial con encabezado estándar, agrupación por día, actualización con ícono y paginación solo cuando hay más páginas. [Reporte](docs/reports/2026-12-03-83-document-timeline-history.md).
+
+## Rediseño visual: rondas y observaciones — 2026-12-03
+
+Lista de rondas en tarjetas con cierre y número de observaciones (`observation_count` en el historial de rondas), detalle con subtítulo de consulta y «Volver a rondas», y comparación solo desde la segunda ronda. [Reporte](docs/reports/2026-12-03-84-review-rounds.md).

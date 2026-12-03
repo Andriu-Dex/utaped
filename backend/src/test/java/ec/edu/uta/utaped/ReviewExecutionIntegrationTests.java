@@ -402,6 +402,7 @@ class ReviewExecutionIntegrationTests extends DocumentIntegrationTests {
     @Test void savedObservationPreventsCompletionWithOrWithoutSignature() throws Exception {
         UUID review=submit(false);var task=reviews.inbox(reviewerEmail).getFirst();
         reviews.observe(task.id(),reviewerEmail,new ReviewService.Observation(task.rowVersion(),"Corregir antes de aprobar",0,.1,.1,.3,.1));
+        assertEquals(1L,((Number)reviews.history(id,email).getFirst().get("observation_count")).longValue());
         var current=reviews.inbox(reviewerEmail).getFirst();
         assertEquals(409,assertThrows(ResponseStatusException.class,()->reviews.decide(current.id(),reviewerEmail,new ReviewService.Decision(current.rowVersion(),"COMPLETE","",UUID.randomUUID()))).getStatusCode().value());
         jdbc.update("UPDATE review_task SET requires_signature=true WHERE id=?",task.id());
