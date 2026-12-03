@@ -64,3 +64,11 @@
 .audit-result-count { margin: 12px 0 8px; font-weight: 600; }
 .audit-result-count .muted { font-weight: 400; }
 .section-heading:has(> .audit-heading-actions) { flex-wrap: wrap; }
+.document-history > .plan-wizard-header { margin-bottom: 18px; }
+.history-document-title { margin: 6px 0 2px; color: var(--muted); font-size: .9rem; }
+.audit-result-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.audit-result-row .icon-button { width: 36px; height: 36px; padding: 0; display: inline-grid; place-items: center; }
+.history-table th:first-child, .history-table td:first-child { width: 140px; white-space: nowrap; }
+.history-table .history-day-row th { padding: 8px 14px; background: var(--canvas); color: var(--blue-700); font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; text-align: left; }
+:root[data-theme='dark'] .history-document-title { color: #9fb3c8; }
+:root[data-theme='dark'] .history-table .history-day-row th { background: #102131; color: #bce0fc; }

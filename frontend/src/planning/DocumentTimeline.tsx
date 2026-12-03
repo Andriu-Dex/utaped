@@ -3,7 +3,6 @@ import { api, type Account } from '../shared/api'
 import { Icon, type IconName } from '../shared/Icon'
 import { Toast } from '../shared/Toast'
 import { ReviewInspector } from '../workflow/ReviewWorkspace'
-import { AuditViewer } from '../audit/AuditViewer'
 import './document-timeline.css'
 
 export interface TimelineItem {
@@ -32,7 +31,6 @@ export interface DocumentTimelineProps {
   onOpenDocument?: (docId: string) => void
 }
 
-type TabMode = 'timeline' | 'audit'
 type FilterCategory = 'ALL' | 'CREATION' | 'SIGNATURE' | 'REVIEW' | 'VERSION' | 'REPORT'
 
 export function DocumentTimeline({
@@ -45,7 +43,6 @@ export function DocumentTimeline({
   onDirtyChange,
   onOpenDocument,
 }: DocumentTimelineProps) {
-  const [tab, setTab] = useState<TabMode>('timeline')
   const [order, setOrder] = useState<'asc' | 'desc'>('asc')
   const [filter, setFilter] = useState<FilterCategory>('ALL')
   const [items, setItems] = useState<TimelineItem[]>([])
@@ -203,31 +200,6 @@ export function DocumentTimeline({
       {error && <Toast message={error} />}
 
       <div className="document-timeline-controls">
-        <div className="document-timeline-tabs" role="tablist" aria-label="Vistas de trazabilidad">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'timeline'}
-            className={'timeline-tab-btn' + (tab === 'timeline' ? ' is-active' : '')}
-            onClick={() => setTab('timeline')}
-          >
-            <Icon name="clock" size={16} />
-            <span>Línea de tiempo</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'audit'}
-            className={'timeline-tab-btn' + (tab === 'audit' ? ' is-active' : '')}
-            onClick={() => setTab('audit')}
-          >
-            <Icon name="eye" size={16} />
-            <span>Auditoría técnica</span>
-          </button>
-        </div>
-
-        {tab === 'timeline' && (
-          <>
             <div className="document-timeline-filters" role="group" aria-label="Filtrar acontecimientos">
               <button
                 type="button"
@@ -294,13 +266,9 @@ export function DocumentTimeline({
               <Icon name={order === 'asc' ? 'arrowDown' : 'arrowUp'} size={14} />
               <span>{order === 'asc' ? 'Más antiguos primero' : 'Más recientes primero'}</span>
             </button>
-          </>
-        )}
       </div>
 
-      {tab === 'audit' ? (
-        <AuditViewer targetDocId={documentId} />
-      ) : (
+      {(
         <section className="card" style={{ padding: 'var(--space-2, 0.5rem) var(--space-4, 1rem)' }}>
           {loading ? (
             <p role="status" style={{ padding: 'var(--space-4, 1rem)' }}>
@@ -324,7 +292,8 @@ export function DocumentTimeline({
             </div>
           ) : (
             <div className="document-timeline-track">
-              {filteredItems.map(item => {
+              {filteredItems.map((item, index) => {
+                const firstOfRound = !!item.reviewId && filteredItems.findIndex(other => other.reviewId === item.reviewId) === index
                 const node = getNodeStyle(item.kind)
                 return (
                   <div key={item.id} className="document-timeline-entry">
@@ -407,12 +376,12 @@ export function DocumentTimeline({
                           {item.reviewId && (
                             <button
                               type="button"
-                              className="secondary timeline-action-btn"
+                              className={firstOfRound ? 'secondary timeline-action-btn' : 'link timeline-round-link'}
                               onClick={() => setSelectedRound(item.reviewId!)}
                               title="Examinar observaciones y estado de la ronda"
                             >
                               <Icon name="eye" size={14} />
-                              <span>Examinar ronda {item.roundNumber ?? ''}</span>
+                              <span>{firstOfRound ? 'Examinar ronda ' + (item.roundNumber ?? '') : 'Ver ronda ' + (item.roundNumber ?? '')}</span>
                             </button>
                           )}
 

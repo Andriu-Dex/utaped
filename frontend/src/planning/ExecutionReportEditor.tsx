@@ -63,7 +63,7 @@ export function ExecutionReportEditor({ initial, initialStep, onStepChange, onBa
   if (panel === 'preparation') return <DocumentPreparation onResolveRequirement={async section => { const destination = section === "Anexos" ? 5 : section === "Resultados" ? 1 : section === "Análisis de resultados" || section === "Análisis FODA" ? 2 : 3; setStep(destination); setPanel(section === "Anexos" ? "attachments" : "edit"); setReload(value => value + 1) }} onDirtyChange={onDirtyChange} targetDocId={initial.id} documentType="T3" onBack={back} onPrevious={async () => { setStep(5); setPanel('attachments') }} />
   if (panel === 'timeline') return <DocumentTimeline documentId={initial.id} title={title} documentType="T3" formalVersion={state?.document.formalVersion} documentState={state?.document.documentState} onBack={back} onDirtyChange={onDirtyChange} />
   if (panel === 'rounds') return <ReviewHistory documentId={initial.id} title={title} onBack={back} onDirtyChange={onDirtyChange} />
-  if (panel === 'history') return <AuditViewer targetDocId={initial.id} onBack={back} />
+  if (panel === 'history') return <AuditViewer targetDocId={initial.id} title={initial.title} onBack={back} />
   function result(id: string, patch: Partial<Result>) { setDraft(current => current && ({ ...current, results: current.results.some(r => r.activityId === id) ? current.results.map(r => r.activityId === id ? { ...r, ...patch } : r) : [...current.results, { activityId: id, percentage: null, observations: '', ...patch }] })) }
   return <section>
     <header className="plan-wizard-header">

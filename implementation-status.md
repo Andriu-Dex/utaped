@@ -457,3 +457,7 @@ Barra superior opaca, pasos fijos sin hueco, confirmación junto a «Preparar fi
 ## Rediseño visual: consulta documental — 2026-12-03
 
 Herramientas integradas en el encabezado, subtítulo de consulta, panel lateral sin observaciones vacías, información en dos columnas con divisor arrastrable y vista previa que ya no desplaza la ventana al cargar. [Reporte](docs/reports/2026-12-03-82-document-consultation.md).
+
+## Rediseño visual: línea de tiempo e historial del documento — 2026-12-03
+
+Línea de tiempo compacta sin pestaña de auditoría duplicada; historial con encabezado estándar, agrupación por día, actualización con ícono y paginación solo cuando hay más páginas. [Reporte](docs/reports/2026-12-03-83-document-timeline-history.md).

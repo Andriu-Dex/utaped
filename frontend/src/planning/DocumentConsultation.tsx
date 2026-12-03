@@ -72,7 +72,7 @@ export function DocumentConsultation({ initial, accountId, initialStep, onStepCh
   </nav>
   if (mode === 'timeline') return <DocumentTimeline documentId={plan.id} title={plan.title} documentType={plan.documentType} formalVersion={plan.formalVersion} documentState={plan.documentState} onBack={() => navigate('consultation')} onDirtyChange={setDirty} />
   if (mode === 'rounds') return <ReviewHistory documentId={plan.id} title={plan.title} onBack={() => navigate('consultation')} onDirtyChange={setDirty} />
-  if (mode === 'history') return <AuditViewer targetDocId={plan.id} onBack={() => navigate('consultation')} />
+  if (mode === 'history') return <AuditViewer targetDocId={plan.id} title={plan.title} onBack={() => navigate('consultation')} />
   if (mode === 'execution' && plan.documentType === 'T1' && plan.documentState === 'APPROVED') return <ExecutionWorkspace targetDocId={plan.id} onBack={() => navigate('consultation')} onDirtyChange={setDirty} />
   if (!loading && !error && latest && !(coauthor && plan.documentState === 'DRAFT')) return <ReviewInspector key={latest.id} id={latest.id} accountId={accountId} title={plan.title} backLabel="Volver a Documentos" kicker={'CONSULTA DOCUMENTAL · ' + plan.documentType} tools={toolbar} onBack={onBack} onDirtyChange={setDirty} />
   return <section className="document-consultation">
