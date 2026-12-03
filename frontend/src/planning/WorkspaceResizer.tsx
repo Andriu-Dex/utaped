@@ -34,7 +34,7 @@ export function WorkspaceResizer({
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!isDragging) return
-    const workspace = resizerRef.current?.closest('.plan-persistent-workspace') as HTMLElement | null
+    const workspace = resizerRef.current?.closest('.plan-persistent-workspace, .review-layout') as HTMLElement | null
     if (!workspace) return
     const rect = workspace.getBoundingClientRect()
     if (rect.width <= 0) return

@@ -445,3 +445,7 @@ Marca compacta en el menú lateral, barra superior en una línea y lista de Docu
 ## Rediseño visual: bandeja de revisión — 2026-12-02
 
 Bandeja de revisión con filtros compactos, chips de estado con conteo, pendientes destacadas y filas clicables; acciones de Documentos solo con íconos. [Reporte](docs/reports/2026-12-02-79-review-inbox.md).
+
+## Rediseño visual: espacio de trabajo de revisión — 2026-12-02
+
+Espacio de trabajo de revisión con cabecera compacta, documento más amplio, divisor ajustable y panel de decisión fijo. [Reporte](docs/reports/2026-12-02-80-review-workspace.md).
