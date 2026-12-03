@@ -445,9 +445,7 @@ nav:not(.primary-nav) button[aria-current] { background: var(--blue-800); color:
   min-height: 72px;
   border-bottom: 1px solid var(--border);
   padding: 14px 36px;
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: var(--surface);
   box-shadow: 0 2px 14px rgba(12, 41, 68, 0.03);
 }
 .breadcrumb { font-size: .74rem; color: var(--muted); letter-spacing: .02em; font-weight: 500; }

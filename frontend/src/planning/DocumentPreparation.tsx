@@ -111,7 +111,6 @@ export function DocumentPreparation({ targetDocId, onBack, documentType = 'T1', 
       </header>
     ) : (
       <>
-        <span className="section-kicker review-kicker">{documentType === 'T1' ? 'PASO 5 DE 5 · REVISAR Y FIRMAR' : 'DOCUMENTO INSTITUCIONAL · ' + documentType}</span>
         <h2 className="plan-step-title">{mode === 'sign' ? externalPreview ? 'Revisar y firmar' : 'Firma y finalización' : externalPreview ? 'Preparación de firma' : 'Preparación y previsualización ' + documentType}</h2>
       </>
     )}
@@ -144,9 +143,10 @@ export function DocumentPreparation({ targetDocId, onBack, documentType = 'T1', 
           <span className={'status-badge ' + (selected.current ? 'active' : '')}>
             {signed ? 'Documento firmado' : selected.current ? 'Coincide con el contenido actual' : 'Artefacto conservado'}
           </span>
-          <span className="muted">
-            Espacios de firma: {selected.signatureSlots.map(s => s.label + ', página ' + s.pageNumber).join('; ')}.
-          </span>
+          <details className="signature-slots-detail">
+            <summary>Espacios de firma ({selected.signatureSlots.length})</summary>
+            <ul>{selected.signatureSlots.map(s => <li key={s.label + s.pageNumber}>{s.label} · página {s.pageNumber}</li>)}</ul>
+          </details>
         </div>
         {artifacts.length > (automaticPreview ? 1 : 0) && (
           <label className="review-artifact-picker">
@@ -169,12 +169,12 @@ export function DocumentPreparation({ targetDocId, onBack, documentType = 'T1', 
       </>}
       {!externalPreview && mode !== 'preview' && !signingNeedsPreview && !busy && ready && <SignaturePreparation key={targetDocId + selected.id} targetDocId={targetDocId} artifactId={selected.id} />}
       {mode !== 'preview' && !signingNeedsPreview && !busy && ready && (() => {
-        const actions = <>
-          {finalReview && plan?.documentState === 'DRAFT' && !actorSigned && <section className="plan-review-confirmation" aria-label="Confirmación de revisión final">
+        const confirmation = finalReview && plan?.documentState === 'DRAFT' && !actorSigned ? <section className="plan-review-confirmation" aria-label="Confirmación de revisión final">
             <label className="check"><input id={"final-review-" + selected.id} type="checkbox" checked={reviewedArtifact === selected.id} disabled={signingBusy || signingDirty} onChange={event => setReviewedArtifact(event.target.checked ? selected.id : null)} />He revisado el documento completo y confirmo que está listo para firmar.</label>
             <p className="field-help">La primera firma conserva este contenido. Cuando firmen todos los elaboradores se iniciará la revisión institucional.</p>
-          </section>}
-          <AuthorSigning onResolveRequirement={onResolveRequirement && plan?.editable ? section => void navigate(() => onResolveRequirement(section)) : undefined} documentType={documentType} onResolveSection={onResolveSection && plan?.editable ? section => void navigate(() => onResolveSection(section)) : undefined} onFinish={onFinish ? () => void navigate(onFinish) : undefined} key={'sign-' + targetDocId + selected.id} targetDocId={targetDocId} artifactId={selected.id} disabled={sectionsDirty || formalDirty || sectionsBusy || formalBusy || finalReview && reviewedArtifact !== selected.id} disabledHint={sectionsDirty || formalDirty ? 'Guarde los cambios pendientes para habilitar la firma.' : finalReview && reviewedArtifact !== selected.id ? <>Para habilitar la firma, confirme arriba que revisó el documento completo. <button type="button" className="link" onClick={() => document.getElementById('final-review-' + selected.id)?.focus()}>Ir a la confirmación</button></> : undefined} onDirtyChange={setSigningDirty} onBusyChange={setSigningBusy} onPreviewChange={captureSigned} onCancelled={setNotice} onSigned={() => { setReload(n => n + 1) }} />
+          </section> : undefined
+        const actions = <>
+          <AuthorSigning confirmation={confirmation} onResolveRequirement={onResolveRequirement && plan?.editable ? section => void navigate(() => onResolveRequirement(section)) : undefined} documentType={documentType} onResolveSection={onResolveSection && plan?.editable ? section => void navigate(() => onResolveSection(section)) : undefined} onFinish={onFinish ? () => void navigate(onFinish) : undefined} key={'sign-' + targetDocId + selected.id} targetDocId={targetDocId} artifactId={selected.id} disabled={sectionsDirty || formalDirty || sectionsBusy || formalBusy || finalReview && reviewedArtifact !== selected.id} disabledHint={sectionsDirty || formalDirty ? 'Guarde los cambios pendientes para habilitar la firma.' : undefined} onDirtyChange={setSigningDirty} onBusyChange={setSigningBusy} onPreviewChange={captureSigned} onCancelled={setNotice} onSigned={() => { setReload(n => n + 1) }} />
         </>
         return actions
       })()}

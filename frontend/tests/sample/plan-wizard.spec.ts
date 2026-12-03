@@ -106,11 +106,11 @@ test('persistent Plan steps protect drafts, validate matrix and keep attachment 
     page.on('request', request => { if (request.method() === 'POST' && request.url().endsWith('/work-plans/' + plan.id + '/artifacts')) extraPreparations++ })
     const confirmation = page.getByRole('checkbox', { name: /He revisado el documento completo/ })
     await expect(page.getByRole('button', { name: 'Preparar firma', exact: true })).toBeDisabled()
-    // The disabled signature explains why and leads back to the confirmation.
-    await page.getByRole('button', { name: 'Ir a la confirmación', exact: true }).click()
-    await expect(confirmation).toBeFocused()
+    // The confirmation sits directly above the signing action it unlocks.
+    const signButtonBox = await page.getByRole('button', { name: 'Preparar firma', exact: true }).boundingBox(), confirmationAbove = await confirmation.boundingBox()
+    expect(confirmationAbove!.y).toBeLessThan(signButtonBox!.y)
     await confirmation.check()
-    await expect(page.getByRole('button', { name: 'Ir a la confirmación', exact: true })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Preparar firma', exact: true })).toBeEnabled()
     await expect(previewPanel).not.toBeVisible()
     await page.screenshot({ path: 'test-results/final-review-tablet-dark.png', fullPage: true, animations: 'disabled' })
     await page.setViewportSize({ width: 1600, height: 1000 })

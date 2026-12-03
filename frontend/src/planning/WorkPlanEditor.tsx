@@ -254,7 +254,6 @@ function GeneralWorkPlanEditor({
     <div className="plan-wizard-navigation" ref={stepHeading} tabIndex={-1}>
       <nav className="document-steps" aria-label="Pasos del Plan">{planSteps.map((step, index) => <button key={step.key} className="secondary" type="button" aria-current={section === step.key ? 'step' : undefined} disabled={busy || autosaving || stepBusy || navigating} onClick={() => void requestStep(step.key)}><span>{index + 1}</span>{step.label}</button>)}</nav>
     </div>
-    <div className="plan-step-location"><span role="status">Paso {planSteps.findIndex(step => step.key === section) + 1} de {planSteps.length} · {planSteps.find(step => step.key === section)?.label}</span><span className="plan-step-document" title={plan.title}>{plan.title}</span></div>
     {error && <Toast message={error} onDismiss={() => setError('')} />}
     <div className="plan-preview-controls" role="group" aria-label="Distribución del espacio de trabajo">
         <div className="live-preview-tabs">

@@ -32,7 +32,7 @@
 :root[data-theme='dark'] :is(a,.link,.icon-button,.admin-navigation a,.status-badge) { color: #a6d4f8; }
 :root[data-theme='dark'] :is(.empty-state,th,.tracking-totals > div) { background: #122638; }
 :root[data-theme='dark'] tbody tr:hover { background: #20384c; }
-:root[data-theme='dark'] :is(.topbar,.admin-navigation) { background: #14283bec; }
+:root[data-theme='dark'] :is(.topbar,.admin-navigation) { background: #14283b; }
 :root[data-theme='dark'] .access-form-pane { background: var(--canvas); }
 :root[data-theme='dark'] .sidebar { background: #071523; border-right: 1px solid #14283b; }
 :root[data-theme='dark'] .error { background: #3b222e; color: #ffb9c4; border-color: #855060; }

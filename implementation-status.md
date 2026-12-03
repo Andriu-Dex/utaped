@@ -449,3 +449,7 @@ Bandeja de revisión con filtros compactos, chips de estado con conteo, pendient
 ## Rediseño visual: espacio de trabajo de revisión — 2026-12-02
 
 Espacio de trabajo de revisión con cabecera compacta, documento más amplio, divisor ajustable y panel de decisión fijo. [Reporte](docs/reports/2026-12-02-80-review-workspace.md).
+
+## Rediseño visual: revisión y firma del elaborador — 2026-12-02
+
+Barra superior opaca, pasos fijos sin hueco, confirmación junto a «Preparar firma», comprobación compacta y espacios de firma plegables. [Reporte](docs/reports/2026-12-02-81-author-signing.md).
