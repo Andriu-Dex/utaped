@@ -18,22 +18,24 @@ test('home offers document creation and the list names its main action', async (
   await expect(list.getByRole('button', { name: /^(Editar|Ver) / }).first()).toBeVisible()
 })
 
-test('my organization chooses the only scope or offers every scope as a card', async ({ page }) => {
+test('my organization opens the only commission or lists every commission with a way back', async ({ page }) => {
   const account = await login(page, 'dev.principal')
   const scopes = await api(page, '/organization/scopes')
   await page.getByRole('button', { name: 'Mi organización', exact: true }).click()
-  const select = page.getByRole('combobox', { name: 'Mi ámbito institucional', exact: true })
+  const heading = (name: string) => page.getByRole('heading', { level: 1, name, exact: true })
   if (scopes.length === 1) {
-    await expect(select).toHaveValue(scopes[0].id)
+    await expect(heading(scopes[0].group_name)).toBeVisible()
     return
   }
   expect(account).toBeTruthy()
-  await expect(select).toHaveValue('')
-  const options = page.locator('.choice-option')
-  await expect(options).toHaveCount(scopes.length)
-  await options.first().click()
-  await expect(select).toHaveValue(scopes[0].id)
-  await expect(options).toHaveCount(0)
+  const rows = page.locator('.organization-scope-row')
+  await expect(rows).toHaveCount(scopes.length)
+  await page.getByLabel('Buscar comisión', { exact: true }).fill(scopes[0].group_name)
+  await page.locator('[data-scope-id="' + scopes[0].id + '"]').click()
+  await expect(heading(scopes[0].group_name)).toBeVisible()
+  await expect(rows).toHaveCount(0)
+  await page.getByRole('button', { name: 'Volver a mis comisiones', exact: true }).click()
+  await expect(heading('Mi organización')).toBeVisible()
 })
 
 test('administration offers a next step on every selection screen', async ({ page }) => {

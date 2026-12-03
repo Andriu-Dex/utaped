@@ -28,7 +28,7 @@ public class PreparationExtensionService {
               EXISTS(SELECT 1 FROM scope_member m WHERE m.scope_id=s.id AND m.user_id=? AND m.active) AS member
             FROM organizational_scope s JOIN academic_period p ON p.id=s.period_id WHERE s.id=? AND s.active
             """+(lock?" FOR UPDATE OF s":""),actor,actor,scope);
-        if(rows.isEmpty()||!(boolean)rows.getFirst().get("member")) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Ámbito no disponible.");
+        if(rows.isEmpty()||!(boolean)rows.getFirst().get("member")) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Comisión no disponible.");
         return rows.getFirst();
     }
     private static LocalDate date(Object value) { return value==null?null:((java.sql.Date)value).toLocalDate(); }
@@ -42,7 +42,7 @@ public class PreparationExtensionService {
     }
     @Transactional public State grant(UUID scope,String email,Grant input) {
         var actor=accounts.current(email).id();var row=scope(scope,actor,true);
-        if(!(boolean)row.get("coordinator")||!"ACTIVE".equals(row.get("status"))) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Solo el coordinador del ámbito puede reabrir la elaboración en un período activo.");
+        if(!(boolean)row.get("coordinator")||!"ACTIVE".equals(row.get("status"))) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Solo el coordinador de la comisión puede reabrir la elaboración en un período activo.");
         if(input.rowVersion()!=((Number)row.get("preparation_extension_version")).longValue()) throw new ResponseStatusException(HttpStatus.CONFLICT,"El plazo cambió en otra sesión. Recargue antes de guardar.");
         var state=get(scope,email);
         if(!input.endsOn().isAfter(state.effectiveEndsOn())) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"El nuevo plazo debe ampliar el plazo vigente de elaboración.");

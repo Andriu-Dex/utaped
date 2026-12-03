@@ -32,7 +32,7 @@ public class PeriodWorkflowService {
     }
     private Map<String,Object> scope(UUID id) {
         return jdbc.queryForList("SELECT s.*,p.status,p.workflow_locked_at FROM organizational_scope s JOIN academic_period p ON p.id=s.period_id WHERE s.id=?",id).stream().findFirst()
-            .orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Ámbito no disponible."));
+            .orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Comisión no disponible."));
     }
     public List<Map<String,Object>> assignments(UUID scope,String email) {
         admin(email);scope(scope);
@@ -46,7 +46,7 @@ public class PeriodWorkflowService {
         scope=scope(scopeId);
         boolean late=scope.get("workflow_locked_at")!=null;
         if(!scope.get("status").equals("ACTIVE") || late&&(!type.equals("T3")||jdbc.queryForObject("SELECT count(*) FROM period_workflow_assignment WHERE scope_id=? AND document_type=?",Integer.class,scopeId,type)>0)) throw new ResponseStatusException(HttpStatus.CONFLICT,"El flujo del período está bloqueado; solo puede habilitar por primera vez el formato de ejecución.");
-        if(!(boolean)scope.get("active")) throw new ResponseStatusException(HttpStatus.CONFLICT,"El ámbito está inactivo.");
+        if(!(boolean)scope.get("active")) throw new ResponseStatusException(HttpStatus.CONFLICT,"La comisión está inactiva.");
         if(jdbc.queryForObject("SELECT count(*) FROM workflow_revision r JOIN workflow_configuration c ON c.id=r.configuration_id WHERE r.id=? AND c.group_id=? AND c.document_type=?",Integer.class,input.revisionId(),scope.get("group_id"),type)==0)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Seleccione una revisión publicada del grupo y tipo documental correspondientes.");
         var previous=jdbc.queryForList("SELECT row_version FROM period_workflow_assignment WHERE scope_id=? AND document_type=?",scopeId,type);
@@ -75,12 +75,12 @@ public class PeriodWorkflowService {
         if(!current.get("status").equals("ACTIVE")||current.get("workflow_locked_at")!=null) throw new ResponseStatusException(HttpStatus.CONFLICT,"El período ya está bloqueado o cerrado.");
         if(((Number)current.get("row_version")).longValue()!=input.rowVersion()) throw new ResponseStatusException(HttpStatus.CONFLICT,"El período cambió. Recargue antes de activar.");
         var scopes=jdbc.queryForList("SELECT s.id,s.group_id,s.principal_user_id FROM organizational_scope s JOIN institutional_group g ON g.id=s.group_id AND g.active WHERE s.period_id=? AND s.active ORDER BY s.id FOR SHARE OF s",period);
-        if(scopes.isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT,"Configure al menos un ámbito antes de activar los flujos.");
+        if(scopes.isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT,"Configure al menos una comisión antes de activar los flujos.");
         for(var scope:scopes) for(String type:List.of("T1","T2","T3")) {
             // Execution reports (T3) are optional: only scopes with an assigned T3 flow get one frozen.
             if(type.equals("T3")&&jdbc.queryForObject("SELECT count(*) FROM period_workflow_assignment WHERE scope_id=? AND document_type='T3'",Integer.class,scope.get("id"))==0) continue;
             var workflow=snapshots.capture((UUID)scope.get("group_id"),(UUID)scope.get("id"),type);
-            if(scope.get("principal_user_id")==null||workflow==null||workflow.stages().isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT,"Cada ámbito requiere responsable principal y flujos T1/T2 asignados.");
+            if(scope.get("principal_user_id")==null||workflow==null||workflow.stages().isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT,"Cada comisión requiere responsable principal y flujos T1/T2 asignados.");
             var seen=new HashSet<UUID>();
             for(var stage:workflow.stages()) {
                 if(stage.participants().isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT,stage.label()+": asigne ejecutores individuales antes de activar.");

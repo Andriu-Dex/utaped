@@ -139,7 +139,7 @@ class ReviewExecutionIntegrationTests extends DocumentIntegrationTests {
         var options=reports.options(email,"",0,1);assertEquals(1,options.total());assertEquals(id,options.items().getFirst().id());assertNull(options.items().getFirst().reportId());
         assertEquals("Informe: "+source.title(),options.items().getFirst().suggestedTitle());
         assertEquals(0,reports.options(reviewerEmail,"",0,20).total());assertEquals(0,reports.options(approverEmail,"",0,20).total());
-        String adminEmail="unassigned-admin@example.invalid";jdbc.update("INSERT INTO app_user(id,email,display_name,password_hash,system_role,must_change_password) VALUES (?,?,?,'unused','ADMIN',false)",UUID.randomUUID(),adminEmail,"Administrador sin ámbito");assertEquals(0,reports.options(adminEmail,"",0,20).total());
+        String adminEmail="unassigned-admin@example.invalid";jdbc.update("INSERT INTO app_user(id,email,display_name,password_hash,system_role,must_change_password) VALUES (?,?,?,'unused','ADMIN',false)",UUID.randomUUID(),adminEmail,"Administrador sin comisión");assertEquals(0,reports.options(adminEmail,"",0,20).total());
         assertEquals(0,reports.options(email,"%_",0,20).total());assertEquals(0,reports.options(email,"",1,1).items().size());
         assertEquals(1,reports.options(email,"COMISIÓN",0,20).total());
         jdbc.update("UPDATE app_user SET password_hash=? WHERE id=?",encoder.encode("Test-only-password-2026"),user);

@@ -270,7 +270,7 @@ export function CareerCopyModal({
                 <Icon name="lock" size={24} />
                 <p>No hay carreras elegibles disponibles para copiar este Plan.</p>
                 <small>
-                  Solo se pueden copiar Planes T1 en borrador editable, con ámbito unipersonal, hacia otras carreras del mismo grupo y período donde aún no exista un Plan vigente.
+                  Solo se pueden copiar Planes T1 en borrador editable, con comisión unipersonal, hacia otras carreras del mismo grupo y período donde aún no exista un Plan vigente.
                 </small>
               </div>
             ) : (

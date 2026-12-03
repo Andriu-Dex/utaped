@@ -748,7 +748,7 @@ test.describe('Functional closeout: Review Reassignment and Multi-Career Copy', 
         requestKeys.push(body.requestKey)
         return route.fulfill({
           status: 409,
-          json: { message: 'El ámbito de destino ya tiene un Plan vigente registrado concurrentemente.' }
+          json: { message: 'La comisión de destino ya tiene un Plan vigente registrado concurrentemente.' }
         })
       }
       return route.continue()
@@ -801,7 +801,7 @@ test.describe('Functional closeout: Review Reassignment and Multi-Career Copy', 
     expect(reassignmentCalls).toBe(0)
 
     // Apply a search filter
-    const searchInput = page.getByRole('searchbox', { name: 'Buscar por título o ámbito' })
+    const searchInput = page.getByRole('searchbox', { name: 'Buscar por título o comisión' })
     if (await searchInput.isVisible()) {
       await searchInput.fill('Filtro de prueba')
       await page.keyboard.press('Enter')
@@ -897,16 +897,15 @@ test('report and organization filters follow reload and browser navigation, incl
   await expect(period).toHaveValue('')
   await expect.poll(() => new URL(page.url()).searchParams.has('period')).toBe(false)
   await page.getByRole('button', { name: 'Mi organización', exact: true }).click()
-  const scope = page.getByLabel('Mi ámbito institucional', { exact: true })
-  await scope.selectOption(scopes[0].id)
+  const scopeRow = page.locator('[data-scope-id="' + scopes[0].id + '"]')
+  await scopeRow.click()
   await page.reload()
-  await expect(scope).toHaveValue(scopes[0].id)
-  await scope.selectOption(scopes[0].id) // Selecting the same scope must not leave loading stuck.
+  await expect(page.getByRole('heading', { level: 1, name: scopes[0].group_name, exact: true })).toBeVisible()
   await expect(page.getByText('Comprobando autorización…', { exact: true })).toHaveCount(0)
   await page.evaluate(() => {
     history.pushState(null, '', '?view=my-organization')
     dispatchEvent(new PopStateEvent('popstate'))
   })
-  await expect(scope).toHaveValue('')
+  await expect(scopeRow).toBeVisible()
   await expect(page.locator('.organization-scope-summary')).toHaveCount(0)
 })

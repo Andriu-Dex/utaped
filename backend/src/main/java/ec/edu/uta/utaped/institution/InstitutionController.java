@@ -70,7 +70,7 @@ public class InstitutionController {
     }
     @DeleteMapping("/admin/groups/{id}/members/{userId}") @Transactional public void removeMember(@PathVariable UUID id,@PathVariable UUID userId,Principal principal) {
         if(jdbc.queryForObject("SELECT count(*) FROM scope_member m JOIN organizational_scope s ON s.id=m.scope_id WHERE s.group_id=? AND m.user_id=? AND m.active",Integer.class,id,userId)>0)
-            throw new ResponseStatusException(HttpStatus.CONFLICT,"Actualice primero las pertenencias por período en Carreras y ámbitos.");
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"Actualice primero las pertenencias por período en Carreras y comisiones.");
         int changed=jdbc.update("DELETE FROM membership WHERE group_id=? AND user_id=?",id,userId);
         if(changed>0) audit.record(accounts.current(principal.getName()).id(),"MEMBERSHIP_REMOVED",id,userId);
     }

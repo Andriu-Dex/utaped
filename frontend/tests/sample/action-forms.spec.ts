@@ -20,7 +20,7 @@ test('administrative creation forms stay closed and cancellation clears only con
   await page.getByRole('button', { name: 'Cancelar: Crear grupo', exact: true }).click()
   const screens = [
     ['Períodos académicos', 'Nombre del período', 'Crear período'],
-    ['Carreras y ámbitos', 'Código de carrera', 'Crear carrera'],
+    ['Carreras y comisiones', 'Código de carrera', 'Crear carrera'],
     ['Plantillas', 'Texto predeterminado de la Justificación:', 'Editar plantilla'],
     ['Recursos y medios', 'Denominación del catálogo', 'Crear o editar elemento'],
   ]

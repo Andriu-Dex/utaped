@@ -249,7 +249,7 @@ public class ArtifactService {
             if(stage.participants().stream().anyMatch(p->!p.active())) blockers.add(new Blocker("Flujo",stage.label()+": contiene participantes inactivos."));
         }
         if(plan.scopeId()==null) {
-            blockers.add(new Blocker("Validación institucional","El documento anterior no tiene ámbito ni asignaciones ejecutables. Su configuración se conserva como referencia."));
+            blockers.add(new Blocker("Validación institucional","El documento anterior no tiene comisión ni asignaciones ejecutables. Su configuración se conserva como referencia."));
         }
         // Reading checks the stored hash. No secret upload or state transition is exposed.
         String pdfHash=StoredFiles.hash(content(id,artifactId,email));

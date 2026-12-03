@@ -177,7 +177,7 @@ export function WorkPlans({
       <div>
         <span className="section-kicker">ESPACIO DOCUMENTAL</span>
         <h1>Documentos</h1>
-        <p className="muted">Planes de Trabajo T1 e Informes T2 de sus ámbitos institucionales. La edición corresponde al responsable principal.</p>
+        <p className="muted">Planes de Trabajo T1 e Informes T2 de sus comisiones. La edición corresponde al responsable principal.</p>
       </div>
       {canCreate && <div className="tracking-home-actions"><ActionForm modal label="Crear documento" openSignal={createOpenSignal} dirty={creationDirty} disabled={busy || loading || listFailed} onCancel={() => { setCreationKey(n => n + 1); creationChanged(false) }}><DocumentCreation key={creationKey} options={options} busy={busy || loading} onBusyChange={setBusy} onDirtyChange={creationChanged} onCreated={document => { creationChanged(false); setSelected(document); onDocumentSelect?.(document.id, 'general') }} /></ActionForm></div>}
     </header>

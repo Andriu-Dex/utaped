@@ -238,14 +238,14 @@ export function TaskReassignmentModal({
           <div className="empty-state">
             <Icon name="lock" size={24} />
             <p>Esta etapa no admite sustitución en este momento.</p>
-            <small>Solo un coordinador activo del ámbito puede sustituir a un participante indisponible en una etapa activa o pendiente.</small>
+            <small>Solo un coordinador activo de la comisión puede sustituir a un participante indisponible en una etapa activa o pendiente.</small>
           </div>
         ) : (
           <form onSubmit={submit}>
             <fieldset disabled={busy}>
               {options.candidates.length === 0 ? (
                 <div className="reassignment-no-candidates">
-                  <p className="muted">No hay otros integrantes activos y elegibles en este ámbito para cubrir esta etapa.</p>
+                  <p className="muted">No hay otros integrantes activos y elegibles en esta comisión para cubrir esta etapa.</p>
                 </div>
               ) : (
                 <label htmlFor={id + '-candidate'}>

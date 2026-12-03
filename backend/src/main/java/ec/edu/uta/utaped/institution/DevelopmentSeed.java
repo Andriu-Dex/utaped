@@ -123,7 +123,7 @@ public class DevelopmentSeed implements ApplicationRunner {
     private static String position(String role) {
         return switch (role) {
             case "principal" -> "Responsable principal";
-            case "coordinator" -> "Coordinador del ámbito";
+            case "coordinator" -> "Coordinador de la comisión";
             default -> "Docente integrante";
         };
     }

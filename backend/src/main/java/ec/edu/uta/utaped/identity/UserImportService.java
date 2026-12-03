@@ -46,7 +46,7 @@ public class UserImportService {
             if(!usernames.add(input.username())) errors.add("Usuario repetido en este archivo.");
             if(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM app_user WHERE email=?)",Boolean.class,input.email())) errors.add("El correo ya está registrado; no se sobrescribe la cuenta.");
             if(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM app_user WHERE username=?)",Boolean.class,input.username())) errors.add("El usuario ya está registrado.");
-            if(input.scopeId()!=null && !jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM organizational_scope s JOIN institutional_group g ON g.id=s.group_id AND g.active JOIN academic_period p ON p.id=s.period_id AND p.status='ACTIVE' WHERE s.id=? AND s.active)",Boolean.class,input.scopeId())) errors.add("Ámbito inexistente, inactivo o de un período cerrado.");
+            if(input.scopeId()!=null && !jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM organizational_scope s JOIN institutional_group g ON g.id=s.group_id AND g.active JOIN academic_period p ON p.id=s.period_id AND p.status='ACTIVE' WHERE s.id=? AND s.active)",Boolean.class,input.scopeId())) errors.add("Comisión inexistente, inactivo o de un período cerrado.");
             if(input.scopeId()==null && (!input.membershipRole().isEmpty()||!input.positionLabel().isEmpty())) errors.add("Cargo/rol requieren scope_id.");
             if(input.scopeId()!=null && !Set.of("MEMBER","COORDINATOR").contains(input.membershipRole())) errors.add("membership_role debe ser MEMBER o COORDINATOR.");
             result.add(new Row(row.number(),input,List.copyOf(new LinkedHashSet<>(errors))));

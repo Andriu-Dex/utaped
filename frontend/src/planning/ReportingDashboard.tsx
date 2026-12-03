@@ -124,7 +124,7 @@ export function ReportingDashboard({ administrative = false, onOpenDocument, ini
             </div>
             {data.rows.length > 0 && (
               <span className="status-badge" style={{ marginLeft: 'auto' }}>
-                {data.rows.length} {data.rows.length === 1 ? 'ámbito consultado' : 'ámbitos consultados'}
+                {data.rows.length} {data.rows.length === 1 ? 'comisión consultada' : 'comisiones consultadas'}
               </span>
             )}
           </div>

@@ -44,6 +44,7 @@ class OrganizationIntegrationTests extends WorkPlanIntegrationTests {
     }
     @Test void httpRoleMatrixAndMembershipRevocationKeepSessionsFromBypassingDocumentPermissions() throws Exception {
         UUID scope=scope();organization.member(scope,"admin@example.invalid",new OrganizationService.MemberInput(outsider,"MEMBER","Integrante",true,0L));
+        assertEquals("PRINCIPAL",organization.scopes("user@example.invalid").getFirst().get("my_role"));assertEquals("MEMBER",organization.scopes("other@example.invalid").getFirst().get("my_role"));
         var plan=plans.create("user@example.invalid",new Create(group,period,UUID.randomUUID(),"Aceptación por rol",scope));
         Browser owner=new Browser(),member=new Browser(),administrator=new Browser(),anonymous=new Browser();
         owner.login("user@example.invalid",PASSWORD);member.login("other@example.invalid",PASSWORD);administrator.login("admin@example.invalid",PASSWORD);

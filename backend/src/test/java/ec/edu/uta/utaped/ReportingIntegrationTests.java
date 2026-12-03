@@ -110,7 +110,7 @@ class ReportingIntegrationTests {
         var extended=reporting.get(email,group,period,false);assertEquals(0,extended.overdueActivities());assertEquals(1,extended.dueSoonActivities());assertEquals(b,extended.upcoming().getFirst().activityId());
         assertTrue(reporting.get(email,UUID.randomUUID(),period,false).rows().isEmpty());
         String admin="global@example.invalid",outsider="outsider@example.invalid";
-        for(String role:List.of("ADMIN","USER")) jdbc.update("INSERT INTO app_user(id,email,display_name,password_hash,system_role,must_change_password) VALUES (?,?,'Sin ámbito','unused',?,false)",UUID.randomUUID(),role.equals("ADMIN")?admin:outsider,role);
+        for(String role:List.of("ADMIN","USER")) jdbc.update("INSERT INTO app_user(id,email,display_name,password_hash,system_role,must_change_password) VALUES (?,?,'Sin comisión','unused',?,false)",UUID.randomUUID(),role.equals("ADMIN")?admin:outsider,role);
         assertTrue(reporting.get(outsider,null,null,false).rows().isEmpty());
         var global=reporting.get(admin,null,null,false);assertEquals(2,global.pendingEvidence());assertTrue(global.upcoming().isEmpty());
         assertEquals(404,assertThrows(org.springframework.web.server.ResponseStatusException.class,()->plans.get(plan,admin)).getStatusCode().value());

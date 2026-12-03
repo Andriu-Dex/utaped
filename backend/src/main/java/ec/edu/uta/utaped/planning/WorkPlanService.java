@@ -174,15 +174,15 @@ public class WorkPlanService {
                 JOIN institutional_group g ON g.id=s.group_id AND g.active LEFT JOIN academic_career c ON c.id=s.career_id
                 WHERE s.id=? AND s.active AND (c.id IS NULL OR c.active) FOR UPDATE OF s
                 """,data.scopeId());
-            if(scopes.isEmpty()) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Ámbito no disponible.");
+            if(scopes.isEmpty()) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Comisión no disponible.");
             var scope=scopes.getFirst();
-            if(!data.groupId().equals(scope.get("group_id"))||!data.periodId().equals(scope.get("period_id"))||!actor.id().equals(scope.get("principal_user_id"))||jdbc.queryForObject("SELECT count(*) FROM scope_member WHERE scope_id=? AND user_id=? AND active",Integer.class,data.scopeId(),actor.id())==0) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Solo el responsable principal puede crear el Plan de su ámbito.");
+            if(!data.groupId().equals(scope.get("group_id"))||!data.periodId().equals(scope.get("period_id"))||!actor.id().equals(scope.get("principal_user_id"))||jdbc.queryForObject("SELECT count(*) FROM scope_member WHERE scope_id=? AND user_id=? AND active",Integer.class,data.scopeId(),actor.id())==0) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Solo el responsable principal puede crear el Plan de su comisión.");
             if(jdbc.queryForObject("SELECT count(*) FROM work_plan WHERE scope_id=? AND (archived_at IS NULL OR document_state='APPROVED') AND document_type='T1' AND document_variant='GENERAL'",Integer.class,data.scopeId())>0 && !data.eventVariant()) throw new ResponseStatusException(HttpStatus.CONFLICT,"Ya existe un Plan activo en este grupo, carrera y período.");
             career=Objects.toString(scope.get("career_name"),"");unitName=(String)scope.get("unit_name");unitType=(String)scope.get("unit_type");
         } else {
-            if(!legacyCreation) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Seleccione un ámbito institucional con responsable principal asignado.");
+            if(!legacyCreation) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Seleccione una comisión con responsable principal asignado.");
             if(jdbc.queryForObject("SELECT count(*) FROM membership m JOIN institutional_group g ON g.id=m.group_id WHERE m.user_id=? AND m.group_id=? AND g.active",Integer.class,actor.id(),data.groupId())==0) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Solo puede crear un Plan en sus grupos activos.");
-            if(singlePlan&&!data.eventVariant()&&jdbc.queryForObject("SELECT count(*) FROM work_plan WHERE teacher_id=? AND group_id=? AND period_id=? AND archived_at IS NULL AND document_variant='GENERAL'",Integer.class,actor.id(),data.groupId(),data.periodId())>0) throw new ResponseStatusException(HttpStatus.CONFLICT,"Ya existe un Plan para este ámbito anterior.");
+            if(singlePlan&&!data.eventVariant()&&jdbc.queryForObject("SELECT count(*) FROM work_plan WHERE teacher_id=? AND group_id=? AND period_id=? AND archived_at IS NULL AND document_variant='GENERAL'",Integer.class,actor.id(),data.groupId(),data.periodId())>0) throw new ResponseStatusException(HttpStatus.CONFLICT,"Ya existe un Plan para esta comisión anterior.");
         }
         requireWindow(data.periodId(),data.scopeId());UUID id=UUID.randomUUID();
         if(data.scopeId()==null && requestedTitle.isBlank()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Indique un título para el documento anterior.");
@@ -208,7 +208,7 @@ public class WorkPlanService {
         var plan=lock(targetDocId,email);
         if(!plan.editable()) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"El documento está en modo de solo lectura.");
         if(!plan.documentType().equals("T1")) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Edite el Informe desde su propio formulario.");
-        if(plan.scopeId()!=null&&(!data.career().trim().equals(plan.career())||!data.institutionalUnit().trim().equals(plan.institutionalUnit()))) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"La carrera y unidad institucional derivan del ámbito; no se editan como texto libre.");
+        if(plan.scopeId()!=null&&(!data.career().trim().equals(plan.career())||!data.institutionalUnit().trim().equals(plan.institutionalUnit()))) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"La carrera y unidad institucional derivan de la comisión; no se editan como texto libre.");
         if(plan.scopeId()==null && (!data.institutionalUnit().trim().equals(plan.institutionalUnit()) || !data.career().trim().equals(plan.career()))) {
             var units=jdbc.queryForList("SELECT id,unit_type FROM institutional_unit WHERE name=? AND active",data.institutionalUnit().trim());
             if(units.isEmpty()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Seleccione una unidad del catálogo activo.");

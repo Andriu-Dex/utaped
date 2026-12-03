@@ -43,7 +43,7 @@ public class DocumentAuthors {
         if(plan.rowVersion()!=input.rowVersion()) throw new ResponseStatusException(HttpStatus.CONFLICT,"El documento cambió. Recargue antes de guardar elaboradores.");
         var ids=new LinkedHashSet<>(input.coauthorIds());var candidates=get(doc,email).candidates().stream().map(Author::id).toList();
         if(ids.size()!=input.coauthorIds().size()||ids.contains(plan.teacherId())||!candidates.containsAll(ids))
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Seleccione coautores activos del ámbito, sin repetir al responsable principal.");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Seleccione coautores activos de la comisión, sin repetir al responsable principal.");
         jdbc.update("DELETE FROM document_author WHERE work_plan_id=?",doc);int order=0;
         for(var id:ids) {
             jdbc.update("INSERT INTO document_author(work_plan_id,user_id,sort_order) VALUES (?,?,?)",doc,id,order++);

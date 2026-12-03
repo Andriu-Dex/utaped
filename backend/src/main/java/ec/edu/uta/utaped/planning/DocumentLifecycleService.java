@@ -32,7 +32,7 @@ public class DocumentLifecycleService {
     }
     @Transactional public WorkPlanModels.Plan nextVersion(UUID doc,String email,Change data) {
         var plan=plans.lock(doc,email);check(plan,data);
-        if(plan.scopeId()==null||!plan.documentState().equals("APPROVED")) throw new ResponseStatusException(HttpStatus.CONFLICT,"Una nueva versión formal requiere un documento aprobado con ámbito institucional.");
+        if(plan.scopeId()==null||!plan.documentState().equals("APPROVED")) throw new ResponseStatusException(HttpStatus.CONFLICT,"Una nueva versión formal requiere un documento aprobado con comisión asignada.");
         if(plan.documentType().equals("T3")) throw new ResponseStatusException(HttpStatus.CONFLICT,"Un Informe de ejecución aprobado no se versiona: elabore el siguiente Informe de ejecución del Plan.");
         var dates=jdbc.queryForMap("SELECT p.starts_on,p.ends_on,p.preparation_starts_on,GREATEST(p.preparation_ends_on,s.preparation_extended_until) AS preparation_ends_on FROM academic_period p LEFT JOIN organizational_scope s ON s.id=? WHERE p.id=?",plan.scopeId(),plan.periodId());
         var start=((java.sql.Date)dates.get(plan.documentType().equals("T1")?"preparation_starts_on":"starts_on")).toLocalDate();var end=((java.sql.Date)dates.get(plan.documentType().equals("T1")?"preparation_ends_on":"ends_on")).toLocalDate();var today=LocalDate.now(zone);

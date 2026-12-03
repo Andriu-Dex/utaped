@@ -469,3 +469,7 @@ Lista de rondas en tarjetas con cierre y número de observaciones (`observation_
 ## Rediseño visual: actividades y evidencias — 2026-12-03
 
 Encabezado estándar con indicadores en etiquetas, actividades plegables (las completas empiezan plegadas), una fila por medio de verificación y acciones secundarias compactas. [Reporte](docs/reports/2026-12-03-85-execution-evidence.md).
+
+## Rediseño visual: Mi organización y vocabulario «comisión» — 2026-12-03
+
+La interfaz dice «comisión» en lugar de «ámbito». Mi organización lista las comisiones agrupadas por carrera con búsqueda, filtros y rol del usuario (`my_role`), y el detalle es una vista propia con volver, integrantes con rol único y acciones secundarias. [Reporte](docs/reports/2026-12-03-86-my-organization.md).

@@ -70,7 +70,7 @@ export function Administration({ page, periods, initialGroupId, onChange, onDirt
         <h1>{adminPages.find(item => item.id === page)!.title}</h1>
         {page === 'users' && <p className="muted">Administra las cuentas de usuario, roles de acceso y perfiles del personal docente y directivo.</p>}
         {page === 'groups' && <p className="muted">Administra comisiones académicas, unidades, clubes y la pertenencia de sus integrantes.</p>}
-        {page === 'organization' && <p className="muted">Estructura unidades académicas, catálogo de carreras y ámbitos de planificación por período.</p>}
+        {page === 'organization' && <p className="muted">Estructura unidades académicas, catálogo de carreras y comisiones por período.</p>}
         {page === 'positions' && <p className="muted">Define los cargos institucionales y las autoridades asignadas para cada período académico.</p>}
         {page === 'periods' && <p className="muted">Administra el calendario académico, ventanas de elaboración, revisión y cierre de períodos.</p>}
       </div>

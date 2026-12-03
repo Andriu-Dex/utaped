@@ -98,10 +98,10 @@ public class EvidenceService {
     }
     @Transactional public void extend(UUID doc,UUID activity,String email,Extension input) {
         plans.lock(doc,email);submissions.requireComplete(doc,email);var plan=plans.get(doc,email);var state=get(doc,email);
-        if(!state.coordinator()||!plan.documentState().equals("APPROVED")||plan.archivedAt()!=null) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Solo el coordinador del ámbito puede conceder una extensión en ejecución.");
+        if(!state.coordinator()||!plan.documentState().equals("APPROVED")||plan.archivedAt()!=null) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Solo el coordinador de la comisión puede conceder una extensión en ejecución.");
         var row=state.activities().stream().filter(a->a.id().equals(activity)).findFirst().orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Actividad no disponible."));
         var responsible=row.responsible().stream().filter(r->r.id().equals(input.userId())).findFirst().orElseThrow(()->new ResponseStatusException(HttpStatus.BAD_REQUEST,"Seleccione un responsable de esta actividad."));
-        if(jdbc.queryForObject("SELECT count(*) FROM scope_member m JOIN app_user u ON u.id=m.user_id AND u.active WHERE m.scope_id=? AND m.user_id=? AND m.active",Integer.class,plan.scopeId(),input.userId())==0) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"El responsable ya no pertenece al ámbito activo.");
+        if(jdbc.queryForObject("SELECT count(*) FROM scope_member m JOIN app_user u ON u.id=m.user_id AND u.active WHERE m.scope_id=? AND m.user_id=? AND m.active",Integer.class,plan.scopeId(),input.userId())==0) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"El responsable ya no pertenece a la comisión activa.");
         if(input.rowVersion()!=responsible.extensionVersion()) throw new ResponseStatusException(HttpStatus.CONFLICT,"La extensión cambió. Recargue antes de guardar.");
         if(!input.endsOn().isAfter(row.endsOn())||input.endsOn().isAfter(calendar.addBusinessDays(row.endsOn(),extensionDays))||input.endsOn().isAfter(activities.get(doc,email).periodEndsOn())) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"La extensión debe estar dentro del período y del límite técnico configurado de "+extensionDays+" días hábiles acumulados desde el vencimiento original.");
         if(!input.endsOn().isAfter(responsible.deadline())) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"El nuevo plazo debe ampliar el plazo vigente del responsable.");

@@ -45,7 +45,7 @@ public class PasswordService {
     @Transactional public void contextualReset(String email,UUID scope,UUID id,long rowVersion,String next) {
         var actor=accounts.current(email);
         var rows=jdbc.queryForList("SELECT period_id FROM organizational_scope WHERE id=?",UUID.class,scope);
-        if(rows.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Ámbito no disponible.");
+        if(rows.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Comisión no disponible.");
         new PeriodGuard(jdbc).writable(rows.getFirst());
         // Document creation locks its actor before the scope; keep that same order.
         jdbc.queryForList("SELECT id FROM app_user WHERE id IN (?,?) ORDER BY (system_role='ADMIN') DESC,id FOR UPDATE",actor.id(),id);
@@ -58,7 +58,7 @@ public class PasswordService {
               JOIN app_user u ON u.id=t.user_id AND u.active AND u.system_role='USER'
               WHERE s.id=? AND s.active)
             """,Boolean.class,actor.id(),id,scope);
-        if(!allowed) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"No tiene autorización para recuperar esta cuenta en este ámbito.");
+        if(!allowed) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"No tiene autorización para recuperar esta cuenta en esta comisión.");
         resetTemporary(actor,id,rowVersion,next,"COORDINATOR_PASSWORD_RESET");
     }
     private void resetTemporary(Accounts.Account actor,UUID id,long rowVersion,String next,String action) {
