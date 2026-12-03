@@ -132,7 +132,7 @@ async function openReview(page: Page, title: string, fromDocuments = false) {
     await page.getByRole('button', { name: 'Volver a Documentos', exact: true }).click()
     await expect(page.getByRole('heading', { name: 'Mis documentos', exact: true })).toBeVisible()
   }
-  await page.getByRole('button',{name:'Revisión documental',exact:true}).click();await page.getByLabel('Buscar documento, ámbito o período').fill(title);await page.getByLabel('Estado de la tarea').selectOption('ACTIVE');await page.getByRole('button',{name:'Buscar',exact:true}).click();await page.getByRole('row').filter({has:page.getByRole('cell',{name:/^Por (revisar|validar|aprobar)$/,exact:true})}).filter({has:page.getByRole('button',{name:'Revisar '+title,exact:false})}).getByRole('button',{name:'Revisar '+title,exact:false}).click();await expect.poll(()=>page.getByAltText('Página 1 del documento firmado').evaluate((i:HTMLImageElement)=>i.complete&&i.naturalWidth>0)).toBeTruthy()
+  await page.getByRole('button',{name:'Revisión documental',exact:true}).click();await page.getByLabel('Buscar documento, ámbito o período').fill(title);await page.getByRole('group',{name:'Estado de la tarea'}).getByRole('button',{name:/^Pendientes/}).click();await page.getByRole('row').filter({has:page.getByRole('cell',{name:/^Por (revisar|validar|aprobar)$/,exact:true})}).filter({has:page.getByRole('button',{name:'Revisar '+title,exact:false})}).getByRole('button',{name:'Revisar '+title,exact:false}).click();await expect.poll(()=>page.getByAltText('Página 1 del documento firmado').evaluate((i:HTMLImageElement)=>i.complete&&i.naturalWidth>0)).toBeTruthy()
 }
 async function signParticipant(page: Page, material: ReturnType<typeof certificate>) {
   await page.getByRole('button', { name: /^Preparar firma de / }).click()
@@ -234,7 +234,7 @@ test('independent scoped T1, return, sequential signatures, evidence, T2 and for
     expect(createHash('sha256').update(readFileSync(localFile!)).digest('hex')).toBe(createHash('sha256').update(approvedBytes).digest('hex'))
     await author.getByRole('button', { name: 'Finalizar y volver a Documentos', exact: true }).click()
     await expect(author.getByRole('heading', { name: 'Mis documentos', exact: true })).toBeVisible()
-    await author.getByRole('button', { name: 'Más acciones: ' + title, exact: true }).click(); await author.getByRole('menuitem', { name: 'Archivar documento: ' + title, exact: true }).click()
+    await author.getByRole('button', { name: 'Archivar documento: ' + title, exact: true }).click()
     const archiveDialog = author.getByRole('dialog', { name: 'Archivar documento', exact: true })
     await expect(archiveDialog.getByText('Se conservarán el PDF firmado, las firmas y el historial.', { exact: false })).toBeVisible()
     await archiveDialog.screenshot({ path: 'test-results/archive-document-desktop.png' })

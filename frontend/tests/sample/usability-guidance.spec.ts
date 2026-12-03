@@ -14,7 +14,8 @@ test('home offers document creation and the list names its main action', async (
   await page.getByRole('button', { name: 'Cancelar: Crear documento', exact: true }).click()
   await expect(dialog).not.toBeVisible()
   const list = page.getByRole('region', { name: 'Lista de documentos' })
-  await expect(list.getByText(/^(Continuar|Ver)$/).first()).toBeVisible()
+  await expect(list.getByRole('columnheader', { name: 'Acciones', exact: true })).toBeVisible()
+  await expect(list.getByRole('button', { name: /^(Editar|Ver) / }).first()).toBeVisible()
 })
 
 test('my organization chooses the only scope or offers every scope as a card', async ({ page }) => {

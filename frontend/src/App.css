@@ -889,21 +889,12 @@ tbody tr.row-selected { background: var(--blue-100) !important; }
 .documents-table .doc-title-cell { flex-wrap: nowrap; align-items: baseline; }
 .documents-table .doc-title-cell .doc-type-pill { flex-shrink: 0; }
 .documents-table .doc-col-updated { white-space: nowrap; color: var(--muted); font-size: .86rem; }
-.documents-table .doc-col-action { width: 168px; min-width: 150px; text-align: right; }
+.documents-table .doc-col-action { width: 104px; min-width: 96px; text-align: right; }
+.document-row-actions { gap: 8px; }
 .document-row { cursor: pointer; transition: background .15s ease; }
 .document-row:hover { background: var(--blue-50); }
-.row-menu { position: relative; }
-.row-menu-placeholder { display: inline-block; width: 36px; }
-.row-menu-panel { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 210px; padding: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 12px 36px rgba(12, 41, 68, 0.16); }
-.row-menu-panel button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 12px; border: 0; border-radius: 8px; background: transparent; box-shadow: none; color: var(--text); font-size: .86rem; font-weight: 600; text-align: left; cursor: pointer; }
-.row-menu-panel button:hover, .row-menu-panel button:focus-visible { background: var(--blue-50); }
-.row-menu-panel button.document-discard-action { color: var(--danger); }
-.row-menu-panel button.document-discard-action:hover { background: #fff1f0; }
 :root[data-theme='dark'] .document-row:hover { background: #14283b; }
-:root[data-theme='dark'] .row-menu-panel { background: #102131; border-color: #244360; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5); }
-:root[data-theme='dark'] .row-menu-panel button { color: #e2e8f0; }
-:root[data-theme='dark'] .row-menu-panel button:hover, :root[data-theme='dark'] .row-menu-panel button:focus-visible { background: #172b3e; }
-:root[data-theme='dark'] .row-menu-panel button.document-discard-action { color: #ff8f87; }
-:root[data-theme='dark'] .row-menu-panel button.document-discard-action:hover { background: rgba(207, 19, 34, 0.18); }
 .documents-list-card { padding-top: 22px; }
 .documents-page .table-scroll { position: relative; }
+/* Lifecycle icon stays neutral until hovered so drafts do not show a red button in every row. */
+.document-row-actions .document-discard-action:not(:hover) { color: var(--muted); border-color: var(--border); }

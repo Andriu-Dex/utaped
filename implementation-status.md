@@ -441,3 +441,7 @@ Inicio en dos columnas con fases del período, cuenta en la barra lateral con no
 ## Rediseño visual: cabecera del menú lateral y Documentos — 2026-12-02
 
 Marca compacta en el menú lateral, barra superior en una línea y lista de Documentos con chips por estado, columna de actualización, filas clicables y menú «Más acciones». [Reporte](docs/reports/2026-12-02-78-sidebar-brand-and-documents-list.md).
+
+## Rediseño visual: bandeja de revisión — 2026-12-02
+
+Bandeja de revisión con filtros compactos, chips de estado con conteo, pendientes destacadas y filas clicables; acciones de Documentos solo con íconos. [Reporte](docs/reports/2026-12-02-79-review-inbox.md).

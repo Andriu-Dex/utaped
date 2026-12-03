@@ -134,51 +134,15 @@ export function ReviewWorkspace({
       <p className="muted">Cada participante interviene sobre el PDF firmado cuando se activa su etapa.</p>
     </div>
     {error && <Toast message={error} />}
-    <div className="review-inbox-tabs" role="group" aria-label="Tipo de intervención">
-      {([['', 'Todas las intervenciones'], ['REVIEW', 'Documentos por revisar'], ['APPROVE', 'Documentos por aprobar']] as const).map(([value, label]) => (
-        <button
-          type="button"
-          key={value}
-          className={'review-inbox-tab' + (action === value ? ' is-active' : '')}
-          aria-pressed={action === value}
-          onClick={() => { setAction(value); setPage(0) }}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
-    <div className="review-totals review-inbox-totals">
-      <section className="card review-kpi-card">
-        <div className="review-kpi-icon"><Icon name="document" size={22} /></div>
-        <div className="review-kpi-data">
-          <strong>{inbox?.metrics.active ?? '—'}</strong>
-          <span>Etapas pendientes de tu decisión</span>
-        </div>
-      </section>
-      <section className="card review-kpi-card">
-        <div className="review-kpi-icon tone-success"><Icon name="check" size={22} /></div>
-        <div className="review-kpi-data">
-          <strong>{inbox?.metrics.completed ?? '—'}</strong>
-          <span>Intervenciones completadas</span>
-        </div>
-      </section>
-      <section className="card review-kpi-card">
-        <div className="review-kpi-icon tone-amber"><Icon name="refresh" size={22} /></div>
-        <div className="review-kpi-data">
-          <strong>{inbox?.metrics.returned ?? '—'}</strong>
-          <span>Documentos devueltos por ti</span>
-        </div>
-      </section>
-    </div>
     <section className="card review-inbox-card">
-      <div className="section-heading">
-        <span className="section-icon"><Icon name="eye" /></span>
-        <div>
-          <span className="section-kicker">ASIGNACIONES PERSONALES</span>
-          <h2>{action === 'REVIEW' ? 'Documentos por revisar' : action === 'APPROVE' ? 'Documentos por aprobar' : 'Todas las intervenciones'}</h2>
-        </div>
+      <h2 className="sr-only">Tareas de revisión</h2>
+      <form className="review-filters" onSubmit={e => e.preventDefault()}><label className="review-search">Buscar documento, ámbito o período<div><Icon name="search" size={18} /><input maxLength={200} value={query} placeholder="Título, comisión, período…" onChange={e => { const value = e.currentTarget.value; setQuery(value); setSearch(value.trim()); setPage(0) }} /></div></label><label>Etapa<select value={action} onChange={e => { setAction(e.target.value); setPage(0) }}><option value="">Todas las etapas</option><option value="REVIEW">Revisión y validación</option><option value="APPROVE">Aprobación</option></select></label><label>Tipo de documento<select value={documentType} onChange={e => { setDocumentType(e.target.value); setPage(0) }}><option value="">Todos los tipos</option><option value="T1">Plan de Trabajo · T1</option><option value="T2">Informe final · T2</option><option value="T3">Informe de ejecución · T3</option></select></label></form>
+      <div className="pending-filters review-status-filters" role="group" aria-label="Estado de la tarea">
+        {([['', 'Todas'], ['ACTIVE', 'Pendientes'], ['COMPLETED', 'Completadas'], ['RETURNED', 'Devueltas']] as const).map(([value, label]) => {
+          const metrics = inbox?.metrics, count = !metrics ? null : value === 'ACTIVE' ? metrics.active : value === 'COMPLETED' ? metrics.completed : value === 'RETURNED' ? metrics.returned : metrics.active + metrics.completed + metrics.returned
+          return <button key={value} type="button" className={'secondary' + (count === 0 && status !== value ? ' is-empty' : '')} aria-pressed={status === value} onClick={() => { setStatus(value); setPage(0) }}>{label} <span>{count ?? '—'}</span></button>
+        })}
       </div>
-      <form className="review-filters" onSubmit={e => { e.preventDefault(); setSearch(query.trim()); setPage(0) }}><label className="review-search">Buscar documento, ámbito o período<div><Icon name="search" size={18} /><input maxLength={200} value={query} placeholder="Título, comisión, período…" onChange={e => { const value = e.currentTarget.value; setQuery(value); setSearch(value); setPage(0) }} /><button className="secondary">Buscar</button></div></label><label>Estado de la tarea<select value={status} onChange={e => { setStatus(e.target.value); setPage(0) }}><option value="">Todos los estados</option><option value="ACTIVE">Pendientes</option><option value="COMPLETED">Completada</option><option value="RETURNED">Devuelta</option></select></label><label>Tipo de documento<select value={documentType} onChange={e => { setDocumentType(e.target.value); setPage(0) }}><option value="">Todos los tipos</option><option value="T1">Plan de Trabajo · T1</option><option value="T2">Informe final · T2</option><option value="T3">Informe de ejecución · T3</option></select></label></form>
       <div className="review-list-heading"><span role="status">{loading ? 'Cargando tareas…' : inbox ? inbox.total + ' tareas encontradas' : 'Bandeja no disponible'}</span>{(search || status || documentType || action) && <button type="button" className="link" onClick={() => { setQuery(''); setSearch(''); setStatus(''); setDocumentType(''); setAction(''); setPage(0) }}>Limpiar filtros</button>}<button type="button" className="secondary" title="Actualizar bandeja" aria-label="Actualizar bandeja" disabled={loading} onClick={() => { setLoadedParameters(''); setReload(r => r + 1) }}><Icon name="refresh" size={16} /></button></div>
       {!loading && !inbox && <button type="button" className="secondary" onClick={() => { setLoadedParameters(''); setReload(r => r + 1) }}>Reintentar</button>}
       {inbox && !loading && (
@@ -194,8 +158,7 @@ export function ReviewWorkspace({
               <div className="empty-state review-empty-state">
                 <span className="review-empty-icon"><Icon name="check" size={36} /></span>
                 <h3>Sin tareas asignadas</h3>
-                <p>No tienes documentos asignados para revisión o aprobación en este período.</p>
-                <small className="muted">Las tareas se activarán automáticamente cuando los documentos pasen a tu turno.</small>
+                <p>Cuando un documento llegue a tu etapa de revisión, validación o aprobación aparecerá aquí.</p>
                 {onNavigateToDocuments && (
                   <button type="button" className="secondary review-empty-action" onClick={onNavigateToDocuments}>
                     <Icon name="document" size={16} />
@@ -205,7 +168,7 @@ export function ReviewWorkspace({
               </div>
             )
           ) : (
-            <div className="table-scroll"><table><thead><tr><th>Documento / ámbito</th><th>Etapa</th><th>Ronda</th><th>Estado</th><th>Acción</th></tr></thead><tbody>{inbox.items.map(t => <tr key={t.id}><td><strong>{t.title}</strong><small className="review-caption">{t.groupName} · {t.periodName}</small></td><td>{displayStageLabel(t.stageLabel, t.action)}<small className="review-caption">{t.requiresSignature ? 'Firma electrónica requerida' : 'Decisión registrada'}</small></td><td>{t.roundNumber}</td><td><span className={'status-badge ' + (t.status === 'ACTIVE' ? 'active' : '')}>{t.status === 'ACTIVE' ? t.action === 'APPROVE' ? 'Por aprobar' : t.action === 'VALIDATE' ? 'Por validar' : 'Por revisar' : labels[t.status]}</span></td><td><button type="button" className="secondary" title={'Revisar ' + t.title} aria-label={'Revisar ' + t.title + ' · Ronda ' + t.roundNumber} onClick={() => handleSelectReview(t)}><Icon name="eye" size={16} />Abrir</button></td></tr>)}</tbody></table></div>
+            <div className="table-scroll"><table className="review-inbox-table"><thead><tr><th>Documento / ámbito</th><th>Etapa</th><th>Estado</th><th className="review-col-action">Acción</th></tr></thead><tbody>{inbox.items.map(t => <tr key={t.id} className={'review-row' + (t.status === 'ACTIVE' ? ' is-pending' : '')} onClick={event => { if (!(event.target as HTMLElement).closest('button')) handleSelectReview(t) }}><td><strong>{t.title}</strong><small className="review-caption">{t.groupName} · {t.periodName}</small></td><td>{displayStageLabel(t.stageLabel, t.action)}{t.roundNumber > 1 && ' · Ronda ' + t.roundNumber}<small className="review-caption">{t.requiresSignature ? 'Firma electrónica requerida' : 'Decisión registrada'}</small></td><td><span className={'status-badge ' + (t.status === 'ACTIVE' ? 'active' : '')}>{t.status === 'ACTIVE' ? t.action === 'APPROVE' ? 'Por aprobar' : t.action === 'VALIDATE' ? 'Por validar' : 'Por revisar' : labels[t.status]}</span></td><td className="review-col-action"><button type="button" className={(t.status === 'ACTIVE' ? '' : 'secondary ') + 'table-action-icon-btn'} title={t.status === 'ACTIVE' ? 'Revisar documento' : 'Ver revisión'} aria-label={'Revisar ' + t.title + ' · Ronda ' + t.roundNumber} onClick={() => handleSelectReview(t)}><Icon name={t.status === 'ACTIVE' ? 'edit' : 'eye'} size={16} /></button></td></tr>)}</tbody></table></div>
           )}
         </div>
       )}
