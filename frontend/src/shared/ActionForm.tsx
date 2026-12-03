@@ -28,7 +28,7 @@ export function ActionForm({ label, children, dirty, disabled = false, onCancel,
     requestAnimationFrame(() => button.current?.focus())
   }
   const content = <>
-      <div className="action-form-heading"><strong id={id + '-heading'}>{label}</strong><button type="button" className="secondary" disabled={disabled} aria-label={'Cancelar: ' + label} onClick={cancel}>Cancelar</button></div>
+      <div className="action-form-heading"><strong id={id + '-heading'}>{label}</strong>{modal ? <button type="button" className="secondary action-form-close" disabled={disabled} title="Cancelar" aria-label={'Cancelar: ' + label} onClick={cancel}><Icon name="x" size={18} /></button> : <button type="button" className="secondary" disabled={disabled} aria-label={'Cancelar: ' + label} onClick={cancel}>Cancelar</button>}</div>
       <div ref={body} id={id} role="region" aria-label={'Formulario: ' + label} className="action-form-body" onChangeCapture={() => setTouched(true)} onResetCapture={() => setTouched(false)}>{children}</div>
     </>
   return <div className="action-form" onKeyDown={e => { if (!modal && open && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancel() } }}>

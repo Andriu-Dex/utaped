@@ -3,6 +3,14 @@ import { test, expect } from '@playwright/test'
 import { api, login } from './sample-fixtures'
 import { withConfirmation } from '../confirmation'
 
+// Mocked plans leave some editor requests unanswered; their notices sit over the header actions.
+async function clickPastNotices(page: import('@playwright/test').Page, button: import('@playwright/test').Locator) {
+  await expect(async () => {
+    for (const close of await page.getByRole('button', { name: 'Cerrar aviso', exact: true }).all()) await close.click({ timeout: 1000 }).catch(() => {})
+    await button.click({ timeout: 1000 })
+  }).toPass({ timeout: 15000 })
+}
+
 test.describe('Functional closeout: Review Reassignment and Multi-Career Copy', () => {
   test('1. task permissions control the reassignment action; completed and unauthorized stages omit it', async ({ page }) => {
     const actor = await login(page, 'dev.coordinator')
@@ -553,7 +561,7 @@ test.describe('Functional closeout: Review Reassignment and Multi-Career Copy', 
     await expect(copyBtn).toBeEnabled()
 
     // Clicking copy opens CareerCopyModal
-    await copyBtn.click()
+    await clickPastNotices(page, copyBtn)
     const copyModal = page.locator('.career-copy-dialog')
     await expect(copyModal).toBeVisible()
     await expect(copyModal.getByText('Plan origen:', { exact: false })).toBeVisible()
@@ -656,7 +664,7 @@ test.describe('Functional closeout: Review Reassignment and Multi-Career Copy', 
     })
 
     await page.goto('/?doc=' + originPlanId)
-    await page.getByRole('button', { name: 'Copiar a otra carrera', exact: true }).click()
+    await clickPastNotices(page, page.getByRole('button', { name: 'Copiar a otra carrera', exact: true }))
 
     const modal = page.locator('.career-copy-dialog')
     await expect(modal).toBeVisible()
@@ -686,7 +694,7 @@ test.describe('Functional closeout: Review Reassignment and Multi-Career Copy', 
     // Navigated to copiedPlan1 with independent identity
     await expect(modal).not.toBeVisible()
     await expect(page.getByRole('heading', { name: 'Plan Matriz de Vinculación - TI', exact: true })).toBeVisible()
-    await expect(page.getByLabel('Carrera, cuando corresponda', { exact: true })).toHaveValue('Tecnologías de la Información')
+    await expect(page.getByRole('region', { name: 'Procedencia institucional', exact: true })).toContainText('Tecnologías de la Información')
   })
 
   test('8. career copy 409 conflict retains target selections and same requestKey on retry', async ({ page }) => {
@@ -755,7 +763,7 @@ test.describe('Functional closeout: Review Reassignment and Multi-Career Copy', 
     })
 
     await page.goto('/?doc=' + planId)
-    await page.getByRole('button', { name: 'Copiar a otra carrera', exact: true }).click()
+    await clickPastNotices(page, page.getByRole('button', { name: 'Copiar a otra carrera', exact: true }))
 
     const modal = page.locator('.career-copy-dialog')
     await modal.getByLabel(/Robótica/).check()

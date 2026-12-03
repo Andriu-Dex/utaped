@@ -79,7 +79,6 @@ export function DocumentCreation({ options, busy, onBusyChange, onCreated, onDir
     finally { onBusyChange(false) }
   }
   return <section className="card animate-reveal document-creation">
-    <div className="section-heading"><span className="section-icon"><Icon name="document" size={20} /></span><div><span className="section-kicker">NUEVO DOCUMENTO</span><h2>¿Qué documento desea crear?</h2></div></div>
     <p className="muted">Seleccione el formato y su comisión. El nombre se completa automáticamente.</p>
     <div className="document-kind-options" role="group" aria-label="Tipo de documento">
       {([['T1', 'Plan de Trabajo', 'Organice objetivos, actividades y responsables.', 'UTA-SGC-A-2-1-P7-T1'], ['T3', 'Informe de ejecución', 'Reporte el avance de un corte del Plan aprobado.', 'UTA-SGC-A-1-1-P4-T2'], ['T2', 'Informe', 'Informe final o ejecución de evento, según el Plan.', 'UTA-SGC-A-2-1-P7-T2']] as const).map(([type, label, help, format]) => <label key={type} className={'document-kind-card ' + (kind === type ? 'selected' : '')}>

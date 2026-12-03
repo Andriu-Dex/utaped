@@ -20,7 +20,7 @@ test('live A4 preview follows autosaved content without creating an artifact, wi
   // Continuous reading: neighbouring pages load below the current one instead of replacing it.
   await expect.poll(() => preview.getByRole('img', { name: /del borrador A4/ }).count(), { timeout: 60000 }).toBeGreaterThan(1)
   // Since autosave (2026-10-31) the editor stores the text itself; the preview then reflects the saved content.
-  await expect(page.getByText('Contenido sincronizado').first()).toBeVisible({ timeout: 30000 })
+  await expect(page.getByRole('status').filter({ hasText: 'Sin cambios pendientes' })).toBeVisible({ timeout: 30000 })
   await expect.poll(async () => (await api(page, '/work-plans/' + plan.id)).justification, { timeout: 30000 }).toContain('Contenido local')
   await expect(preview.getByRole('status').filter({ hasText: /Vista (del contenido guardado|actualizada)/ }).first()).toBeVisible({ timeout: 90000 })
   expect(await api(page, '/work-plans/' + plan.id + '/artifacts')).toHaveLength(0)

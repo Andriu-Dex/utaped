@@ -2545,3 +2545,37 @@ dialog.activity-modal-overlay::backdrop { background: transparent; }
 :root[data-theme='dark'] .checklist-summary { color: #8ed6c4; }
 .signature-checklist.is-complete { margin: 16px 0; }
 :root[data-theme='dark'] .signature-checklist.is-complete { background: transparent; }
+
+/* Plan editor: title row with actions, single steps + view toolbar, compact authors block */
+.plan-editor-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; }
+.plan-editor-heading { flex: 1 1 520px; min-width: 0; }
+.plan-editor-header .plan-document-tools { margin-top: 26px; flex: 0 0 auto; }
+.plan-editor-header { margin-bottom: 0; }
+.plan-editor-header + .plan-editor-toolbar { margin-top: 14px; } .plan-editor-header .document-status-line { margin-bottom: 0; }
+.plan-editor-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.plan-editor-toolbar .document-steps { flex: 1 1 auto; min-width: 0; }
+.plan-view-switch { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); flex-shrink: 0; }
+.plan-view-switch .preview-tab-btn { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; min-height: 38px; padding: 0; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--muted); }
+.plan-view-switch .preview-tab-btn:hover { color: var(--blue-700); background: var(--blue-50); }
+.plan-view-switch .preview-tab-btn[aria-pressed='true'] { color: var(--blue-900); background: var(--blue-100); border-color: var(--border); }
+.provenance-facts { margin-top: 18px; }
+.provenance-facts h3 { margin: 0 0 10px; font-size: 1rem; }
+.provenance-facts .plan-metadata { margin: 0 0 6px; }
+.card .document-authors.card { margin: 24px 0 0; padding: 20px 0 0; border: 0; border-top: 1px solid var(--border); border-radius: 0; box-shadow: none; background: transparent; }
+.document-authors > p.muted { font-size: .84rem; line-height: 1.55; margin: 6px 0 12px; }
+.document-author-list { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; }
+.document-author-list li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.document-author-list strong { display: block; font-size: .9rem; color: var(--text); }
+.document-author-list small { display: block; font-size: .78rem; color: var(--muted); }
+.document-author-order { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--blue-50); color: var(--blue-700); font-size: .78rem; font-weight: 700; }
+:root[data-theme='dark'] .plan-view-switch { background: #14283b; border-color: #244360; }
+:root[data-theme='dark'] .plan-view-switch .preview-tab-btn { color: #9fb6ca; }
+:root[data-theme='dark'] .plan-view-switch .preview-tab-btn:hover { color: #bce0fc; background: #172b3e; }
+:root[data-theme='dark'] .plan-view-switch .preview-tab-btn[aria-pressed='true'] { background: #183f60; color: #d9efff; border-color: #33495e; }
+:root[data-theme='dark'] .card .document-authors.card { border-top-color: #244360; background: transparent; }
+:root[data-theme='dark'] .document-author-list li { background: #14283b; border-color: #244360; }
+:root[data-theme='dark'] .document-author-list strong { color: #e2e8f0; }
+:root[data-theme='dark'] .document-author-order { background: #183f60; color: #bce0fc; }
+@media (max-width: 1199px) {
+  .plan-editor-header .plan-document-tools { margin-top: 0; }
+}

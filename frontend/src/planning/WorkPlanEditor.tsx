@@ -217,23 +217,25 @@ function GeneralWorkPlanEditor({
   }
   const childStep = section === 'matrix' || section === 'attachments' || section === 'preparation' || section === 'signing'
   return <PlanStepNavigationContext.Provider value={registerStep}><section className="plan-wizard">
-    <header className="plan-wizard-header">
-      <span className="section-kicker">PLAN DE TRABAJO · T1</span>
-      <div className="plan-header-title-row">
-        <button
-          type="button"
-          className="plan-back-btn"
-          onClick={back}
-          disabled={busy || autosaving || stepBusy || navigating}
-          title="Volver a documentos"
-          aria-label="Volver a documentos"
-        >
-          <Icon name="arrowLeft" size={20} />
-          <span className="sr-only">Volver a documentos</span>
-        </button>
-        <h1>{plan.title}</h1>
+    <header className="plan-wizard-header plan-editor-header">
+      <div className="plan-editor-heading">
+        <span className="section-kicker">PLAN DE TRABAJO · T1</span>
+        <div className="plan-header-title-row">
+          <button
+            type="button"
+            className="plan-back-btn"
+            onClick={back}
+            disabled={busy || autosaving || stepBusy || navigating}
+            title="Volver a documentos"
+            aria-label="Volver a documentos"
+          >
+            <Icon name="arrowLeft" size={20} />
+            <span className="sr-only">Volver a documentos</span>
+          </button>
+          <h1>{plan.title}</h1>
+        </div>
+        <div className="document-status-line"><span className="status-badge">{plan.documentState === 'DRAFT' ? 'Borrador' : plan.documentState === 'VALIDATED' ? 'Validado internamente' : plan.documentState === 'APPROVED' ? 'Aprobado' : 'En revisión'}</span><span>Versión formal {plan.formalVersion} · Ronda {plan.reviewRound}</span><span role="status" className={'document-dirty-indicator ' + (dirty ? 'is-dirty' : 'is-clean')}>{autosaving ? 'Guardando…' : contentDirty && autosaveFailed === JSON.stringify(draft) ? 'Autoguardado pendiente' : dirty ? 'Cambios sin guardar' : 'Sin cambios pendientes'}</span></div>
       </div>
-      <div className="document-status-line"><span className="status-badge">{plan.documentState === 'DRAFT' ? 'Borrador' : plan.documentState === 'VALIDATED' ? 'Validado internamente' : plan.documentState === 'APPROVED' ? 'Aprobado' : 'En revisión'}</span><span>Versión formal {plan.formalVersion} · Ronda {plan.reviewRound}</span><span className={'document-dirty-indicator ' + (dirty ? 'is-dirty' : 'is-clean')}>{autosaving ? 'Guardando…' : contentDirty && autosaveFailed === JSON.stringify(draft) ? 'Autoguardado pendiente' : dirty ? 'Cambios sin guardar' : 'Sin cambios pendientes'}</span></div>
       <div className="plan-document-tools" role="group" aria-label="Acciones del documento">
         <DocumentFollowUp approved={plan.documentState === 'APPROVED'} disabled={dirty || busy || stepBusy || navigating} pendingChanges={dirty} onOpen={openFollowUp} />
         {plan.documentState === 'APPROVED' && plan.canManage && !plan.archivedAt && <button type="button" disabled={dirty || busy || stepBusy || navigating} onClick={() => void createReport()}><Icon name="document" size={16} />Crear o abrir Informe T2</button>}
@@ -251,15 +253,13 @@ function GeneralWorkPlanEditor({
         )}
       </div>
     </header>
-    <div className="plan-wizard-navigation" ref={stepHeading} tabIndex={-1}>
+    <div className="plan-wizard-navigation plan-editor-toolbar" ref={stepHeading} tabIndex={-1}>
       <nav className="document-steps" aria-label="Pasos del Plan">{planSteps.map((step, index) => <button key={step.key} className="secondary" type="button" aria-current={section === step.key ? 'step' : undefined} disabled={busy || autosaving || stepBusy || navigating} onClick={() => void requestStep(step.key)}><span>{index + 1}</span>{step.label}</button>)}</nav>
+      <div className="plan-view-switch" role="group" aria-label="Distribución del espacio de trabajo">
+        {([{ key: 'split', label: 'Vista dividida', icon: 'columns' }, { key: 'edit', label: section === 'signing' ? 'Revisión y firma' : 'Editar contenido', icon: 'edit' }, { key: 'preview', label: 'Previsualizar documento', icon: 'document' }] as const).map(view => <button key={view.key} type="button" className={'preview-tab-btn' + (previewPane === view.key ? ' is-active' : '')} aria-pressed={previewPane === view.key} title={view.label} aria-label={view.label} onClick={() => setPreviewPane(view.key)}><Icon name={view.icon} size={17} /></button>)}
+      </div>
     </div>
     {error && <Toast message={error} onDismiss={() => setError('')} />}
-    <div className="plan-preview-controls" role="group" aria-label="Distribución del espacio de trabajo">
-        <div className="live-preview-tabs">
-          {([{ key: 'split', label: 'Vista dividida', icon: 'columns' }, { key: 'edit', label: section === 'signing' ? 'Revisión y firma' : 'Editar contenido', icon: 'edit' }, { key: 'preview', label: 'Previsualizar documento', icon: 'document' }] as const).map(view => <button key={view.key} type="button" className={'preview-tab-btn' + (previewPane === view.key ? ' is-active' : '')} aria-pressed={previewPane === view.key} onClick={() => setPreviewPane(view.key)}><Icon name={view.icon} size={15} />{view.label}</button>)}
-        </div>
-      </div>
     {section === 'matrix' && previewPane === 'split' && <p className="field-help">Puede ampliar la matriz con «Ver matriz completa» o consultar el documento en paralelo.</p>}
     <div className={'plan-persistent-workspace' + (isResizing ? ' is-resizing' : '')} data-step={section} data-pane={previewPane} style={{ '--editor-width': editorWidth + '%' } as CSSProperties}>
     <div className="plan-wizard-workspace plan-editor-pane live-preview-editor">
@@ -268,7 +268,6 @@ function GeneralWorkPlanEditor({
       {section === 'attachments' && <AttachmentEditor onSaved={refreshPlan} nextLabel="Revisar y firmar" targetDocId={plan.id} onDirtyChange={setStepDirty} onBack={() => void returnToPlan()} onPrevious={() => navigateStep('matrix')} onNext={() => navigateStep('signing')} />}
       {(section === 'preparation' || section === 'signing') && <DocumentPreparation externalPreview onPreparedChange={previewPrepared} key={section} onDocumentChange={synchronizePlan} onDirtyChange={setStepDirty} targetDocId={plan.id} onResolveSection={navigateStep} mode={section === 'signing' ? 'sign' : 'preview'} onBack={() => void returnToPlan()} onFinish={async () => onBack()} onPrevious={() => navigateStep('attachments')} />}
     </> : <>
-    <DocumentLifecycle key={section} plan={plan} disabled={busy || contentDirty || authorsDirty} onDirtyChange={setLifecycleDirty} onChange={p => { if (p.archivedAt && p.documentState === 'DRAFT') { onBack(); return }; if (p.id !== plan.id && onDocumentOpen) onDocumentOpen(p); else { setPlan(p); setDraft(fields(p)); setSection('general') } }} />
     {dirty && <p className="field-help">{contentDirty ? 'Puede alternar entre Información general y Contenido sin perder lo escrito. Guarde el borrador para conservarlo antes de avanzar.' : 'Guarde la configuración pendiente o confirme su descarte al cambiar de paso.'}</p>}
     <div className="card">
       <div className="step-card-header">
@@ -284,18 +283,13 @@ function GeneralWorkPlanEditor({
         {section === 'general' ? <>
           <label>Título del Plan<input required maxLength={200} value={draft.title} onChange={e => change('title', e.target.value)} /></label>
           <InstitutionalProvenance key={plan.id + ':' + plan.rowVersion} unit={draft.institutionalUnit} career={draft.career} unitType={plan.institutionalUnitType} inherited={!!plan.scopeId || !!plan.basePlanId} disabled={busy || authorsDirty || lifecycleDirty || !plan.editable} onChange={(unit, career) => { change('institutionalUnit', unit); change('career', career) }} />
-          <div className="step-save-row">
-            <span role="status" className={'step-save-status' + (dirty ? ' is-dirty' : '')}>
-              {dirty ? 'Hay cambios sin guardar' : 'Contenido sincronizado'}
-            </span>
-            <button
-              disabled={autosaving || !contentDirty || conflict}
-              className={dirty ? 'primary-save-btn' : 'secondary'}
-            >
+          {contentDirty && <div className="step-save-row">
+            <span className="step-save-status is-dirty">Hay cambios sin guardar</span>
+            <button disabled={autosaving || conflict} className="primary-save-btn">
               <Icon name="check" size={14} />
               <span>{busy ? 'Guardando…' : 'Guardar borrador'}</span>
             </button>
-          </div>
+          </div>}
         </> : <>
           <div className="field-header-row">
             <label htmlFor={'justification-' + plan.id}>Justificación</label>
@@ -325,18 +319,13 @@ function GeneralWorkPlanEditor({
           <textarea id={'objective-' + plan.id} onFocus={() => setPreviewFocus('OBJECTIVE')} rows={6} maxLength={50000} value={draft.objective} onChange={e => change('objective', e.target.value)} />
           <p className="field-help">El borrador admite contenido incompleto. La revisión final comprueba los campos antes de preparar el documento para firma.</p>
           <div className="document-step-actions">
-            <div className="step-save-row">
-              <span role="status" className={'step-save-status' + (dirty ? ' is-dirty' : '')}>
-                {dirty ? 'Hay cambios sin guardar' : 'Contenido sincronizado'}
-              </span>
-              <button
-                disabled={autosaving || !contentDirty || conflict}
-                className={dirty ? 'primary-save-btn' : 'secondary'}
-              >
+            {contentDirty && <div className="step-save-row">
+              <span className="step-save-status is-dirty">Hay cambios sin guardar</span>
+              <button disabled={autosaving || conflict} className="primary-save-btn">
                 <Icon name="check" size={14} />
                 <span>{busy ? 'Guardando…' : 'Guardar borrador'}</span>
               </button>
-            </div>
+            </div>}
           </div>
         </>}
       </fieldset></form>
@@ -348,6 +337,7 @@ function GeneralWorkPlanEditor({
         {latest && <><h3>Contenido actual del servidor</h3><dl><dt>Título</dt><dd>{latest.title}</dd><dt>Unidad institucional</dt><dd>{latest.institutionalUnit}</dd><dt>Carrera</dt><dd>{latest.career}</dd><dt>Justificación</dt><dd className="preserve-text">{latest.justification || 'Sin contenido'}</dd><dt>Objetivo</dt><dd className="preserve-text">{latest.objective || 'Sin contenido'}</dd></dl><button type="button" className="secondary" onClick={reload}>Descartar cambios y cargar versión actual</button></>}
       </div>}
     </div>
+    <DocumentLifecycle key={section} plan={plan} disabled={busy || contentDirty || authorsDirty} onDirtyChange={setLifecycleDirty} onChange={p => { if (p.archivedAt && p.documentState === 'DRAFT') { onBack(); return }; if (p.id !== plan.id && onDocumentOpen) onDocumentOpen(p); else { setPlan(p); setDraft(fields(p)); setSection('general') } }} />
     <StepPagination previous={section === 'content' ? { label: 'Información general', action: () => void requestStep('general') } : undefined} next={{ label: section === 'general' ? 'Contenido' : 'Actividades y matriz', action: () => void requestStep(section === 'general' ? 'content' : 'matrix') }} disabled={busy || autosaving || navigating} nextDisabled={dirty} />
     </>}
     </div>

@@ -164,8 +164,11 @@ export function PlanPreview({ plan, draft, step, focus, dirty, textDirty, prepar
     // When the sticky preview card is its own scroller, move only the card so the page header stays in view.
     const scroller = element.closest<HTMLElement>('.plan-preview.card')
     if (scroller && scroller.scrollHeight > scroller.clientHeight && getComputedStyle(scroller).overflowY !== 'visible') {
-      const margin = parseFloat(getComputedStyle(element).scrollMarginTop) || 0
-      scroller.scrollTo({ top: element.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - margin })
+      // Inside the card only the sticky page navigator covers the page; the first page keeps the card header visible.
+      const navigator = scroller.querySelector<HTMLElement>('.document-page-navigator')
+      const margin = (navigator?.offsetHeight ?? 0) + 12
+      const top = scrollRequest.page === 0 ? 0 : element.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - margin
+      scroller.scrollTo({ top: Math.max(0, top) })
     } else element.scrollIntoView({ block: 'start' })
   }, [scrollRequest, showViewer, pageCount])
   useEffect(() => {

@@ -477,3 +477,7 @@ La interfaz dice «comisión» en lugar de «ámbito». Mi organización lista l
 ## Rediseño visual: Reportes de gestión y vocabulario «comisión» — 2026-12-03
 
 Filtros en una barra compacta, indicadores con el ícono junto al número, detalle de actividades abierto desde «Actividades por comisión», «Todo al día» en una línea y tabla de resultados con 10 columnas que cabe en PC. Fuera de administración la interfaz dice «comisión» en lugar de «grupo»; el catálogo administrativo pasa a «Catálogo de comisiones». [Reporte](docs/reports/2026-12-03-87-management-reports.md).
+
+## Rediseño visual: editor del Plan (paso 1) y «Crear documento» — 2026-12-03
+
+Acciones junto al título, pasos y modos de vista en una sola barra, vista previa que ya no oculta su barra al cargar, procedencia heredada como datos de solo lectura, «Guardar borrador» solo con cambios, elaboradores como sección compacta y ventana de creación con cierre ✕ y un solo título. [Reporte](docs/reports/2026-12-03-88-plan-editor-general.md).

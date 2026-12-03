@@ -4,6 +4,7 @@ Crear Markdown nuevo por entrega: YYYY-MM-DD-NN-description.md. No restaurar rep
 
 Contenido: objetivo, cambios, fuentes, validaciones ejecutadas, pendientes y alcance.
 
+- [2026-12-03 — Rediseño visual del editor del Plan (paso 1) y de «Crear documento»](2026-12-03-88-plan-editor-general.md).
 - [2026-12-03 — Rediseño visual de «Reportes de gestión» y vocabulario «comisión» en el resto de pantallas](2026-12-03-87-management-reports.md).
 - [2026-12-03 — Rediseño visual de «Mi organización» y vocabulario «comisión»](2026-12-03-86-my-organization.md).
 - [2026-12-03 — Rediseño visual: actividades y evidencias](2026-12-03-85-execution-evidence.md).

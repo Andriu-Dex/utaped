@@ -29,9 +29,9 @@ export function DocumentAuthorsEditor({ targetDocId, version, disabled, onDirtyC
   return <section className="card document-authors" aria-label="Elaboradores del documento">
     <div className="section-heading"><span className="section-icon"><Icon name="users" /></span><div><span className="section-kicker">AUTORÍA DOCUMENTAL</span><h2>Elaboradores y firmas</h2></div></div>
     <p className="muted">El responsable principal conserva la edición. Los coautores firman el mismo documento, en el orden indicado. La primera firma congela su contenido y la última lo envía a revisión.</p>
-    {state && <ol className="scope-timeline">{state.authors.map((person, index) => <li key={person.id}><strong>{person.name}</strong><span> · {person.position || 'Cargo sin asignar'}{index === 0 ? ' · Editor principal' : ' · Coautor firmante'}</span></li>)}</ol>}
+    {state && <ol className="document-author-list">{state.authors.map((person, index) => <li key={person.id}><span className="document-author-order" aria-hidden="true">{index + 1}</span><div><strong>{person.name}</strong><small>{person.position || 'Cargo sin asignar'}</small></div><span className="status-badge">{index === 0 ? 'Editor principal' : 'Coautor firmante'}</span></li>)}</ol>}
     {error && <Toast message={error} onDismiss={() => setError('')} />}{notice && <Toast tone="success" message={notice} onDismiss={() => setNotice('')} />}
-    {state?.editable && <ActionForm key={state.rowVersion} label="Configurar elaboradores" dirty={dirty} disabled={disabled || busy} onCancel={() => setSelected(state.authors.slice(1).map(person => person.id))}>
+    {state?.editable && <ActionForm key={state.rowVersion} label="Configurar elaboradores" secondary icon="users" dirty={dirty} disabled={disabled || busy} onCancel={() => setSelected(state.authors.slice(1).map(person => person.id))}>
       <form onSubmit={event => void save(event)}><fieldset disabled={busy || disabled}><legend>Coautores de la comisión</legend><p className="field-help">La selección conserva su orden. El cargo procede de la pertenencia institucional configurada por Administración.</p><div className="choice-chip-grid">
         {state.candidates.filter(person => person.id !== principal?.id).map(person => {
           const isSelected = selected.includes(person.id)
