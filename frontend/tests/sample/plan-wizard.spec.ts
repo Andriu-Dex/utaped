@@ -59,7 +59,8 @@ test('persistent Plan steps protect drafts, validate matrix and keep attachment 
     await previewPanel.evaluate(element => element.setAttribute('data-persistence-probe', 'same-panel'))
     await page.getByRole('button', { name: 'Siguiente: Anexos', exact: true }).click(); await expect(step(4)).toHaveAttribute('aria-current', 'step')
     await expect(previewPanel).toHaveAttribute('data-persistence-probe', 'same-panel')
-    await page.getByRole('combobox', { name: '¿El Plan tiene anexos?', exact: true }).selectOption('true')
+    await page.getByRole('group', { name: '¿El Plan tiene anexos?', exact: true }).getByRole('button', { name: 'Con anexos', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'Con anexos', exact: true })).toHaveAttribute('aria-pressed', 'true')
     for (const title of ['Primer anexo', 'Segundo anexo']) {
       await openAction(page, 'Agregar anexo')
       await page.getByLabel('Título del anexo', { exact: true }).fill(title)
@@ -69,6 +70,7 @@ test('persistent Plan steps protect drafts, validate matrix and keep attachment 
       await page.getByRole('button', { name: 'Cancelar: Agregar anexo', exact: true }).click()
     }
     await expect(page.getByRole('button', { name: 'Subir Anexo A', exact: true })).toBeDisabled()
+    await expect(page.getByRole('button', { name: 'Sin anexos', exact: true })).toBeDisabled()
     await page.getByRole('button', { name: 'Subir Anexo B', exact: true }).click()
     await expect(page.getByRole('heading', { name: 'Anexo A. Segundo anexo', exact: true })).toBeVisible()
     await page.getByRole('button', { name: 'Editar Anexo A', exact: true }).click(); await page.getByLabel('Nuevo título del anexo').fill('Segundo anexo ajustado'); await page.getByRole('button', { name: 'Guardar anexo', exact: true }).click()

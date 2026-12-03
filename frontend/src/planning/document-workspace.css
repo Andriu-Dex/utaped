@@ -2586,3 +2586,44 @@ dialog.activity-modal-overlay::backdrop { background: transparent; }
 .matrix-summary-table thead th:nth-child(4) { width: 170px; min-width: 170px; }
 .matrix-summary-table thead th:nth-child(5) { width: 104px; min-width: 104px; }
 .card.matrix-source-card label.matrix-note-label { margin: 18px 0 6px; }
+
+/* Attachments step: compact heading, with/without switch and one row per attachment. */
+.attachment-card .attachment-heading { margin-bottom: 14px; }
+.attachment-card .attachment-heading h2 { margin: 2px 0 0; }
+.attachment-card .attachment-heading .field-help { margin: 4px 0 0; }
+.attachment-mode { display: grid; gap: 6px; margin: 0 0 16px; }
+.attachment-mode-label { font-size: .86rem; font-weight: 650; color: var(--text); }
+.attachment-mode-switch { display: inline-flex; width: fit-content; gap: 3px; padding: 3px; border: 1px solid var(--border); border-radius: 10px; background: var(--canvas); }
+.attachment-mode-switch button { min-height: 34px; padding: 6px 16px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--muted); font-size: .84rem; font-weight: 600; box-shadow: none; }
+.attachment-mode-switch button:hover:not(:disabled):not([aria-pressed='true']) { color: var(--text); background: var(--surface); }
+.attachment-mode-switch button[aria-pressed='true'] { background: var(--surface); color: var(--blue-800); border-color: rgba(11, 79, 138, .18); box-shadow: 0 1px 3px rgba(12, 41, 68, .1); }
+.attachment-mode-switch button:disabled:not([aria-pressed='true']) { opacity: .45; cursor: not-allowed; }
+.attachment-mode-switch button[aria-pressed='true']:disabled { opacity: 1; cursor: default; }
+.attachment-mode .field-help { font-size: .78rem; color: var(--muted); }
+.attachment-empty { margin: 14px 0 0; padding: 12px 14px; border: 1px dashed var(--border); border-radius: 10px; color: var(--muted); font-size: .86rem; }
+.attachment-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.attachment-list li { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.attachment-list-icon { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--blue-50); color: var(--blue-700); }
+.attachment-list-text { min-width: 0; }
+.attachment-list-text h3 { margin: 0; font-size: .92rem; line-height: 1.35; color: var(--text); overflow-wrap: anywhere; }
+.attachment-list-text small { display: block; margin-top: 2px; font-size: .78rem; color: var(--muted); overflow-wrap: anywhere; }
+.attachment-list-text p { margin: 4px 0 0; font-size: .82rem; color: var(--muted); }
+.attachment-list .attachment-actions { margin-top: 0; gap: 4px; flex-wrap: nowrap; }
+.attachment-list .attachment-actions .attachment-action { min-width: 34px; min-height: 34px; padding: 0; border-color: transparent; background: transparent; box-shadow: none; }
+.attachment-list .attachment-actions .attachment-action:hover:not(:disabled) { border-color: var(--border); }
+.attachment-card > .action-form { margin-top: 4px; }
+:root[data-theme='dark'] .attachment-mode-label, :root[data-theme='dark'] .attachment-list-text h3 { color: #e2e8f0; }
+:root[data-theme='dark'] .attachment-mode-switch { background: #102131; border-color: #244360; }
+:root[data-theme='dark'] .attachment-mode-switch button { color: #9fb6ca; }
+:root[data-theme='dark'] .attachment-mode-switch button:hover:not(:disabled):not([aria-pressed='true']) { color: #bce0fc; background: #172b3e; }
+:root[data-theme='dark'] .attachment-mode-switch button[aria-pressed='true'] { background: #183f60; color: #d9efff; border-color: #33495e; box-shadow: 0 1px 3px rgba(0, 0, 0, .5); }
+:root[data-theme='dark'] .attachment-empty { border-color: #33495e; color: #9fb6ca; }
+:root[data-theme='dark'] .attachment-list li { background: #14283b; border-color: #244360; }
+:root[data-theme='dark'] .attachment-list-icon { background: #183f60; color: #bce0fc; }
+:root[data-theme='dark'] .attachment-list .attachment-actions .attachment-action:hover:not(:disabled) { border-color: #33495e; background: #172b3e; }
+.attachment-card { container-type: inline-size; }
+@container (max-width: 560px) {
+  .attachment-list li { grid-template-columns: 30px minmax(0, 1fr); }
+  .attachment-list .attachment-actions { grid-column: 2; margin-left: -6px; }
+}
+.action-form-dialog:has(.attachment-edit-form) { min-height: 0; }

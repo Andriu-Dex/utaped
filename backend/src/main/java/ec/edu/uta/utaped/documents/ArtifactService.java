@@ -88,12 +88,12 @@ public class ArtifactService {
         if(events.snapshot(id)!=null) {
             blockers.addAll(events.blockers(id,plan.documentType()));
             if(plan.documentType().equals("T1")&&plan.justification().isBlank())blockers.add(new Blocker("Contenido","Complete la justificación del evento."));
-            if(annexes.enabled()&&annexes.items().isEmpty())blockers.add(new Blocker("Anexos","Agregue un PDF o seleccione No en anexos."));
+            if(annexes.enabled()&&annexes.items().isEmpty())blockers.add(new Blocker("Anexos","Agregue un anexo o elija «Sin anexos»."));
             return new Readiness(plan.rowVersion(),blockers.isEmpty(),List.copyOf(blockers));
         }
         if(!plan.documentType().equals("T1")) {
             blockers.addAll(plan.documentType().equals("T2")?reports.blockers(id,email):executions.blockers(id,email));
-            if(annexes.enabled()&&annexes.items().isEmpty()) blockers.add(new Blocker("Anexos","Agregue un PDF o seleccione No en anexos adicionales."));
+            if(annexes.enabled()&&annexes.items().isEmpty()) blockers.add(new Blocker("Anexos","Agregue un anexo o elija «Sin anexos»."));
             return new Readiness(plan.rowVersion(),blockers.isEmpty(),List.copyOf(blockers));
         }
         if(jdbc.queryForObject("SELECT count(*) FROM work_plan_matrix_recovery WHERE work_plan_id=? AND user_id=?",Integer.class,id,plan.teacherId())>0)
@@ -120,7 +120,7 @@ public class ArtifactService {
         // Mandatory catalog changes also apply when a draft is temporarily read-only.
         for(var d:matrix.definitions()) if(d.active() && d.mandatory() && matrix.activities().stream().noneMatch(a->d.id().equals(a.catalogId())))
             blockers.add(new Blocker("Actividades y matriz","Falta la actividad obligatoria: "+d.title()));
-        if(annexes.enabled() && annexes.items().isEmpty()) blockers.add(new Blocker("Anexos","Agregue un PDF o seleccione No en anexos."));
+        if(annexes.enabled() && annexes.items().isEmpty()) blockers.add(new Blocker("Anexos","Agregue un anexo o elija «Sin anexos»."));
         return new Readiness(plan.rowVersion(),blockers.isEmpty(),List.copyOf(blockers));
     }
     private Snapshot snapshot(UUID id,String email) {

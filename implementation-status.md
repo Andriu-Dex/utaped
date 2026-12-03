@@ -485,3 +485,7 @@ Acciones junto al título, pasos y modos de vista en una sola barra, vista previ
 ## Rediseño visual: editor del Plan, Contenido y matriz — 2026-12-03
 
 El paso 2 sin datos repetidos; el paso 3 con un solo encabezado «Actividades del Plan», un solo «Agregar actividad», fuente y nota en «Datos de la matriz», «Guardar matriz» solo con cambios, fichas compactas en vista dividida y una vista previa que reintenta sin aviso cuando el servidor está ocupado. [Reporte](docs/reports/2026-12-03-89-plan-editor-content-matrix.md).
+
+## Rediseño visual: editor del Plan, Anexos — 2026-12-03
+
+Encabezado dentro de la tarjeta con número de anexos y espacio usado, interruptor «Sin anexos / Con anexos», límites en una línea, una fila compacta por anexo con acciones en íconos, edición en un diálogo, avisos para el estado vacío y sin el botón «Recargar anexos». Aplica también a los anexos de T2 y T3. [Reporte](docs/reports/2026-12-03-90-plan-editor-attachments.md).
