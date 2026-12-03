@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api, type Account } from '../shared/api'
 import { ActionForm } from '../shared/ActionForm'
 import { Icon } from '../shared/Icon'
 import { Toast } from '../shared/Toast'
+import { confirmAction } from '../shared/confirm-action'
 import { ChangePassword } from './Access'
 import { Avatar } from './Avatar'
 import './profile.css'
@@ -16,8 +17,31 @@ interface Profile {
 const capabilityLabels = [['elaborate', 'Elaborar'], ['review', 'Revisar'], ['validate', 'Validar'], ['approve', 'Aprobar']] as const
 const roleLabels = { PRINCIPAL: 'Responsable principal', COORDINATOR: 'Coordinación', MEMBER: 'Integrante' }
 
-export function ProfileView({ account, onPasswordChanged }: { account: Account; onPasswordChanged: () => void }) {
+const maxPhotoBytes = 3 * 1024 * 1024
+
+export function ProfileView({ account, onPasswordChanged, onAccountChanged }: { account: Account; onPasswordChanged: () => void; onAccountChanged: () => Promise<void> }) {
   const [profile, setProfile] = useState<Profile | null>(null), [error, setError] = useState(''), [reload, setReload] = useState(0)
+  const [notice, setNotice] = useState(''), [photoBusy, setPhotoBusy] = useState(false)
+  const photoInput = useRef<HTMLInputElement>(null)
+  async function changePhoto(file: File | undefined) {
+    if (photoInput.current) photoInput.current.value = ''
+    if (!file) return
+    // Early client checks only spare a round trip; the server re-validates and re-encodes.
+    if (!['image/jpeg', 'image/png'].includes(file.type)) { setError('Seleccione una imagen JPG o PNG.'); return }
+    if (file.size > maxPhotoBytes) { setError('La imagen debe pesar como máximo 3 MB.'); return }
+    const body = new FormData(); body.append('file', file)
+    setPhotoBusy(true); setError('')
+    try { await api('/auth/profile/avatar', 'PUT', body); await onAccountChanged(); setNotice('Foto de perfil actualizada.') }
+    catch (e) { setError(e instanceof Error ? e.message : 'No se pudo actualizar la foto.') }
+    finally { setPhotoBusy(false) }
+  }
+  async function removePhoto() {
+    if (!(await confirmAction('¿Quitar la foto de perfil? Se mostrarán sus iniciales.'))) return
+    setPhotoBusy(true); setError('')
+    try { await api('/auth/profile/avatar', 'DELETE'); await onAccountChanged(); setNotice('Foto de perfil quitada.') }
+    catch (e) { setError(e instanceof Error ? e.message : 'No se pudo quitar la foto.') }
+    finally { setPhotoBusy(false) }
+  }
   useEffect(() => {
     let active = true
     api<Profile>('/auth/profile').then(value => { if (active) { setProfile(value); setError('') } }).catch(e => { if (active) setError(e instanceof Error ? e.message : 'No se pudo consultar el perfil.') })
@@ -31,10 +55,17 @@ export function ProfileView({ account, onPasswordChanged }: { account: Account; 
         <span className="section-kicker">MI CUENTA</span>
         <h1>{account.displayName}</h1>
         <p className="muted">{account.email}</p>
+        <div className="profile-photo-actions">
+          <input ref={photoInput} type="file" accept="image/jpeg,image/png" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={event => void changePhoto(event.target.files?.[0])} />
+          <button type="button" className="secondary" disabled={photoBusy} onClick={() => photoInput.current?.click()}><Icon name="user" size={16} />{account.avatarVersion ? 'Cambiar foto' : 'Subir foto'}</button>
+          {account.avatarVersion && <button type="button" className="secondary" disabled={photoBusy} onClick={() => void removePhoto()}><Icon name="trash" size={16} />Quitar foto</button>}
+          <small className="field-help">JPG o PNG, hasta 3 MB. Se recorta en cuadrado.</small>
+        </div>
       </div>
       {account.systemRole === 'ADMIN' && <span className="status-badge active">Administración</span>}
     </header>
     {error && <Toast message={error} onDismiss={() => setError('')} />}
+    {notice && <Toast message={notice} tone="success" onDismiss={() => setNotice('')} />}
     <div className="profile-grid">
       <section className="card profile-card" aria-label="Datos de la cuenta">
         <div className="section-heading"><span className="section-icon"><Icon name="user" /></span><div><span className="section-kicker">IDENTIDAD INSTITUCIONAL</span><h2>Datos de la cuenta</h2></div></div>

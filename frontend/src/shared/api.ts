@@ -60,7 +60,7 @@ export async function downloadPrivateResult(path: string, filename: string) {
   const url = URL.createObjectURL(await response.blob())
   try { const link = document.createElement('a'); link.href = url; link.download = filename; document.body.append(link); link.click(); link.remove() } finally { window.setTimeout(() => URL.revokeObjectURL(url), 1000) }
 }
-export interface Account { id: string; email: string; username: string | null; firstNames: string | null; lastNames: string | null; displayName: string; systemRole: 'ADMIN' | 'USER'; mustChangePassword: boolean }
+export interface Account { id: string; email: string; username: string | null; firstNames: string | null; lastNames: string | null; displayName: string; systemRole: 'ADMIN' | 'USER'; mustChangePassword: boolean; avatarVersion?: number | null }
 export interface Group { id: string; name: string; group_type: string; membership_role: string | null; collective_label: string; active: boolean; row_version: number; completion_status?: 'APPROVED' | 'VALIDATED' | null }
 export const groupTypeLabels: Record<string, string> = {
   COMMISSION: 'Comisión',

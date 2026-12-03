@@ -26,3 +26,8 @@
 :root[data-theme='dark'] .profile-list li, :root[data-theme='dark'] .profile-capabilities li.is-disabled { background: #14283b; }
 :root[data-theme='dark'] .profile-capabilities li.is-enabled { background: rgba(23, 115, 105, .25); color: #8ed6c4; }
 @media (max-width: 1199px) { .profile-grid { grid-template-columns: 1fr; } }
+.profile-photo-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 12px; }
+.profile-photo-actions button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; font-size: .82rem; }
+.profile-photo-actions .field-help { margin: 0; }
+img.avatar.avatar-photo { object-fit: cover; background: var(--surface); border: 1px solid var(--border); }
+:root[data-theme='dark'] img.avatar.avatar-photo { border-color: #244360; }

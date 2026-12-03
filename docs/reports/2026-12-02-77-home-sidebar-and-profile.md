@@ -15,8 +15,15 @@ Primera pantalla de la revisión visual (rama `feature/visual-redesign`): inicio
   - Cambio de contraseña dentro de un `ActionForm` cerrado por defecto.
   - Funciones habilitadas, grupos del período activo y cargos institucionales.
 - Backend: `GET /api/auth/profile`, de solo lectura y limitado a la cuenta autenticada.
+- Foto de perfil: «Subir/Cambiar foto» y «Quitar foto» (con confirmación) en el encabezado del perfil. Acepta JPG o PNG de hasta 3 MB y hasta 8000 px por lado.
+  - El servidor decodifica la imagen, la recorta en cuadrado y la vuelve a codificar como JPEG de 256 px. No conserva los bytes ni los metadatos originales (EXIF/GPS).
+  - Se guarda en PostgreSQL (`user_avatar`, migración V53) y se sirve solo a la cuenta autenticada (`/api/auth/profile/avatar`), con URL versionada y caché privada.
+  - `/auth/me` expone `avatarVersion`. El avatar de la barra superior y el del perfil muestran la foto o, si no hay, las iniciales.
+  - No se usan servicios externos.
 
 ## Validaciones ejecutadas
+
+- Foto: `AvatarNormalizationTests` (recorte y salida JPEG de 256 px; rechazo de GIF, contenido no válido y dimensiones excesivas). Prueba de aceptación de subida, visualización en la barra superior y eliminación. Aceptación: 70 superadas y 2 omitidas; E2E: 8 superadas.
 
 - Frontend: lint, `tsc` y build.
 - Backend (`scripts/test-backend.ps1`): 431 pruebas, 1 fallo intermitente en `audioCaptchaIsPrivateRepeatableExpiringAndConsumedWithTheVisualChallenge` (duración del audio), ajeno a esta entrega. En una ejecución aislada pasaron ese test y `OrganizationIntegrationTests`, incluida la nueva prueba del perfil.
@@ -26,4 +33,4 @@ Primera pantalla de la revisión visual (rama `feature/visual-redesign`): inicio
 
 ## Pendientes
 
-- Foto de perfil: se hará después en esta misma rama.
+- Mostrar la foto de otras personas (por ejemplo, en listas de integrantes) requeriría un endpoint con control de acceso; por ahora se muestran sus iniciales.
