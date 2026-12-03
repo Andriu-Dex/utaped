@@ -453,3 +453,7 @@ Espacio de trabajo de revisión con cabecera compacta, documento más amplio, di
 ## Rediseño visual: revisión y firma del elaborador — 2026-12-02
 
 Barra superior opaca, pasos fijos sin hueco, confirmación junto a «Preparar firma», comprobación compacta y espacios de firma plegables. [Reporte](docs/reports/2026-12-02-81-author-signing.md).
+
+## Rediseño visual: consulta documental — 2026-12-03
+
+Herramientas integradas en el encabezado, subtítulo de consulta, panel lateral sin observaciones vacías, información en dos columnas con divisor arrastrable y vista previa que ya no desplaza la ventana al cargar. [Reporte](docs/reports/2026-12-03-82-document-consultation.md).

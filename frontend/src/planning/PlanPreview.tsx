@@ -161,7 +161,12 @@ export function PlanPreview({ plan, draft, step, focus, dirty, textDirty, prepar
     handledScroll.current = scrollRequest.id
     // ponytail: brief pause so the observer does not override an explicit jump; switch to scrollend when Safari supports it.
     observerPausedUntil.current = Date.now() + 400
-    element.scrollIntoView({ block: 'start' })
+    // When the sticky preview card is its own scroller, move only the card so the page header stays in view.
+    const scroller = element.closest<HTMLElement>('.plan-preview.card')
+    if (scroller && scroller.scrollHeight > scroller.clientHeight && getComputedStyle(scroller).overflowY !== 'visible') {
+      const margin = parseFloat(getComputedStyle(element).scrollMarginTop) || 0
+      scroller.scrollTo({ top: element.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - margin })
+    } else element.scrollIntoView({ block: 'start' })
   }, [scrollRequest, showViewer, pageCount])
   useEffect(() => {
     if (!showViewer) return

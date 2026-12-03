@@ -1,7 +1,7 @@
 import { FileInput } from '../shared/FileInput'
 import { confirmAction } from '../shared/confirm-action'
 import { ActionForm } from '../shared/ActionForm'
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type FormEvent, type PointerEvent } from 'react'
 import { confirmAndSign } from '../shared/confirmed-signature'
 import { api, download } from '../shared/api'
 import { Icon } from '../shared/Icon'
@@ -179,7 +179,7 @@ export function ReviewWorkspace({
   </section>
 }
 
-export function ReviewInspector({ id, accountId, title, onBack, onDirtyChange, backLabel = 'Volver' }: { backLabel?: string; id: string; accountId: string; title: string; onBack: () => void; onDirtyChange: (dirty: boolean) => void }) {
+export function ReviewInspector({ id, accountId, title, onBack, onDirtyChange, backLabel = 'Volver', kicker = 'ARTEFACTO FIRMADO · REVISIÓN', tools }: { backLabel?: string; kicker?: string; tools?: ReactNode; id: string; accountId: string; title: string; onBack: () => void; onDirtyChange: (dirty: boolean) => void }) {
   const [state, setState] = useState<ReviewState | null>(null); const [page, setPage] = useState(0); const [message, setMessage] = useState(''); const [region, setRegion] = useState<Region | null>(null)
   const [signingDirty, setSigningDirty] = useState(false)
   const [documentWidth, setDocumentWidth] = useState(64)
@@ -369,7 +369,7 @@ export function ReviewInspector({ id, accountId, title, onBack, onDirtyChange, b
 
   return <section>
     <header className="plan-wizard-header">
-      <span className="section-kicker review-kicker">ARTEFACTO FIRMADO · REVISIÓN</span>
+      <span className="section-kicker review-kicker">{kicker}</span>
       <div className="plan-header-title-row">
         <button
           type="button"
@@ -410,6 +410,7 @@ export function ReviewInspector({ id, accountId, title, onBack, onDirtyChange, b
             <span>{state.review.status === 'VALIDATED' ? 'Descargar validado' : 'Descargar aprobado'}</span>
           </button>
         )}
+        {tools}
       </div>}
     </header>
     {error && <Toast message={error} onDismiss={() => setError('')} />}{notice && <Toast tone="success" message={notice} onDismiss={() => setNotice('')} />}
@@ -463,10 +464,10 @@ export function ReviewInspector({ id, accountId, title, onBack, onDirtyChange, b
               )}
             </div>
           </div>
-          <button type="button" className="link reload-page-link" onClick={() => { setImageError(false); setReload(r => r + 1) }}>
+          {imageError && <button type="button" className="link reload-page-link" onClick={() => { setImageError(false); setReload(r => r + 1) }}>
             <Icon name="refresh" size={13} />
             <span>Recargar página</span>
-          </button>
+          </button>}
         </section>
         <WorkspaceResizer value={documentWidth} onChange={setDocumentWidth} min={45} max={75} defaultValue={64} />
         <aside className="review-side">
@@ -538,7 +539,7 @@ export function ReviewInspector({ id, accountId, title, onBack, onDirtyChange, b
               )}
             </section>
           )}
-          <section className="card review-observations-card">
+          {(task || state.observations.length > 0) && <section className="card review-observations-card">
             <div className="section-heading">
               <span className="section-icon"><Icon name="document" /></span>
               <div>
@@ -720,7 +721,7 @@ export function ReviewInspector({ id, accountId, title, onBack, onDirtyChange, b
                 ))}
               </ul>
             )}
-          </section>
+          </section>}
 
           <section className="card review-stages-card">
             <div className="section-heading">

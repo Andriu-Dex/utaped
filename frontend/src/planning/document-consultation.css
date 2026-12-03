@@ -1,11 +1,17 @@
-.consultation-actions { margin: 20px 0; }
-.document-consultation-layout { display:grid; grid-template-columns:minmax(280px,.85fr) minmax(0,1.4fr); gap:24px; align-items:start; }
+.consultation-tools { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-left:auto; }
+.consultation-tools button { min-height:36px; padding:6px 14px; font-size:.86rem; }
+.consultation-tools .icon-button { width:36px; padding:0; display:inline-grid; place-items:center; }
+.document-consultation > .plan-wizard-header { margin-bottom:20px; }
+.document-consultation-layout { display:grid; grid-template-columns:minmax(260px,var(--consultation-info-width,38%)) 14px minmax(0,1fr); gap:10px; align-items:start; }
 .document-consultation-layout > * { min-width:0; }
 .document-consultation-layout .card { margin-top:0; }
-.document-consultation-layout dt { font-size:.85rem; color:var(--muted); margin-top:14px; }
-.document-consultation-layout dd { margin:4px 0 0; overflow-wrap:anywhere; }
+.consultation-facts { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:14px 18px; margin:14px 0 12px; }
+.consultation-facts dt { font-size:.78rem; color:var(--muted); }
+.consultation-facts dd { margin:3px 0 0; font-weight:600; color:var(--text); overflow-wrap:anywhere; }
+:root[data-theme='dark'] .consultation-facts dd { color:#e2e8f0; }
 .consultation-confirmation { padding:18px; margin:20px 0; border:1px solid var(--border); border-radius:12px; background:var(--surface); }
 @media (max-width:1199px) {
   .document-consultation-layout { grid-template-columns:minmax(0,1fr); }
+  .document-consultation-layout > .plan-workspace-resizer { display:none; }
   .document-consultation-layout .plan-preview.card { position:static; max-height:none; }
 }
