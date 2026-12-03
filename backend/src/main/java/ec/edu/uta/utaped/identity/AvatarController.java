@@ -72,8 +72,14 @@ public class AvatarController {
             try {
                 if (!FORMATS.contains(reader.getFormatName().toLowerCase(java.util.Locale.ROOT))) throw invalid("Seleccione una imagen JPG o PNG.");
                 reader.setInput(input, true, true);
-                if (reader.getWidth(0) > MAX_SOURCE_SIDE || reader.getHeight(0) > MAX_SOURCE_SIDE) throw invalid("La imagen es demasiado grande.");
-                source = reader.read(0);
+                int width = reader.getWidth(0), height = reader.getHeight(0);
+                if (width > MAX_SOURCE_SIDE || height > MAX_SOURCE_SIDE) throw invalid("La imagen es demasiado grande.");
+                // Decode only the centered square, subsampled to about twice the target size, so memory stays bounded (~1 MB raster).
+                int side = Math.min(width, height), step = Math.max(1, side / (SIZE * 2));
+                var param = reader.getDefaultReadParam();
+                param.setSourceRegion(new java.awt.Rectangle((width - side) / 2, (height - side) / 2, side, side));
+                param.setSourceSubsampling(step, step, 0, 0);
+                source = reader.read(0, param);
             } catch (IOException | RuntimeException e) {
                 if (e instanceof ResponseStatusException status) throw status;
                 throw invalid("No se pudo leer la imagen.");
