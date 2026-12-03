@@ -14,7 +14,7 @@ export interface PlanOptions {
   canCreateDerived?: boolean
   defaultJustification?: string
 }
-export interface PlanPage { items: Pick<WorkPlan, 'id' | 'title' | 'groupName' | 'periodName' | 'documentState' | 'formalVersion' | 'updatedAt' | 'editable' | 'documentType' | 'archivedAt' | 'canManage' | 'rowVersion'>[]; total: number; page: number; size: number }
+export interface PlanPage { items: Pick<WorkPlan, 'id' | 'title' | 'groupName' | 'periodName' | 'documentState' | 'formalVersion' | 'updatedAt' | 'editable' | 'documentType' | 'archivedAt' | 'canManage' | 'rowVersion'>[]; total: number; page: number; size: number; counts?: Record<string, number> }
 export type PlanSummary = PlanPage['items'][number]
 
 export type ScopeOption = PlanOptions['scopes'][number]

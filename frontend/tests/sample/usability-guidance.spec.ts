@@ -112,3 +112,17 @@ test('a profile photo is re-encoded, shown in the topbar and can be removed', as
   await expect(topbarPhoto).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Subir foto de perfil', exact: true })).toBeVisible()
 })
+
+test('document state chips filter the list and show counts without a search button', async ({ page }) => {
+  await login(page, 'dev.principal')
+  await page.goto('/?view=documents')
+  const chips = page.getByRole('group', { name: 'Filtrar por estado', exact: true })
+  const drafts = chips.getByRole('button', { name: /^Borradores \d+$/ })
+  await expect(drafts).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Buscar', exact: true })).toHaveCount(0)
+  await drafts.click()
+  await expect(drafts).toHaveAttribute('aria-pressed', 'true')
+  const rows = page.locator('.documents-table tbody tr')
+  await expect(rows.first()).toBeVisible()
+  for (const status of await rows.locator('.status-badge').allTextContents()) expect(status).toBe('Borrador')
+})

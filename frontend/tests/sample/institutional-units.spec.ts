@@ -36,7 +36,6 @@ test('admin configures administrative provenance and the Plan inherits locked ca
   expect(plan.institutionalUnitType).toBe('ADMINISTRATIVE'); expect(plan.institutionalUnit).toBe(name); expect(plan.career).toBe('')
   await page.getByRole('button', { name: 'Documentos', exact: true }).click()
   await page.getByLabel('Buscar por título').fill(plan.title)
-  await page.getByRole('button', { name: 'Buscar', exact: true }).click()
   await page.getByRole('button', { name: 'Editar ' + plan.title, exact: false }).click()
   await expect(page.getByLabel('Tipo de unidad', { exact: true })).toHaveValue('ADMINISTRATIVE')
   await expect(page.getByLabel('Unidad institucional', { exact: true })).toBeDisabled()

@@ -27,7 +27,7 @@ test('persistent Plan steps protect drafts, validate matrix and keep attachment 
     await api(admin, '/admin/organization/scopes/' + scope.id + '/principal', 'PUT', { userId: author.id, rowVersion: 0 })
     const plan = await api(page, '/work-plans', 'POST', { scopeId: scope.id, groupId: group.id, periodId: period.id, title: 'Plan de navegación ' + suffix, requestKey: randomUUID() })
     await page.getByRole('button', { name: 'Documentos', exact: true }).click()
-    await page.getByLabel('Buscar por título').fill(suffix); await page.getByRole('button', { name: 'Buscar', exact: true }).click()
+    await page.getByLabel('Buscar por título').fill(suffix)
     await page.getByRole('button', { name: 'Editar ' + plan.title, exact: false }).click()
     const previewPanel = page.getByRole('complementary', { name: 'Previsualización simultánea del Plan', includeHidden: true })
     await previewPanel.evaluate(element => element.setAttribute('data-persistence-probe', 'same-panel'))

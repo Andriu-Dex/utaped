@@ -45,7 +45,6 @@ test('fictional people have realistic names in the profile and activity responsi
   const plan = await api(page, '/work-plans', 'POST', { scopeId: scope.id, groupId: scope.groupId, periodId: scope.periodId, requestKey: randomUUID() })
   await page.getByRole('button', { name: 'Documentos', exact: true }).click()
   await page.getByLabel('Buscar por título').fill(plan.title)
-  await page.getByRole('button', { name: 'Buscar', exact: true }).click()
   await page.getByRole('button', { name: 'Editar ' + plan.title, exact: false }).click()
   await page.getByRole('button', { name: /3\s*Actividades y matriz/ }).click()
   const next = page.getByRole('button', { name: 'Siguiente: Anexos', exact: true })

@@ -21,7 +21,7 @@ import { ContextualOrganization } from './institution/ContextualOrganization'
 import { ReviewWorkspace } from './workflow/ReviewWorkspace'
 
 type View = 'home' | 'profile' | 'documents' | 'reviews' | 'my-organization' | AdminPage
-const titles: Record<string, string> = { 'my-organization': 'Mi organización', home: 'Inicio', documents: 'Gestión documental', reviews: 'Revisión documental', ...Object.fromEntries(adminPages.map(page => [page.id, page.title])), profile: 'Mi perfil' }
+const titles: Record<string, string> = { 'my-organization': 'Mi organización', home: 'Inicio', documents: 'Documentos', reporting: 'Reportes de gestión', reviews: 'Revisión documental', ...Object.fromEntries(adminPages.map(page => [page.id, page.title])), profile: 'Mi perfil' }
 
 function parseRoute(): {
   view: View
@@ -287,7 +287,7 @@ export default function App() {
   return <div className={'shell' + (sidebarCollapsed ? ' sidebar-collapsed' : '')}><a className="skip-link" href="#main-content">Ir al contenido</a>
     <aside className="sidebar">
       <div className="sidebar-header">
-        <Brand compact={sidebarCollapsed} />
+        <Brand compact={sidebarCollapsed} caption="FISEI · UTA" />
         <button
           type="button"
           className="sidebar-toggle-btn"
@@ -331,12 +331,9 @@ export default function App() {
     <div className="workspace">
       <header className="topbar">
         <div className="topbar-branding">
-          <div>
-            <span className="breadcrumb">UTAPED <span>/</span> {account.mustChangePassword ? 'Primer acceso' : view === 'home' && administrative ? 'Panel general administrativo' : titles[view]}</span>
-            <span className="workspace-caption">Gestión Documental Académica</span>
-          </div>
+          <span className="breadcrumb">Gestión Documental Académica <span>/</span> <strong>{account.mustChangePassword ? 'Primer acceso' : view === 'home' && administrative ? 'Panel general administrativo' : titles[view]}</strong></span>
         </div>
-        <div className="topbar-actions"><span className="institution-pill">FISEI · UTA</span>{!account.mustChangePassword && <NotificationIndicator onOpenTarget={openNotification} />}{!account.mustChangePassword && <button type="button" className="topbar-account" aria-label="Abrir mi perfil" title={account.displayName} onClick={() => navigate('profile')}><Avatar account={account} /><span>{shortName(account)}</span></button>}</div>
+        <div className="topbar-actions">{!account.mustChangePassword && <NotificationIndicator onOpenTarget={openNotification} />}{!account.mustChangePassword && <button type="button" className="topbar-account" aria-label="Abrir mi perfil" title={account.displayName} onClick={() => navigate('profile')}><Avatar account={account} /><span>{shortName(account)}</span></button>}</div>
       </header>
       <main id="main-content" ref={content} tabIndex={-1}>{error && <Toast message={error} />}
       {account.mustChangePassword ? <ChangePassword temporary onComplete={async () => { try { setAccount(await api<Account>('/auth/me')); setView('home') } catch { clearAccount() } }} /> : <>

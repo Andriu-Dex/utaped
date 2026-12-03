@@ -437,3 +437,7 @@ Selección por tarjetas y período vigente preseleccionado, jerarquía de accion
 ## Rediseño visual: inicio, barra lateral y perfil — 2026-12-02
 
 Inicio en dos columnas con fases del período, cuenta en la barra lateral con nombre corto y vista «Mi perfil» (datos, contraseña, funciones y grupos). [Reporte](docs/reports/2026-12-02-77-home-sidebar-and-profile.md).
+
+## Rediseño visual: cabecera del menú lateral y Documentos — 2026-12-02
+
+Marca compacta en el menú lateral, barra superior en una línea y lista de Documentos con chips por estado, columna de actualización, filas clicables y menú «Más acciones». [Reporte](docs/reports/2026-12-02-78-sidebar-brand-and-documents-list.md).

@@ -117,7 +117,6 @@ async function openReview(page: Page, title: string, fromDocuments = false) {
   if (fromDocuments) {
     await page.getByRole('button', { name: 'Documentos', exact: true }).click()
     await page.getByLabel('Buscar por título').fill(title)
-    await page.getByRole('button', { name: 'Buscar', exact: true }).click()
     await page.getByRole('button', { name: 'Ver ' + title, exact: false }).click()
     await expect(page.getByAltText('Página 1 del documento firmado')).toBeVisible()
     await expect(page.getByRole('navigation', { name: 'Pasos del Plan', exact: true })).toHaveCount(0)
@@ -235,7 +234,7 @@ test('independent scoped T1, return, sequential signatures, evidence, T2 and for
     expect(createHash('sha256').update(readFileSync(localFile!)).digest('hex')).toBe(createHash('sha256').update(approvedBytes).digest('hex'))
     await author.getByRole('button', { name: 'Finalizar y volver a Documentos', exact: true }).click()
     await expect(author.getByRole('heading', { name: 'Mis documentos', exact: true })).toBeVisible()
-    await author.getByRole('button', { name: 'Archivar documento: ' + title, exact: true }).click()
+    await author.getByRole('button', { name: 'Más acciones: ' + title, exact: true }).click(); await author.getByRole('menuitem', { name: 'Archivar documento: ' + title, exact: true }).click()
     const archiveDialog = author.getByRole('dialog', { name: 'Archivar documento', exact: true })
     await expect(archiveDialog.getByText('Se conservarán el PDF firmado, las firmas y el historial.', { exact: false })).toBeVisible()
     await archiveDialog.screenshot({ path: 'test-results/archive-document-desktop.png' })
