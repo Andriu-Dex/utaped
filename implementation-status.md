@@ -493,3 +493,7 @@ Encabezado dentro de la tarjeta con número de anexos y espacio usado, interrupt
 ## Rediseño visual: editor del Plan, Revisar y firmar — 2026-12-03
 
 Encabezado «Revisar y firmar» dentro de la tarjeta de estado, firma sin tarjeta anidada, selector de versión sin texto cortado, sin lista duplicada de espacios de firma y «Elaboradores, opciones y circuito de revisión» como sección plegable con estilo propio debajo de la firma.
+
+## Rediseño visual: catálogo de actividades y anexos de imagen — 2026-12-03
+
+El diálogo «Agregar actividad» muestra búsqueda y origen en una fila, con el número de actividades por origen. Los filtros institucionales quedan plegados y cada actividad del catálogo es una tarjeta con su categoría. «Otra actividad» se presenta como una opción aparte, el estado vacío indica qué hacer y el contador aparece junto al botón. En el PDF, cada anexo de imagen comienza con su título «Anexo X. Título» y la imagen original justo debajo, en lugar de una imagen centrada en una página vacía. Los PDF anexos se insertan sin cambios, como antes. En el entorno de ejemplo se incorporaron al catálogo de cada comisión las actividades oficiales que sugiere la referencia institucional 2026.

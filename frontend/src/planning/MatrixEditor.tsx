@@ -27,12 +27,15 @@ export function MatrixEditor({ targetDocId, onBack, onPrevious, onNext, onDirtyC
   const [activityOrigin, setActivityOrigin] = useState(''), [activityQuery, setActivityQuery] = useState('')
   const [strategy, setStrategy] = useState('')
   const [objective, setObjective] = useState(''), [criterion, setCriterion] = useState(''), [indicator, setIndicator] = useState('')
-  const availableDefinitions = saved?.definitions.filter(d => d.active && !draft?.activities.some(a => a.catalogId === d.id) && (!activityOrigin || d.category === activityOrigin)) ?? []
+  const catalogDefinitions = saved?.definitions.filter(d => d.active && !draft?.activities.some(a => a.catalogId === d.id)) ?? []
+  const availableDefinitions = catalogDefinitions.filter(d => !activityOrigin || d.category === activityOrigin)
   const objectives = [...new Set(availableDefinitions.map(d => d.context?.objective).filter((value): value is string => !!value))]
   const strategies = [...new Set(availableDefinitions.filter(d => !objective || d.context?.objective === objective).map(d => d.context?.strategy).filter((value): value is string => !!value))]
   const criteria = [...new Set(availableDefinitions.filter(d => !objective || d.context?.objective === objective).map(d => d.context?.criterion).filter((value): value is string => !!value))]
   const indicators = [...new Set(availableDefinitions.filter(d => (!objective || d.context?.objective === objective) && (!criterion || d.context?.criterion === criterion)).map(d => d.context?.indicator).filter((value): value is string => !!value))]
   const filteredDefinitions = availableDefinitions.filter(d => (!strategy || d.context?.strategy === strategy) && (!objective || d.context?.objective === objective) && (!criterion || d.context?.criterion === criterion) && (!indicator || d.context?.indicator === indicator) && [d.title, d.context?.objective, d.context?.criterion, d.context?.indicator, d.context?.strategy].join(' ').toLocaleLowerCase('es').includes(activityQuery.toLocaleLowerCase('es')))
+  const activeFilters = [objective, strategy, criterion, indicator].filter(Boolean).length
+  const clearFilters = () => { setActivityOrigin(''); setActivityQuery(''); setObjective(''); setStrategy(''); setCriterion(''); setIndicator('') }
   const [editingActivityId, setEditingActivityId] = useState<string | null>(null)
   const [addKey, setAddKey] = useState(0), [addRequest, setAddRequest] = useState(0)
   const [attempted, setAttempted] = useState(false)
@@ -538,24 +541,71 @@ export function MatrixEditor({ targetDocId, onBack, onPrevious, onNext, onDirtyC
                 <p className="matrix-modal-intro">
                   Seleccione las actividades del catálogo institucional o elija «Otra actividad» para especificar una actividad complementaria.
                 </p>
-                <div className="grid">
-                  <label>Origen de actividades<select value={activityOrigin} onChange={e => { setActivityOrigin(e.target.value); setObjective(''); setStrategy(''); setCriterion(''); setIndicator(''); setCatalogId(e.target.value === 'OTHER' ? '__OTHER__' : '') }}><option value="">Todos los orígenes</option>{Object.entries(categoryLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-                  <label>Buscar actividad<input type="search" value={activityQuery} onChange={e => { setActivityQuery(e.target.value); setCatalogId('') }} /></label>
+                <div className="matrix-catalog-toolbar">
+                  <label className="matrix-catalog-search">
+                    <span>Buscar actividad</span>
+                    <span className="matrix-catalog-search-field">
+                      <Icon name="search" size={16} />
+                      <input type="search" placeholder="Título, indicador o estrategia…" value={activityQuery} onChange={e => { setActivityQuery(e.target.value); setCatalogId('') }} />
+                    </span>
+                  </label>
+                  <label>
+                    Origen de actividades
+                    <select value={activityOrigin} onChange={e => { setActivityOrigin(e.target.value); setObjective(''); setStrategy(''); setCriterion(''); setIndicator(''); setCatalogId('') }}>
+                      <option value="">Todos los orígenes ({catalogDefinitions.length})</option>
+                      {Object.entries(categoryLabels).map(([value, label]) => <option key={value} value={value}>{label} ({catalogDefinitions.filter(d => d.category === value).length})</option>)}
+                    </select>
+                  </label>
                 </div>
-                {!!objectives.length && <label>Objetivo estratégico<select value={objective} onChange={e => { setObjective(e.target.value); setStrategy(''); setCriterion(''); setIndicator(''); setCatalogId('') }}><option value="">Todos los objetivos</option>{objectives.map(value => <option key={value} value={value}>{value}</option>)}</select></label>}
-                {!!strategies.length && <label>Estrategia<select value={strategy} onChange={e => { setStrategy(e.currentTarget.value); setCatalogId('') }}><option value="">Todas las estrategias</option>{strategies.map(value => <option key={value} value={value}>{value}</option>)}</select></label>}
-                {!!criteria.length && <label>Criterio<select value={criterion} onChange={e => { setCriterion(e.target.value); setIndicator(''); setCatalogId('') }}><option value="">Todos los criterios</option>{criteria.map(value => <option key={value} value={value}>{value}</option>)}</select></label>}
-                {!!indicators.length && <label>Indicador<select value={indicator} onChange={e => { setIndicator(e.target.value); setCatalogId('') }}><option value="">Todos los indicadores</option>{indicators.map(value => <option key={value} value={value}>{value}</option>)}</select></label>}
-                <p role="status">{filteredDefinitions.length} actividades disponibles · {selectedDefinitions.length} seleccionadas</p>
+                {!!(objectives.length || strategies.length || criteria.length || indicators.length) && (
+                  <details className="matrix-catalog-filters">
+                    <summary>
+                      <Icon name="chevronDown" size={16} />
+                      <span>Filtros institucionales</span>
+                      {activeFilters > 0 && <span className="status-badge">{activeFilters} {activeFilters === 1 ? 'activo' : 'activos'}</span>}
+                    </summary>
+                    <div className="matrix-catalog-filter-grid">
+                      {!!objectives.length && <label>Objetivo estratégico<select value={objective} onChange={e => { setObjective(e.target.value); setStrategy(''); setCriterion(''); setIndicator(''); setCatalogId('') }}><option value="">Todos los objetivos</option>{objectives.map(value => <option key={value} value={value}>{value}</option>)}</select></label>}
+                      {!!strategies.length && <label>Estrategia<select value={strategy} onChange={e => { setStrategy(e.currentTarget.value); setCatalogId('') }}><option value="">Todas las estrategias</option>{strategies.map(value => <option key={value} value={value}>{value}</option>)}</select></label>}
+                      {!!criteria.length && <label>Criterio<select value={criterion} onChange={e => { setCriterion(e.target.value); setIndicator(''); setCatalogId('') }}><option value="">Todos los criterios</option>{criteria.map(value => <option key={value} value={value}>{value}</option>)}</select></label>}
+                      {!!indicators.length && <label>Indicador<select value={indicator} onChange={e => { setIndicator(e.target.value); setCatalogId('') }}><option value="">Todos los indicadores</option>{indicators.map(value => <option key={value} value={value}>{value}</option>)}</select></label>}
+                    </div>
+                  </details>
+                )}
                 <div className="catalog-reference-list" aria-label="Actividades del catálogo">
-                  {filteredDefinitions.map(d => <label key={d.id} className="catalog-reference-option"><input type="checkbox" checked={selectedDefinitions.includes(d.id)} onChange={e => { setCatalogId(''); setOtherTitle(''); setSelectedDefinitions(ids => e.target.checked ? [...ids, d.id] : ids.filter(id => id !== d.id)) }} /><span><strong>{d.title}</strong><small>{[categoryLabels[d.category], d.context?.indicator, d.context?.strategy].filter(Boolean).join(' · ')}</small></span></label>)}
-                  {!filteredDefinitions.length && <p>No hay actividades con estos filtros.</p>}
+                  {filteredDefinitions.map(d => (
+                    <label key={d.id} className="catalog-reference-option">
+                      <input type="checkbox" checked={selectedDefinitions.includes(d.id)} onChange={e => { setCatalogId(''); setOtherTitle(''); setSelectedDefinitions(ids => e.target.checked ? [...ids, d.id] : ids.filter(id => id !== d.id)) }} />
+                      <span>
+                        <strong>{d.title}</strong>
+                        <span className="catalog-reference-meta">
+                          <span className="catalog-reference-badge">{categoryLabels[d.category]}</span>
+                          {[d.context?.indicator, d.context?.strategy].some(Boolean) && <small>{[d.context?.indicator, d.context?.strategy].filter(Boolean).join(' · ')}</small>}
+                        </span>
+                      </span>
+                    </label>
+                  ))}
+                  {!filteredDefinitions.length && (
+                    <div className="catalog-reference-empty">
+                      <span className="catalog-reference-empty-icon"><Icon name={catalogDefinitions.length ? 'search' : 'list'} size={20} /></span>
+                      <strong>{catalogDefinitions.length ? 'Ninguna actividad coincide con los filtros' : 'El catálogo de esta comisión no tiene actividades disponibles'}</strong>
+                      <p>{catalogDefinitions.length ? 'Cambie el origen o la búsqueda para ver más actividades del catálogo.' : 'Registre una actividad propia con «Otra actividad».'}</p>
+                      {catalogDefinitions.length > 0 && <button type="button" className="secondary" onClick={clearFilters}>Limpiar filtros</button>}
+                    </div>
+                  )}
                 </div>
-                <button type="button" className="secondary" onClick={() => { setSelectedDefinitions([]); setCatalogId('__OTHER__') }}>Otra actividad (especifique)</button>
+                <button type="button" className={'matrix-other-option' + (catalogId === '__OTHER__' ? ' is-active' : '')} aria-pressed={catalogId === '__OTHER__'} aria-label="Otra actividad (especifique)" aria-describedby="matrix-other-help" onClick={() => { setSelectedDefinitions([]); setCatalogId('__OTHER__') }}>
+                  <span className="matrix-other-icon"><Icon name="plus" size={18} /></span>
+                  <span>
+                    <strong>Otra actividad (especifique)</strong>
+                    <small id="matrix-other-help">Para una actividad que no está en el catálogo institucional.</small>
+                  </span>
+                </button>
                 {catalogId === '__OTHER__' && (
                   <label>
                     Título de Otra actividad
                     <input
+                      autoFocus
                       maxLength={500}
                       placeholder="Ingrese la denominación de la actividad…"
                       value={otherTitle}
@@ -564,6 +614,9 @@ export function MatrixEditor({ targetDocId, onBack, onPrevious, onNext, onDirtyC
                   </label>
                 )}
                 <div className="action-form-actions">
+                  <p className="matrix-catalog-count" role="status">
+                    {filteredDefinitions.length} {filteredDefinitions.length === 1 ? 'actividad disponible' : 'actividades disponibles'} · {selectedDefinitions.length} {selectedDefinitions.length === 1 ? 'seleccionada' : 'seleccionadas'}
+                  </p>
                   <button type="button" disabled={draft.activities.length >= 100 || (!selectedDefinitions.length && (!catalogId || (catalogId === '__OTHER__' && !otherTitle.trim())))} onClick={add}>
                     <Icon name="plus" size={15} />
                     <span>{selectedDefinitions.length ? 'Incorporar selección (' + selectedDefinitions.length + ')' : 'Agregar actividad'}</span>
