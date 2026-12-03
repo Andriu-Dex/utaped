@@ -547,6 +547,14 @@ class ReviewExecutionIntegrationTests extends DocumentIntegrationTests {
         byte[] pdf=reviews.content(reportReview,email);java.nio.file.Files.createDirectories(java.nio.file.Path.of("target/document-qa"));java.nio.file.Files.write(java.nio.file.Path.of("target/document-qa/t2-approved.pdf"),pdf);
         try(var rendered=org.apache.pdfbox.Loader.loadPDF(pdf)) { String text=new org.apache.pdfbox.text.PDFTextStripper().getText(rendered);assertFalse(text.contains("INFORME DE: Informe:"));assertHeaderDateIsInTheRightCell(rendered);assertTrue(text.replaceAll("\\s+"," ").contains("UNIDAD ACADÉMICA: Facultad de Ingeniería en Sistemas, Electrónica e Industrial"));assertFalse(text.contains("UNIDAD ACADÉMICA / ADMINISTRATIVA"));assertTrue(text.contains("ANTECEDENTES"));assertTrue(text.contains("CONCLUSIONES"));assertFalse(text.contains("@@SIG"));for(int i=0;i<rendered.getNumberOfPages();i++) java.nio.file.Files.write(java.nio.file.Path.of("target/document-qa/t2-page-"+i+".png"),artifacts.renderPage(pdf,i)); }
     }
+    @Test void executionReportDraftPreviewRendersTheSavedCutWhileEditing() throws Exception {
+        UUID review=submit(false);approve(review);
+        var execution=executions.create(id,email);var activity=activities.get(id,email).activities().getFirst();
+        executions.save(execution.id(),email,new ec.edu.uta.utaped.planning.ExecutionReportService.Save(execution.rowVersion(),execution.title(),List.of(activity.id()),List.of(new ec.edu.uta.utaped.planning.ReportService.Result(activity.id(),null,"")),"","","","","","","",List.of(),""));
+        var draft=plans.get(execution.id(),email);
+        var view=artifacts.draftPreview(execution.id(),email,new ec.edu.uta.utaped.documents.ArtifactModels.DraftPreview(draft.rowVersion(),draft.justification(),draft.objective(),0,"COVER"));
+        assertFalse(view.pages().isEmpty());
+    }
     @Test void emptyReportAnnexesKeepTheirHeadingAndNotApplicableText() throws Exception {
         UUID review=submit(false);approve(review);var activity=activities.get(id,email).activities().getFirst();
         var result=new ec.edu.uta.utaped.planning.ReportService.Result(activity.id(),java.math.BigDecimal.ZERO,"No se adjunta evidencia porque la actividad no se ejecutó en este corte.");

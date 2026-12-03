@@ -497,3 +497,16 @@ Encabezado «Revisar y firmar» dentro de la tarjeta de estado, firma sin tarjet
 ## Rediseño visual: catálogo de actividades y anexos de imagen — 2026-12-03
 
 El diálogo «Agregar actividad» muestra búsqueda y origen en una fila, con el número de actividades por origen. Los filtros institucionales quedan plegados y cada actividad del catálogo es una tarjeta con su categoría. «Otra actividad» se presenta como una opción aparte, el estado vacío indica qué hacer y el contador aparece junto al botón. En el PDF, cada anexo de imagen comienza con su título «Anexo X. Título» y la imagen original justo debajo, en lugar de una imagen centrada en una página vacía. Los PDF anexos se insertan sin cambios, como antes. En el entorno de ejemplo se incorporaron al catálogo de cada comisión las actividades oficiales que sugiere la referencia institucional 2026.
+
+## Rediseño visual: editor del Informe de ejecución (T3) — 2026-12-03
+
+El Informe de ejecución usa la misma disposición que el Plan:
+- **Cabecera:** compacta, con «Seguimiento del documento».
+- **Pasos:** siete pasos en una sola fila.
+- **Vista:** dividida, de edición o de previsualización, con redimensionador y vista previa del contenido guardado.
+- **Anexos y «Firma y finalización»:** se muestran dentro del mismo editor. Los enlaces «Revisar» de la comprobación llevan al paso pendiente.
+- **Paso 2:** contador de actividades con resultado y porcentaje compacto.
+- **FODA:** matriz 2×2.
+- **Acciones de mejora:** estado vacío explicativo y tarjetas por acción.
+
+La vista previa de borradores T3 ya no falla cuando una actividad seleccionada todavía no tiene porcentaje.

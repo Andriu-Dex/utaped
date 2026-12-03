@@ -2827,3 +2827,44 @@ dialog.activity-modal-overlay::backdrop { background: transparent; }
 :root[data-theme='dark'] .final-document-options > summary:hover { background: #172b3e; }
 :root[data-theme='dark'] .final-document-options[open] > summary, :root[data-theme='dark'] .final-document-options > .card + .card { border-color: #244360; }
 :root[data-theme='dark'] .final-document-options > .card { background: transparent; }
+
+/* Execution report (T3) editor */
+.execution-step-card form > fieldset { display: grid; gap: 14px; }
+.execution-results-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.execution-evidence-coverage { color: var(--muted); font-size: 0.9rem; }
+.execution-result { border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; background: var(--surface); }
+.execution-result.is-selected { border-color: var(--blue-700); box-shadow: 0 4px 14px rgba(12, 41, 68, 0.08); }
+.execution-result .check { font-weight: 600; }
+.execution-result-fields { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 12px; margin-top: 10px; align-items: start; }
+.execution-percentage-input { display: flex; align-items: center; gap: 6px; }
+.execution-percentage-input input { width: 100%; }
+.foda-matrix { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.foda-quadrant { border: 1px solid var(--border); border-top: 4px solid var(--blue-700); border-radius: 12px; padding: 10px 12px; background: var(--canvas); }
+.foda-quadrant.foda-weaknesses, .foda-quadrant.foda-threats { border-top-color: var(--teal-600); }
+.foda-hint { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.improvement-empty { display: flex; gap: 12px; align-items: flex-start; border: 1px dashed var(--border); border-radius: 12px; padding: 14px; color: var(--blue-900); background: var(--canvas); }
+.improvement-empty p { margin: 2px 0 0; color: var(--muted); }
+.improvement-action-card { border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px 14px; background: var(--surface); box-shadow: var(--shadow-sm); }
+.improvement-action-header { display: flex; align-items: center; justify-content: space-between; }
+.execution-step-footer { display: grid; gap: 12px; margin-top: 16px; }
+.execution-step-footer .plan-step-pagination { margin-top: 0; }
+@media (max-width: 1199px) {
+  .foda-matrix, .execution-result-fields { grid-template-columns: minmax(0, 1fr); }
+}
+:root[data-theme='dark'] .execution-result,
+:root[data-theme='dark'] .improvement-action-card { background: #14283b; border-color: #244360; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5); }
+:root[data-theme='dark'] .execution-result.is-selected { border-color: #4f8fc4; }
+:root[data-theme='dark'] .foda-quadrant,
+:root[data-theme='dark'] .improvement-empty { background: #102131; border-color: #244360; color: #e2e8f0; }
+:root[data-theme='dark'] .foda-quadrant { border-top-color: #4f8fc4; }
+:root[data-theme='dark'] .foda-quadrant.foda-weaknesses,
+:root[data-theme='dark'] .foda-quadrant.foda-threats { border-top-color: #2bb3a3; }
+:root[data-theme='dark'] .foda-hint,
+:root[data-theme='dark'] .execution-evidence-coverage,
+:root[data-theme='dark'] .improvement-empty p { color: #bce0fc; }
+.plan-editor-toolbar nav.document-steps[aria-label="Pasos del Informe de ejecución"] { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+nav.document-steps[aria-label="Pasos del Informe de ejecución"] button { gap: 8px; padding: 8px 10px; min-height: 48px; font-size: 0.78rem; min-width: 0; }
+nav.document-steps[aria-label="Pasos del Informe de ejecución"] button > span { width: 24px; height: 24px; min-width: 24px; }
+@media (max-width: 1199px) {
+  .plan-editor-toolbar nav.document-steps[aria-label="Pasos del Informe de ejecución"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

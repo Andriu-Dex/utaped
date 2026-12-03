@@ -72,7 +72,7 @@ public class T3Template {
             String label=switch(a.category()==null?"":a.category()) { case "POA" -> "PLAN OPERATIVO ANUAL";case "IMPROVEMENT_PLAN" -> "PLAN DE MEJORAS";case "IMPROVEMENT_ACTION" -> "ACCIONES DE MEJORA";default -> "OTRAS ACTIVIDADES"; };
             if(!label.equals(category)) { var groupRow=(Element)groupPrototype.cloneNode(true);removeAll(groupRow,"trHeight");cell(children(groupRow,"tc").getFirst(),label);table.appendChild(groupRow);category=label; }
             var row=(Element)rowPrototype.cloneNode(true);removeAll(row,"trHeight");var cells=children(row,"tc");
-            cell(cells.get(0),a.title());cell(cells.get(1),String.join("\n",a.means()));cell(cells.get(2),outcome.percentage().stripTrailingZeros().toPlainString()+" %");cell(cells.get(3),outcome.observations());table.appendChild(row);
+            cell(cells.get(0),a.title());cell(cells.get(1),String.join("\n",a.means()));cell(cells.get(2),outcome.percentage()==null?"":outcome.percentage().stripTrailingZeros().toPlainString()+" %");cell(cells.get(3),outcome.observations());table.appendChild(row);
         }
         result.add(table);
         heading(result,sectionNodes,source.get(32),SECTIONS.get(1));lines(result,plain,data.analysis());
