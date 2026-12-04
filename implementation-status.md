@@ -589,3 +589,10 @@ El asistente de redacción conserva la sugerencia si un autoguardado no cambió 
 - **Acciones:** desactivar con candado y contorno de peligro; restablecer acceso con llave.
 - **Paginación:** «Página X de Y · N usuarios»; los botones de anterior y siguiente son iconos y solo aparecen si hay más de una página.
 - Modo oscuro completo.
+
+## Rediseño visual: catálogo de comisiones — 2026-12-03
+
+- **Acciones:** «Crear grupo» (principal) y «Asignar integrante» (secundaria) en una fila compacta, en lugar de dos tarjetas.
+- **Un solo directorio:** se retira la cuadrícula de grupos duplicada; cada fila de la tabla tiene «Integrantes», que abre el panel de miembros de ese grupo, y «Editar perfil».
+- **Tabla:** sin desplazamiento interno; trámite del plan como texto discreto y estado con el mismo marcador que «Usuarios».
+- Modo oscuro completo.

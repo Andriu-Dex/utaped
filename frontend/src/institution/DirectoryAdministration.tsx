@@ -7,7 +7,7 @@ import { Icon } from '../shared/Icon'
 import { UserCapabilities } from './UserCapabilities'
 import { capabilitiesOf } from './user-capabilities'
 interface Directory { items: User[]; total: number; page: number; size: number }
-export function DirectoryAdministration({ mode, groups, reload, suggestedQuery, onChange, onDirtyChange }: { mode: 'users' | 'groups'; groups: Group[]; reload: number; suggestedQuery: string; onChange: () => Promise<void>; onDirtyChange: (dirty: boolean) => void }) {
+export function DirectoryAdministration({ mode, groups, reload, suggestedQuery, onChange, onDirtyChange, onManageMembers }: { mode: 'users' | 'groups'; onManageMembers?: (groupId: string) => void; groups: Group[]; reload: number; suggestedQuery: string; onChange: () => Promise<void>; onDirtyChange: (dirty: boolean) => void }) {
   const [query, setQuery] = useState(''); const [groupSearch, setGroupSearch] = useState(''); const [filter, setFilter] = useState({ query: '', active: '', page: 0 }); const [directory, setDirectory] = useState<Directory | null>(null)
   const [user, setUser] = useState<User | null>(null); const [group, setGroup] = useState<Group | null>(null)
   const [baseline, setBaseline] = useState(''); const [error, setError] = useState(''); const [notice, setNotice] = useState(''); const [busy, setBusy] = useState(false); const [refresh, setRefresh] = useState(0)
@@ -59,7 +59,7 @@ export function DirectoryAdministration({ mode, groups, reload, suggestedQuery, 
           <label>Perfil de grupo<select aria-label="Perfil de grupo" value={group?.id ?? ''} disabled={busy} onChange={async e => { const nextValue = e.currentTarget.value; const selected = groups.find(g => g.id === nextValue); if (selected) editGroup(selected); else if ((await canLeave())) { setGroup(null); setUser(null) } }}><option value="">Seleccione</option>{groups.map(g => <option key={g.id} value={g.id}>{g.name}{!g.active && ' · Inactivo'}</option>)}</select></label>
           <label>Filtrar catálogo de grupos<input placeholder="Buscar por denominación o tipo…" value={groupSearch} onChange={e => setGroupSearch(e.target.value)} /></label>
         </div>
-        <div className="table-scroll" style={{ maxHeight: 380 }}>
+        <div className="table-scroll">
           <table>
             <thead>
               <tr>
@@ -77,9 +77,10 @@ export function DirectoryAdministration({ mode, groups, reload, suggestedQuery, 
                   <tr key={g.id} className={group?.id === g.id ? 'row-selected' : undefined}>
                     <td><strong>{g.name}</strong></td>
                     <td><span className="status-badge">{groupTypeLabels[g.group_type] ?? g.group_type}</span></td>
-                    <td><span className="status-badge">{g.completion_status === 'VALIDATED' ? 'Validación para trámite externo' : g.completion_status === 'APPROVED' ? 'Aprobación interna' : 'Sin flujo'}</span></td>
-                    <td><span className={'status-badge ' + (g.active ? 'active' : '')}>{g.active ? 'Activo' : 'Inactivo'}</span></td>
+                    <td><span className="user-role-plain">{g.completion_status === 'VALIDATED' ? 'Validación para trámite externo' : g.completion_status === 'APPROVED' ? 'Aprobación interna' : 'Sin flujo'}</span></td>
+                    <td><span className={'user-status ' + (g.active ? 'is-active' : 'is-inactive')}>{g.active ? 'Activo' : 'Inactivo'}</span></td>
                     <td className="row-actions">
+                      {onManageMembers && <button type="button" disabled={busy} className="secondary table-action-icon-btn" title="Integrantes del grupo" aria-label={'Integrantes de ' + g.name} onClick={() => onManageMembers(g.id)}><Icon name="users" size={16} /></button>}{' '}
                       <button type="button" disabled={busy} className="secondary table-action-icon-btn" title="Editar perfil del grupo" aria-label={'Editar perfil de ' + g.name} onClick={() => editGroup(g)}>
                         <Icon name="edit" size={16} />
                       </button>
