@@ -96,3 +96,27 @@
   background: rgba(77, 171, 247, 0.18);
   color: #a6d4f8;
 }
+
+/* Templates page layout */
+.template-admin { display: flex; flex-direction: column; gap: 20px; }
+.template-admin .template-admin-container { margin: 0; }
+.template-admin .template-card { background: var(--surface); box-shadow: var(--shadow-sm); border-top: 3.5px solid var(--blue-700); }
+.template-card-title-group .section-icon { margin: 0; }
+.structure-admin { margin: 0; box-shadow: var(--shadow-sm); }
+.structure-toolbar { display: flex; align-items: flex-end; gap: 16px 24px; flex-wrap: wrap; margin-top: 8px; }
+.structure-toolbar > label { flex: 1 1 320px; margin: 0; }
+.structure-summary { display: flex; gap: 12px; }
+.structure-summary span { display: flex; flex-direction: column; align-items: center; min-width: 120px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--canvas); color: var(--muted); font-size: .8rem; font-weight: 600; }
+.structure-summary strong { font-size: 1.5rem; line-height: 1.1; color: var(--blue-700); font-weight: 800; }
+.structure-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 20px 0 16px; padding: 12px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.structure-tools .section-kicker { margin-right: 6px; }
+.structure-tools > button, .structure-tools .action-form > button { padding: 7px 14px; font-size: .85rem; display: inline-flex; align-items: center; gap: 6px; }
+.structure-tools .action-form { margin: 0; }
+.structure-tools .action-form:has(.action-form-body) { flex-basis: 100%; }
+
+:root[data-theme='dark'] .template-admin .template-card { background: #14283b; border-color: #244360; border-top-color: #4a9ee0; }
+:root[data-theme='dark'] .structure-summary span { background: #102131; border-color: #244360; color: #9fb3c8; }
+:root[data-theme='dark'] .structure-summary strong { color: #a6d4f8; }
+:root[data-theme='dark'] .structure-tools { border-color: #244360; }
+
+@media (max-width: 1199px) { .structure-summary { width: 100%; } .structure-summary span { flex: 1; } }

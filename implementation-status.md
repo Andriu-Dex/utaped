@@ -544,3 +544,10 @@ El asistente de redacción conserva la sugerencia si un autoguardado no cambió 
 - **Flujos de Plan e Informe:** encabezado «Asignación por comisión», explicación breve y estado vacío mientras no se elige una comisión.
 - **Avisos y cierre:** en dos columnas; el cierre usa un botón de contorno de peligro y recuerda que cerrar no aprueba documentos.
 - Modo oscuro completo y una sola columna en tableta.
+
+## Rediseño visual: plantillas — 2026-12-03
+
+- **Cabecera:** descripción breve; las secciones quedan al primer nivel, sin tarjeta contenedora.
+- **Texto inicial:** encabezado «Texto inicial · T1» con icono, «Editar plantilla» a la derecha, metadatos en una fila y vista previa del texto.
+- **Estructura versionada:** formato documental junto a los totales de versión y secciones; herramientas JSON como botones secundarios compactos; «Editar estructura» con icono de edición; «Subir» y «Bajar» con iconos.
+- Modo oscuro completo y totales a ancho completo en tableta.

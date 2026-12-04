@@ -144,20 +144,7 @@ export function TemplateAdministration({ onDirtyChange }: { onDirtyChange: (dirt
   const wordCount = (text: string) => (text.trim() ? text.trim().split(/\s+/).length : 0)
 
   return (
-    <section className="card" aria-label="Plantillas institucionales de documentos">
-      <div className="section-heading">
-        <div className="section-heading-icon" aria-hidden="true">
-          <Icon name="document" size={24} />
-        </div>
-        <div>
-          <h2>Plantillas institucionales de documentos</h2>
-          <p className="muted">
-            Configure el texto inicial de la justificación del Plan de Trabajo T1.
-            Se precarga solo en documentos nuevos; no modifica el formato A4 ni los documentos ya creados.
-          </p>
-        </div>
-      </div>
-
+    <section className="template-admin" aria-label="Plantillas institucionales de documentos">
       {error && <Toast message={error} />}
       {notice && <Toast tone="success" message={notice} />}
 
@@ -171,8 +158,9 @@ export function TemplateAdministration({ onDirtyChange }: { onDirtyChange: (dirt
             <article key={template.documentType} className="template-card">
               <header className="template-card-header">
                 <div className="template-card-title-group">
-                  <span className="template-badge">{template.documentType}</span>
+                  <span className="section-icon"><Icon name="document" /></span>
                   <div>
+                    <span className="section-kicker">TEXTO INICIAL · {template.documentType}</span>
                     <h3 style={{ margin: 0 }}>{template.name}</h3>
                     <p className="muted" style={{ margin: '4px 0 0', fontSize: '0.9rem' }}>
                       {template.description}
