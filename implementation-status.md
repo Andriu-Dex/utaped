@@ -551,3 +551,11 @@ El asistente de redacción conserva la sugerencia si un autoguardado no cambió 
 - **Texto inicial:** encabezado «Texto inicial · T1» con icono, «Editar plantilla» a la derecha, metadatos en una fila y vista previa del texto.
 - **Estructura versionada:** formato documental junto a los totales de versión y secciones; herramientas JSON como botones secundarios compactos; «Editar estructura» con icono de edición; «Subir» y «Bajar» con iconos.
 - Modo oscuro completo y totales a ancho completo en tableta.
+
+## Rediseño visual: flujos de aprobación — 2026-12-03
+
+- **Lista de grupos:** búsqueda por nombre y grupos agrupados por tipo (comisiones, clubes, unidades académicas y otros) con icono y contador.
+- **Detalle:** botón de volver a los grupos junto al nombre del grupo; grupo y tipo documental en una fila.
+- **Configuración vigente:** etapas como pasos numerados con rol y responsables, seguidos del resultado final del flujo.
+- **Acciones:** «Editar flujo» con icono de edición, «Deshabilitar configuración» con contorno de peligro y «Recargar flujo» como acción secundaria; historial en un bloque propio.
+- Modo oscuro completo y una sola columna en tableta.
