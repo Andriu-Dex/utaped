@@ -1,8 +1,17 @@
 import { test, expect } from '@playwright/test'
 import { login, api } from './sample-fixtures'
+import { randomUUID } from 'node:crypto'
+import type { Page } from '@playwright/test'
+
+/** Lets list tests run alone: the disposable environment may not hold a draft yet. */
+async function ensureDraft(page: Page) {
+  const scope = (await api(page, '/work-plans/options')).scopes.find((s: { canCreate: boolean }) => s.canCreate)
+  if (scope) await api(page, '/work-plans', 'POST', { scopeId: scope.id, groupId: scope.groupId, periodId: scope.periodId, requestKey: randomUUID(), title: 'Lista de documentos ' + randomUUID() })
+}
 
 test('home offers document creation and the list names its main action', async ({ page }) => {
   await login(page, 'dev.principal')
+  await ensureDraft(page)
   await page.getByRole('button', { name: 'Crear documento', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Documentos', exact: true })).toBeVisible()
   const dialog = page.getByRole('region', { name: 'Formulario: Crear documento', exact: true })
@@ -118,6 +127,7 @@ test('a profile photo is re-encoded, shown in the topbar and can be removed', as
 
 test('document state chips filter the list and show counts without a search button', async ({ page }) => {
   await login(page, 'dev.principal')
+  await ensureDraft(page)
   await page.goto('/?view=documents')
   const chips = page.getByRole('group', { name: 'Filtrar por estado', exact: true })
   const drafts = chips.getByRole('button', { name: /^Borradores \d+$/ })
