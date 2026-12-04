@@ -62,14 +62,14 @@ public class T1PdfEngine {
             return Collections.unmodifiableMap(sections);
         } catch(IOException error) { throw new IllegalStateException("No se localizaron las secciones del borrador.",error); }
     }
-    // T3 has no justification/objective; its preview anchors map onto the execution report headings.
-    public Map<String,Integer> executionSections(byte[] bytes) {
+    // Reports have no justification/objective; their preview anchors map onto the report's own headings.
+    public Map<String,Integer> reportSections(byte[] bytes,String justification,String objective,String matrix) {
         try(var pdf=Loader.loadPDF(bytes)) {
             var sections=new LinkedHashMap<String,Integer>();
             sections.put("COVER",0);
-            sections.put("JUSTIFICATION",sectionPage(pdf,"RESULTADOS DEL PLAN DE ACCIÓN"));
-            sections.put("OBJECTIVE",sectionPage(pdf,"ANÁLISIS DE RESULTADOS"));
-            sections.put("MATRIX",sectionPage(pdf,"ACCIONES DE MEJORA"));
+            sections.put("JUSTIFICATION",sectionPage(pdf,justification));
+            sections.put("OBJECTIVE",sectionPage(pdf,objective));
+            sections.put("MATRIX",sectionPage(pdf,matrix));
             sections.put("ANNEXES",sectionPage(pdf,"ANEXOS"));
             sections.put("SIGNATURES",sectionPage(pdf,"FIRMAS DE RESPONSABILIDAD"));
             return Collections.unmodifiableMap(sections);

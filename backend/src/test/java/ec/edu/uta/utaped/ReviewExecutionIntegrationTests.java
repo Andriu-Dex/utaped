@@ -555,6 +555,12 @@ class ReviewExecutionIntegrationTests extends DocumentIntegrationTests {
         var view=artifacts.draftPreview(execution.id(),email,new ec.edu.uta.utaped.documents.ArtifactModels.DraftPreview(draft.rowVersion(),draft.justification(),draft.objective(),0,"COVER"));
         assertFalse(view.pages().isEmpty());
     }
+    @Test void finalReportDraftPreviewRendersUndeclaredResultsWhileEditing() throws Exception {
+        UUID review=submit(false);approve(review);
+        var report=reports.create(id,email);var draft=plans.get(report.id(),email);
+        var view=artifacts.draftPreview(report.id(),email,new ec.edu.uta.utaped.documents.ArtifactModels.DraftPreview(draft.rowVersion(),draft.justification(),draft.objective(),0,"JUSTIFICATION"));
+        assertFalse(view.pages().isEmpty());assertTrue(view.sections().get("JUSTIFICATION")>0);
+    }
     @Test void emptyReportAnnexesKeepTheirHeadingAndNotApplicableText() throws Exception {
         UUID review=submit(false);approve(review);var activity=activities.get(id,email).activities().getFirst();
         var result=new ec.edu.uta.utaped.planning.ReportService.Result(activity.id(),java.math.BigDecimal.ZERO,"No se adjunta evidencia porque la actividad no se ejecutó en este corte.");

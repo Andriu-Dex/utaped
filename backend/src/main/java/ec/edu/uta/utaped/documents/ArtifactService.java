@@ -41,8 +41,8 @@ public class ArtifactService {
     @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
     public DraftView draftPreview(UUID id,String email,DraftPreview input) {
         var saved=snapshot(id,email);var plan=saved.plan();
-        if(!plan.editable() || !plan.documentState().equals("DRAFT") || !(plan.documentType().equals("T1") || plan.documentType().equals("T3") || saved.eventData()!=null&&plan.documentType().equals("T2")))
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN,"La vista de edición solo está disponible para borradores editables de Plan o Informe de ejecución.");
+        if(!plan.editable() || !plan.documentState().equals("DRAFT") || !(plan.documentType().equals("T1") || plan.documentType().equals("T2") || plan.documentType().equals("T3")))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,"La vista de edición solo está disponible para borradores editables de Plan o Informe.");
         if(plan.rowVersion()!=input.rowVersion()) throw new ResponseStatusException(HttpStatus.CONFLICT,"El Plan cambió en el servidor. Sus cambios locales se conservan; resuelva el conflicto antes de actualizar la vista.");
         // The elaboration date is provisional until the final artifact is prepared for signing.
         var draft=new Snapshot(plan.withDraftContent(input.title(),input.institutionalUnit(),input.career(),input.justification(),input.objective()).withPreparationDate(plans.today()),saved.matrixSource(),saved.elaboratedBy(),saved.privacyNoticeEnabled(),saved.activities(),saved.attachments(),saved.workflow(),saved.report(),saved.externalReferences(),saved.authors(),saved.execution(),saved.structure(),saved.matrixNote(),saved.eventData());
@@ -58,7 +58,7 @@ public class ArtifactService {
                     throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE,"Los anexos superan el límite de 450 páginas.");
                 var generated=engine.generate(draft);
                 if(generated.pdf().length>12*1024*1024) throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE,"El borrador es demasiado grande para la vista simultánea. Use la revisión final del documento.");
-                var sections=new LinkedHashMap<>(plan.documentType().equals("T3")?engine.executionSections(generated.pdf()):engine.contentSections(generated.pdf(),draft.eventData()!=null,plan.documentType().equals("T2")));
+                var sections=new LinkedHashMap<>(plan.documentType().equals("T3")?engine.reportSections(generated.pdf(),"RESULTADOS DEL PLAN DE ACCIÓN","ANÁLISIS DE RESULTADOS","ACCIONES DE MEJORA"):plan.documentType().equals("T2")&&draft.eventData()==null?engine.reportSections(generated.pdf(),"ANTECEDENTES","CONCLUSIONES","DESARROLLO DE ACTIVIDADES"):engine.contentSections(generated.pdf(),draft.eventData()!=null,plan.documentType().equals("T2")));
                 for(int index=0;index<generated.pages().size();index++) {
                     if(generated.pages().get(index).kind().equals("ANNEX")) { sections.putIfAbsent("ANNEXES",index);break; }
                 }

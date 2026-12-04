@@ -2868,3 +2868,26 @@ nav.document-steps[aria-label="Pasos del Informe de ejecución"] button > span {
 @media (max-width: 1199px) {
   .plan-editor-toolbar nav.document-steps[aria-label="Pasos del Informe de ejecución"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* Final report (T2) editor */
+.report-step-card form > fieldset { display: grid; gap: 14px; }
+.plan-editor-toolbar nav.document-steps[aria-label="Pasos del Informe"] { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+.plan-editor-toolbar nav.document-steps[aria-label="Pasos del Informe"] button { gap: 8px; padding: 8px 10px; min-height: 48px; font-size: 0.78rem; min-width: 0; }
+.plan-editor-toolbar nav.document-steps[aria-label="Pasos del Informe"] button > span { width: 24px; height: 24px; min-width: 24px; }
+@media (max-width: 1199px) {
+  .plan-editor-toolbar nav.document-steps[aria-label="Pasos del Informe"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.report-references { border: 0; padding: 0; margin: 8px 0 0; display: grid; gap: 10px; }
+.report-references legend { font-weight: 700; color: var(--blue-900); padding: 0; margin-bottom: 4px; }
+.report-reference-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.report-reference-card { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: var(--surface); cursor: pointer; }
+.report-reference-card.is-selected { border-color: var(--blue-700); background: var(--blue-50); box-shadow: 0 4px 14px rgba(12, 41, 68, 0.08); }
+.report-reference-card > span { display: grid; gap: 2px; min-width: 0; }
+.report-reference-card small { color: var(--muted); }
+.report-result-header h3 { flex: 1; min-width: 0; }
+:root[data-theme='dark'] .report-references legend { color: #e2e8f0; }
+:root[data-theme='dark'] .report-reference-card { background: #14283b; border-color: #244360; color: #e2e8f0; }
+:root[data-theme='dark'] .report-reference-card.is-selected { background: #172b3e; border-color: #4f8fc4; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5); }
+:root[data-theme='dark'] .report-reference-card small { color: #bce0fc; }
+.report-reference-card input[type='checkbox'] { flex: none; width: auto; margin: 3px 0 0; }
+.report-step-card .report-result-header h3 { font-size: 0.98rem; line-height: 1.35; margin: 0; }

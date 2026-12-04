@@ -510,3 +510,17 @@ El Informe de ejecución usa la misma disposición que el Plan:
 - **Acciones de mejora:** estado vacío explicativo y tarjetas por acción.
 
 La vista previa de borradores T3 ya no falla cuando una actividad seleccionada todavía no tiene porcentaje.
+
+## Rediseño visual: editor del Informe final (T2) — 2026-12-03
+
+El Informe final usa la misma disposición que el Plan y el Informe de ejecución:
+- **Cabecera:** compacta, con «Seguimiento del documento».
+- **Pasos:** ocho pasos en una fila.
+- **Vista:** dividida, con vista previa del contenido guardado y redimensionador.
+- **Anexos y firma:** se muestran dentro del mismo editor.
+- **Guardado:** junto a la navegación entre pasos.
+- **Información general:** cortes de referencia como tarjetas seleccionables.
+- **Resultados:** contador de actividades con resultado y porcentaje compacto.
+- **Delegaciones:** estado vacío explicativo.
+
+La vista previa ya admite borradores T2 normales y actividades sin porcentaje declarado.

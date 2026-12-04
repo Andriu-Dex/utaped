@@ -72,7 +72,7 @@ public class T2Template {
         var table=source.get(43);var rows=children(table,"tr");var prototype=rows.get(1);for(int i=1;i<rows.size();i++) table.removeChild(rows.get(i));
         for(int i=0;i<s.activities().size();i++) {
             var a=s.activities().get(i);var report=s.report().results().get(i);var row=(Element)prototype.cloneNode(true);removeAll(row,"trHeight");var cells=children(row,"tc");
-            cell(cells.get(0),a.title());cell(cells.get(1),String.join("\n",a.means()));cell(cells.get(2),report.percentage().stripTrailingZeros().toPlainString()+" %");cell(cells.get(3),report.observations());table.appendChild(row);
+            cell(cells.get(0),a.title());cell(cells.get(1),String.join("\n",a.means()));cell(cells.get(2),report.percentage()==null?"":report.percentage().stripTrailingZeros().toPlainString()+" %");cell(cells.get(3),report.observations());table.appendChild(row);
         }
         result.add(table);heading(result,sectionNodes,source.get(46),"CONCLUSIONES");lines(result,source.get(34),s.report().conclusions());heading(result,sectionNodes,source.get(47),"OPORTUNIDADES DE MEJORA");lines(result,source.get(34),s.report().improvements());
         if(!s.report().delegations().isEmpty()) {
