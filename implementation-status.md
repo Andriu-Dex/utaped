@@ -524,3 +524,15 @@ El Informe final usa la misma disposición que el Plan y el Informe de ejecució
 - **Delegaciones:** estado vacío explicativo.
 
 La vista previa ya admite borradores T2 normales y actividades sin porcentaje declarado.
+
+## Rediseño visual: espacio de eventos — 2026-12-03
+
+El Plan y el Informe de evento usan la misma disposición que los demás editores:
+- **Cabecera:** compacta, con «Seguimiento del documento» (rondas, línea de tiempo e historial) y con «Crear o abrir informe del evento» entre las herramientas.
+- **Vista:** dividida, de edición o de previsualización.
+- **Datos del evento:** agrupados en identificación, fecha y hora, modalidad y lugar, asistentes, logística y difusión, y protección de datos.
+- **Desarrollo del evento:** contador de actividades completas, tarjetas por actividad y estado vacío explicativo.
+- **Diálogo de actividad:** responsables como etiquetas seleccionables y acciones «Cancelar» / «Aplicar actividad» al pie.
+- **Guardado:** junto a la navegación entre pasos.
+
+El asistente de redacción conserva la sugerencia si un autoguardado no cambió el texto del campo.
