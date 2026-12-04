@@ -147,3 +147,31 @@
   background: #102131 !important;
   border-color: #33495e !important;
 }
+
+/* Approval flows layout */
+.workflow-admin > .section-heading .plan-header-title-row { display: flex; align-items: center; gap: 10px; }
+.workflow-admin > .section-heading h3 { margin: 2px 0; }
+.workflow-filters { margin: 16px 0; display: block; }
+.workflow-filters .grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); max-width: none; }
+.workflow-status-card { flex-direction: column; align-items: stretch; gap: 12px; padding: 18px 20px; }
+.workflow-status-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.workflow-status-head .workflow-status-badge { margin: 0; }
+.workflow-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; counter-reset: step; }
+.workflow-steps li { position: relative; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 0 10px 44px; counter-increment: step; }
+.workflow-steps li::before { content: counter(step); position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--blue-700); color: #fff; font-weight: 800; font-size: .85rem; }
+.workflow-steps li + li::after { content: ''; position: absolute; left: 14px; top: -10px; height: 20px; border-left: 2px solid var(--border); }
+.workflow-step-who { color: var(--muted); }
+.workflow-end { order: 3; margin: 0; padding-left: 44px; font-weight: 600; }
+.workflow-actions-bar .workflow-reload-btn { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+.workflow-actions-bar .workflow-disable-btn { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 55%, var(--border)); }
+.workflow-history { margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--border); }
+.workflow-history label { margin-top: 6px; max-width: 560px; }
+
+:root[data-theme='dark'] .workflow-steps li::before { background: #4a9ee0; color: #0d1a26; }
+:root[data-theme='dark'] .workflow-steps li + li::after { border-color: #33495e; }
+:root[data-theme='dark'] .workflow-step-who { color: #9fb3c8; }
+:root[data-theme='dark'] .workflow-actions-bar .workflow-disable-btn { color: #f5a3ad; border-color: #7a3a44; }
+:root[data-theme='dark'] .workflow-history { border-color: #244360; }
+
+@media (max-width: 1199px) { .workflow-filters .grid { grid-template-columns: 1fr; } }
+.workflow-group-title { margin: 8px 0 4px; } .workflow-group-title strong { font-size: 1.1rem; }

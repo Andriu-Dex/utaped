@@ -2,15 +2,13 @@ import { confirmAction } from '../shared/confirm-action'
 import './administration.css'
 import { ActionForm } from '../shared/ActionForm'
 import { UserImportWorkspace } from './UserImportWorkspace'
-import { DeadlineNotices } from './DeadlineNotices'
 import { PeriodControl } from './PeriodControl'
 import { Toast } from '../shared/Toast'
-import { useEffect, useState, type FormEvent } from 'react'
-import { api, groupChoices, type Group, type User, type Member } from '../shared/api'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { api, type Group, type User, type Member } from '../shared/api'
 import { PlanningAdministration } from '../planning/PlanningAdministration'
 import { WorkflowAdministration } from '../workflow/WorkflowAdministration'
 import { DirectoryAdministration } from './DirectoryAdministration'
-import { ChoicePicker } from '../shared/ChoicePicker'
 import { AuditViewer } from '../audit/AuditViewer'
 import { CertificateAdministration } from './CertificateAdministration'
 import { adminPages, type AdminPage } from './adminNavigation'
@@ -26,6 +24,8 @@ export function Administration({ page, periods, initialGroupId, onChange, onDirt
   const [error, setError] = useState(''); const [notice, setNotice] = useState(''); const [busy, setBusy] = useState(false)
   const [createCapabilities, setCreateCapabilities] = useState<Capability[]>(ALL_CAPABILITIES)
   const [memberGroup, setMemberGroup] = useState(initialGroupId ?? ''); const [members, setMembers] = useState<Member[]>([]); const [loadedMemberGroup, setLoadedMemberGroup] = useState('')
+  const membersPanel = useRef<HTMLElement>(null)
+  const [periodFormKey, setPeriodFormKey] = useState(0)
   const [dirtyCreates, setDirtyCreates] = useState<string[]>([])
   const [visible, setVisible] = useState(false); const [showCreateUser, setShowCreateUser] = useState(false)
   const createDirty = dirtyCreates.length > 0
@@ -56,7 +56,7 @@ export function Administration({ page, periods, initialGroupId, onChange, onDirt
     if (path === '/admin/users') { data.displayName = data.firstNames + ' ' + data.lastNames; if (!data.username) delete data.username; payload.capabilities = createCapabilities }
     try {
       const target = path === 'membership' ? '/admin/groups/' + data.groupId + '/members' : path
-      await api(target, 'POST', payload); if (path === '/admin/users') { setDirectoryQuery(String(data.email)); setMemberSearch(String(data.email)) } form.reset(); if (path === '/admin/users') { setShowCreateUser(false); setVisible(false); setCreateCapabilities(ALL_CAPABILITIES) } setDirtyCreates(current => current.filter(key => key !== path)); setNotice('Cambios guardados.'); await load(); await onChange()
+      await api(target, 'POST', payload); if (path === '/admin/users') { setDirectoryQuery(String(data.email)); setMemberSearch(String(data.email)) } form.reset(); if (path === '/admin/users') { setShowCreateUser(false); setVisible(false); setCreateCapabilities(ALL_CAPABILITIES) } if (path === '/admin/periods') setPeriodFormKey(key => key + 1); setDirtyCreates(current => current.filter(key => key !== path)); setNotice('Cambios guardados.'); await load(); await onChange()
     } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo guardar.') } finally { setBusy(false) }
   }
   useEffect(() => {
@@ -70,10 +70,30 @@ export function Administration({ page, periods, initialGroupId, onChange, onDirt
         <h1>{adminPages.find(item => item.id === page)!.title}</h1>
         {page === 'users' && <p className="muted">Administra las cuentas de usuario, roles de acceso y perfiles del personal docente y directivo.</p>}
         {page === 'groups' && <p className="muted">Administra comisiones académicas, unidades, clubes y la pertenencia de sus integrantes.</p>}
-        {page === 'organization' && <p className="muted">Estructura unidades académicas, catálogo de carreras y ámbitos de planificación por período.</p>}
+        {page === 'organization' && <p className="muted">Estructura unidades académicas, catálogo de carreras y comisiones por período.</p>}
         {page === 'positions' && <p className="muted">Define los cargos institucionales y las autoridades asignadas para cada período académico.</p>}
+        {page === 'resources' && <p className="muted">Recursos institucionales y medios de verificación disponibles en las matrices de los Planes de Trabajo.</p>}
+        {page === 'holidays' && <p className="muted">Fechas no laborables y reglas de inicio o fin de actividades que se aplican al planificar.</p>}
+        {page === 'templates' && <p className="muted">Configura el texto inicial y la estructura de los documentos nuevos. El formato A4 y los documentos ya creados no cambian.</p>}
+        {page === 'certificates' && <p className="muted">Consulta los certificados públicos de firma vinculados a cada cuenta institucional.</p>}
+        {page === 'audit' && <p className="muted">Consulta las acciones administrativas y de acceso registradas en el sistema.</p>}
         {page === 'periods' && <p className="muted">Administra el calendario académico, ventanas de elaboración, revisión y cierre de períodos.</p>}
       </div>
+      {page === 'periods' && <div className="admin-header-actions" id="admin-periods">
+      <ActionForm key={periodFormKey} modal label="Crear período" icon="calendar" dirty={dirtyCreates.includes('/admin/periods')} disabled={busy} onCancel={() => setDirtyCreates(keys => keys.filter(key => key !== '/admin/periods'))}><form onChange={() => markCreate('/admin/periods')} onSubmit={e => submit(e, '/admin/periods')}>
+        <label>Nombre del período<input name="name" required maxLength={120} placeholder="Ej: Octubre 2026 - Febrero 2027" /></label>
+        <div className="period-dates-box">
+          <span className="eyebrow" style={{ display: 'block', marginBottom: 8, color: 'var(--teal-700)', fontWeight: 700 }}>FECHAS DEL CICLO ACADÉMICO</span>
+          <div className="grid">
+            {([['startsOn','Inicio del período'],['endsOn','Fin del período']] as const).map(([name,label]) => <label key={name} style={{ margin: '8px 0' }}>{label}<input required type="date" name={name} /></label>)}
+          </div>
+        </div>
+        <div className="grid" style={{ marginBottom: 16 }}>
+          {([['preparationStartsOn','Inicio de elaboración'],['preparationEndsOn','Fin de elaboración'],['reviewStartsOn','Inicio de revisión'],['reviewEndsOn','Fin de revisión']] as const).map(([name,label]) => <label key={name}>{label}<input required={name !== 'preparationEndsOn'} type="date" name={name} /></label>)}
+        </div>
+        <p className="field-help">Fin de elaboración: déjelo vacío para calcular cinco días hábiles desde el inicio, excluyendo fines de semana y feriados registrados. Indique otra fecha para configurar una ventana diferente; los períodos existentes no cambian.</p><button disabled={busy}><Icon name="calendar" size={16} />Crear período</button>
+      </form></ActionForm>
+      </div>}
       {page === 'users' && !showCreateUser && (
         <div className="admin-header-actions">
           <button type="button" className="primary admin-create-button" onClick={() => setShowCreateUser(true)}>
@@ -152,32 +172,13 @@ export function Administration({ page, periods, initialGroupId, onChange, onDirt
         </div>
       </div>
 
-      <div className="groups-actions-grid">
-        <section className="card group-action-panel animate-reveal">
-          <div className="group-panel-header">
-            <span className="section-icon"><Icon name="columns" /></span>
-            <div>
-              <span className="section-kicker">NUEVO GRUPO</span>
-              <h2>Crear grupo</h2>
-              <p className="field-help">Registra una comisión, unidad académica o club.</p>
-            </div>
-          </div>
-          <ActionForm label="Crear grupo" dirty={dirtyCreates.includes('/admin/groups')} disabled={busy} onCancel={() => setDirtyCreates(keys => keys.filter(key => key !== '/admin/groups'))}><form onChange={() => markCreate('/admin/groups')} onSubmit={e => submit(e, '/admin/groups')} style={{ marginTop: 16 }}>
+      <section className="card groups-toolbar">
+        <div><span className="section-kicker">GRUPOS INSTITUCIONALES</span><p className="muted">Registre comisiones, unidades o clubes y vincule a su personal como miembro o coordinador.</p></div>
+        <ActionForm label="Crear grupo" dirty={dirtyCreates.includes('/admin/groups')} disabled={busy} onCancel={() => setDirtyCreates(keys => keys.filter(key => key !== '/admin/groups'))}><form onChange={() => markCreate('/admin/groups')} onSubmit={e => submit(e, '/admin/groups')} style={{ marginTop: 16 }}>
             <div className="grid"><label>Nombre del grupo<input name="name" required maxLength={160} placeholder="Ej: Comisión de Vinculación con la Sociedad" /></label><label>Tipo<select name="groupType"><option value="COMMISSION">Comisión</option><option value="UNIT">Unidad</option><option value="CLUB">Club</option><option value="OTHER">Otro</option></select></label></div>
             <button disabled={busy}><Icon name="users" size={16} />Crear grupo</button>
           </form></ActionForm>
-        </section>
-
-        <section className="card group-action-panel">
-          <div className="group-panel-header">
-            <span className="section-icon teal"><Icon name="users" /></span>
-            <div>
-              <span className="section-kicker">ASIGNACIÓN DE PERTENENCIAS</span>
-              <h2>Asignar integrante</h2>
-              <p className="field-help">Vincula personal docente como miembro o coordinador.</p>
-            </div>
-          </div>
-          <ActionForm label="Asignar integrante" dirty={dirtyCreates.includes('membership')} disabled={busy} onCancel={() => setDirtyCreates(keys => keys.filter(key => key !== 'membership'))}><form onChange={() => markCreate('membership')} onSubmit={e => submit(e, 'membership')} style={{ marginTop: 16 }}>
+        <ActionForm label="Asignar integrante" secondary icon="users" dirty={dirtyCreates.includes('membership')} disabled={busy} onCancel={() => setDirtyCreates(keys => keys.filter(key => key !== 'membership'))}><form onChange={() => markCreate('membership')} onSubmit={e => submit(e, 'membership')} style={{ marginTop: 16 }}>
             <div className="grid">
               <label>Grupo<select aria-label="Grupo" required name="groupId"><option value="">Seleccione</option>{groups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></label>
               <label>Buscar usuario para asignar<input maxLength={200} placeholder="Buscar por nombre o correo…" value={memberSearch} onChange={e => { setMemberSearch(e.currentTarget.value); setMemberOptions([]) }} /></label>
@@ -189,16 +190,15 @@ export function Administration({ page, periods, initialGroupId, onChange, onDirt
             </div>
             <button disabled={busy}><Icon name="check" size={16} />Asignar integrante</button>
           </form></ActionForm>
-        </section>
-      </div>
+      </section>
 
-      <section className="card group-members-card">
-        <div className="section-heading"><span className="section-icon amber"><Icon name="users" /></span><div><span className="section-kicker">GESTIÓN DE MIEMBROS</span><h2>Gestionar integrantes</h2></div></div>
-        <p className="muted" style={{ margin: '4px 0 16px' }}>Consulta los integrantes asignados a una comisión o unidad y retira membresías si es necesario.</p>
+      {memberGroup && <section className="card group-members-card" ref={membersPanel}>
+        <div className="section-heading"><span className="section-icon amber"><Icon name="users" /></span><div><span className="section-kicker">GESTIÓN DE MIEMBROS</span><div className="plan-header-title-row"><h2>Integrantes · {groups.find(g => g.id === memberGroup)?.name}</h2></div></div>
+          <button type="button" className="secondary table-action-icon-btn group-members-close" title="Cerrar integrantes" aria-label="Cerrar integrantes" onClick={() => { setMemberGroup(''); setMembers([]) }}><Icon name="x" size={16} /></button></div>
+        <p className="muted" style={{ margin: '4px 0 16px' }}>Retire membresías si es necesario; para agregar personas use «Asignar integrante».</p>
         <div className="group-select-row">
-          <label>Grupo a gestionar<select aria-label="Grupo a gestionar" value={memberGroup} onChange={e => { setMemberGroup(e.target.value); setLoadedMemberGroup(''); setMembers([]) }}><option value="">Seleccione un grupo</option>{groups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></label>
-          {!memberGroup && <ChoicePicker label="Grupos para gestionar integrantes" hint="Elija un grupo para ver y retirar sus integrantes." disabled={busy} choices={groupChoices(groups)} onChoose={id => { setMemberGroup(id); setLoadedMemberGroup(''); setMembers([]) }} />}
-          {memberGroup && <>
+          <label className="sr-only">Grupo a gestionar<select aria-label="Grupo a gestionar" value={memberGroup} onChange={e => { setMemberGroup(e.target.value); setLoadedMemberGroup(''); setMembers([]) }}><option value="">Seleccione un grupo</option>{groups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></label>
+          <>
             {loadedMemberGroup !== memberGroup ? (
               <p role="status">Cargando integrantes…</p>
             ) : members.length === 0 ? (
@@ -221,31 +221,14 @@ export function Administration({ page, periods, initialGroupId, onChange, onDirt
                 ))}
               </ul>
             )}
-          </>}
+          </>
         </div>
-      </section>
-      <DirectoryAdministration mode="groups" groups={groups} reload={reload} suggestedQuery="" onChange={async () => { await load(); await onChange() }} onDirtyChange={setProfileDirty} />
+      </section>}
+      <DirectoryAdministration mode="groups" onManageMembers={id => { setMemberGroup(id); setLoadedMemberGroup(''); setMembers([]); requestAnimationFrame(() => membersPanel.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })) }} groups={groups} reload={reload} suggestedQuery="" onChange={async () => { await load(); await onChange() }} onDirtyChange={setProfileDirty} />
     </>}
 
     {page === 'periods' && <>
-    <section id="admin-periods" className="card admin-block admin-compact-create animate-reveal">
-      <div className="section-heading"><span className="section-icon"><Icon name="calendar" /></span><div><span className="section-kicker">ORGANIZACIÓN ACADÉMICA</span><h2>Nuevo período</h2><p className="muted">Registre el ciclo con sus ventanas de elaboración y revisión.</p></div></div>
-      <ActionForm label="Crear período" dirty={dirtyCreates.includes('/admin/periods')} disabled={busy} onCancel={() => setDirtyCreates(keys => keys.filter(key => key !== '/admin/periods'))}><form onChange={() => markCreate('/admin/periods')} onSubmit={e => submit(e, '/admin/periods')} style={{ marginTop: 16 }}>
-        <label>Nombre del período<input name="name" required maxLength={120} placeholder="Ej: Octubre 2026 - Febrero 2027" /></label>
-        <div className="period-dates-box">
-          <span className="eyebrow" style={{ display: 'block', marginBottom: 8, color: 'var(--teal-700)', fontWeight: 700 }}>FECHAS DEL CICLO ACADÉMICO</span>
-          <div className="grid">
-            {([['startsOn','Inicio del período'],['endsOn','Fin del período']] as const).map(([name,label]) => <label key={name} style={{ margin: '8px 0' }}>{label}<input required type="date" name={name} /></label>)}
-          </div>
-        </div>
-        <div className="grid" style={{ marginBottom: 16 }}>
-          {([['preparationStartsOn','Inicio de elaboración'],['preparationEndsOn','Fin de elaboración'],['reviewStartsOn','Inicio de revisión'],['reviewEndsOn','Fin de revisión']] as const).map(([name,label]) => <label key={name}>{label}<input required={name !== 'preparationEndsOn'} type="date" name={name} /></label>)}
-        </div>
-        <p className="field-help">Fin de elaboración: déjelo vacío para calcular cinco días hábiles desde el inicio, excluyendo fines de semana y feriados registrados. Indique otra fecha para configurar una ventana diferente; los períodos existentes no cambian.</p><button disabled={busy}><Icon name="calendar" size={16} />Crear período</button>
-      </form></ActionForm>
-    </section>
     <PeriodControl periods={periods} onChange={onChange} onDirtyChange={setProfileDirty} />
-    <DeadlineNotices />
     </>}
     {page === 'templates' && <TemplateAdministration onDirtyChange={setTemplateDirty} />}
     {(page === 'resources' || page === 'activities' || page === 'holidays') && <PlanningAdministration groups={groups} section={page} onDirtyChange={setProfileDirty} />}

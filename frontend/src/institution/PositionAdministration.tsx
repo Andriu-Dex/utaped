@@ -14,6 +14,9 @@ type Candidate = { id: string; display_name: string; username: string | null }
 export function PositionAdministration({ periods, onDirtyChange }: { periods: Period[]; onDirtyChange: (dirty: boolean) => void }) {
   const [positions, setPositions] = useState<Position[]>([]), [careers, setCareers] = useState<Career[]>([]), [users, setUsers] = useState<Candidate[]>([])
   const [period, setPeriod] = useState(''), [assignments, setAssignments] = useState<Assignment[]>([]), [positionId, setPositionId] = useState('')
+  const [periodInitialized, setPeriodInitialized] = useState(false)
+  const currentPeriod = periods.find(p => p.is_current && p.status !== 'CLOSED')
+  if (!periodInitialized && currentPeriod) { setPeriodInitialized(true); if (!period) setPeriod(currentPeriod.id) }
   const [busy, setBusy] = useState(false), [dirty, setDirty] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState(''), [reload, setReload] = useState(0)
   const [loaded, setLoaded] = useState(false), [loadFailed, setLoadFailed] = useState(false)
   const position = positions.find(p => p.id === positionId)
@@ -57,9 +60,9 @@ export function PositionAdministration({ periods, onDirtyChange }: { periods: Pe
         <span className="section-icon indigo"><Icon name="briefcase" /></span>
         <div>
           <span className="section-kicker">FLUJOS POR CARGO</span>
-          <h2>Cargos institucionales</h2>
+          <h2>Catálogo de cargos</h2>
           <p className="muted" style={{ margin: '4px 0 0' }}>
-            Defina los cargos que revisan o aprueban (UPE, coordinación, subdecanato, decanato) y quién los ocupa en cada período. Las etapas de flujo «Cargo institucional» se resuelven con estas asignaciones al activar el período.
+            Cargos que revisan o aprueban (UPE, coordinación, subdecanato, decanato). Las etapas «Cargo institucional» se resuelven con sus titulares al activar el período.
           </p>
         </div>
       </div>
@@ -87,6 +90,7 @@ export function PositionAdministration({ periods, onDirtyChange }: { periods: Pe
               <th>Cargo</th>
               <th>Código</th>
               <th>Alcance</th>
+              <th>Historial</th>
               <th>Estado</th>
               <th>Acciones</th>
             </tr>
@@ -97,11 +101,12 @@ export function PositionAdministration({ periods, onDirtyChange }: { periods: Pe
                 <td><strong>{p.name}</strong></td>
                 <td><code className="position-code-badge">{p.code}</code></td>
                 <td><span className="scope-tag">{p.career_specific ? 'Por carrera' : 'Facultad'}</span></td>
-                <td><span className={'status-badge ' + (p.active ? 'active' : 'inactive')}>{p.active ? 'Activo' : 'Inactivo'}</span></td>
+                <td><span className={p.can_view_history ? 'status-badge active' : 'user-role-plain'}>{p.can_view_history ? 'Autorizado' : 'Sin acceso'}</span></td>
+                <td><span className={'user-status ' + (p.active ? 'is-active' : 'is-inactive')}>{p.active ? 'Activo' : 'Inactivo'}</span></td>
                 <td className="row-actions">
                   <button
                     type="button"
-                    className="secondary"
+                    className={'secondary table-action-icon-btn' + (p.active ? ' danger-text' : '')}
                     disabled={busy}
                     title={(p.active ? 'Desactivar ' : 'Activar ') + p.name}
                     aria-label={(p.active ? 'Desactivar ' : 'Activar ') + p.name}
@@ -111,11 +116,11 @@ export function PositionAdministration({ periods, onDirtyChange }: { periods: Pe
                       }
                     }}
                   >
-                    {p.active ? 'Desactivar' : 'Activar'}
+                    <Icon name={p.active ? 'lock' : 'check'} size={16} />
                   </button>{' '}
                   <button
                     type="button"
-                    className="secondary"
+                    className="secondary table-action-icon-btn"
                     disabled={busy}
                     title={(p.can_view_history ? 'Retirar' : 'Conceder') + ' la consulta de períodos anteriores al titular vigente de ' + p.name}
                     aria-label={(p.can_view_history ? 'Retirar' : 'Conceder') + ' la consulta de períodos anteriores al titular vigente de ' + p.name}
@@ -125,8 +130,7 @@ export function PositionAdministration({ periods, onDirtyChange }: { periods: Pe
                       }
                     }}
                   >
-                    <Icon name="eye" size={14} />
-                    {p.can_view_history ? 'Retirar historial' : 'Autorizar historial'}
+                    <Icon name={p.can_view_history ? 'x' : 'eye'} size={16} />
                   </button>
                 </td>
               </tr>
@@ -137,7 +141,7 @@ export function PositionAdministration({ periods, onDirtyChange }: { periods: Pe
       {!positions.length && <p className="muted" style={{ margin: '14px 0' }}>No hay cargos registrados.</p>}
     </section>
 
-    <section className="card positions-assignments-card" style={{ marginTop: 24 }}>
+    <section className="card positions-assignments-card">
       <div className="section-heading">
         <span className="section-icon amber"><Icon name="calendar" /></span>
         <div>

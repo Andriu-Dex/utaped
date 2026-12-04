@@ -4,6 +4,20 @@ Crear Markdown nuevo por entrega: YYYY-MM-DD-NN-description.md. No restaurar rep
 
 Contenido: objetivo, cambios, fuentes, validaciones ejecutadas, pendientes y alcance.
 
+- [2026-12-03 — Rediseño visual del editor del Plan: Anexos](2026-12-03-90-plan-editor-attachments.md).
+- [2026-12-03 — Rediseño visual del editor del Plan: Contenido y Actividades y matriz](2026-12-03-89-plan-editor-content-matrix.md).
+- [2026-12-03 — Rediseño visual del editor del Plan (paso 1) y de «Crear documento»](2026-12-03-88-plan-editor-general.md).
+- [2026-12-03 — Rediseño visual de «Reportes de gestión» y vocabulario «comisión» en el resto de pantallas](2026-12-03-87-management-reports.md).
+- [2026-12-03 — Rediseño visual de «Mi organización» y vocabulario «comisión»](2026-12-03-86-my-organization.md).
+- [2026-12-03 — Rediseño visual: actividades y evidencias](2026-12-03-85-execution-evidence.md).
+- [2026-12-03 — Rediseño visual: rondas y observaciones](2026-12-03-84-review-rounds.md).
+- [2026-12-03 — Rediseño visual: línea de tiempo e historial del documento](2026-12-03-83-document-timeline-history.md).
+- [2026-12-03 — Rediseño visual: consulta documental](2026-12-03-82-document-consultation.md).
+- [2026-12-02 — Rediseño visual: revisión y firma del elaborador](2026-12-02-81-author-signing.md).
+- [2026-12-02 — Rediseño visual: espacio de trabajo de revisión y firma](2026-12-02-80-review-workspace.md).
+- [2026-12-02 — Rediseño visual: bandeja de revisión y acciones de Documentos](2026-12-02-79-review-inbox.md).
+- [2026-12-02 — Rediseño visual: cabecera del menú lateral y lista de Documentos](2026-12-02-78-sidebar-brand-and-documents-list.md).
+- [2026-12-02 — Rediseño visual: inicio, barra lateral y perfil](2026-12-02-77-home-sidebar-and-profile.md).
 - [2026-12-02 — Revisión de usabilidad: administración](2026-12-02-76-administration-usability.md).
 - [2026-12-02 — Revisión de usabilidad: guía del siguiente paso](2026-12-02-75-usability-guidance.md).
 - [2026-12-02 — Vista continua del documento y código de verificación](2026-12-02-74-continuous-preview-and-captcha.md).

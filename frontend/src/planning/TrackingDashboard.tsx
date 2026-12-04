@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
-import { api } from '../shared/api'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { api, type Period } from '../shared/api'
+import { periodPhase } from './periodPhase'
 import { Icon } from '../shared/Icon'
 import { Toast } from '../shared/Toast'
 import { PendingInbox } from './PendingInbox'
@@ -43,19 +44,61 @@ function formatUpdatedAt(value: string) {
   }
 }
 
+interface TrackingSummary { documents: number; editableDrafts: number; readOnlyDocuments: number }
+
+function PeriodStrip({ period }: { period: Period }) {
+  const phase = periodPhase(period)
+  return <section className="home-period-strip" aria-label="Período vigente">
+    <div className="home-period-text">
+      <span className="section-kicker">PERÍODO VIGENTE</span>
+      <strong>{period.name}</strong>
+      <span className="home-period-headline">{phase.headline}</span>
+    </div>
+    <div className="home-period-progress" role="progressbar" aria-label="Avance del período" aria-valuemin={0} aria-valuemax={100} aria-valuenow={phase.progress}><span style={{ width: phase.progress + '%' }} /></div>
+  </section>
+}
+
+function PeriodTimeline({ period }: { period: Period }) {
+  const { stages } = periodPhase(period)
+  return <section className="card home-aside-card" aria-label="Fases del período">
+    <span className="section-kicker">FASES DEL PERÍODO</span>
+    <ol className="home-timeline">{stages.map(stage => <li key={stage.key} className={'is-' + stage.state} aria-current={stage.state === 'current' ? 'step' : undefined}>
+      <span className="home-timeline-dot" aria-hidden="true" />
+      <div><strong>{stage.label}</strong><small>{displayDate(stage.from)} — {displayDate(stage.to)}</small></div>
+      {stage.state === 'current' && <span className="status-badge active">Actual</span>}
+    </li>)}</ol>
+  </section>
+}
+
+function displayDate(value: string) { return value.slice(0, 10).split('-').reverse().join('/') }
+
 export function TrackingDashboard({
   displayName,
+  firstName,
+  periods = [],
+  aside,
   onOpen,
-  onOpenReports,
   onOpenDocuments,
   onCreateDocument,
 }: {
   displayName?: string
+  firstName?: string | null
+  periods?: Period[]
+  aside?: ReactNode
   onOpen: (id: string, step?: string) => void
-  onOpenReports: () => void
   onOpenDocuments?: () => void
   onCreateDocument?: () => void
 }) {
+  const [pendingIds, setPendingIds] = useState<string[]>([])
+  const [summary, setSummary] = useState<TrackingSummary | null>(null)
+  const onPendingItems = useCallback((ids: string[]) => setPendingIds(ids), [])
+  const currentPeriod = periods.find(period => period.is_current) ?? null
+  const greetingName = (firstName || displayName || '').trim().split(/\s+/)[0]
+  useEffect(() => {
+    let active = true
+    api<TrackingSummary>('/tracking').then(value => { if (active) setSummary(value) }).catch(() => { if (active) setSummary(null) })
+    return () => { active = false }
+  }, [])
   const [data, setData] = useState<PlanPage | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -84,34 +127,36 @@ export function TrackingDashboard({
     }
   }, [reload])
 
+  const recent = data ? data.items.filter(plan => !pendingIds.includes(plan.id)) : []
+
   return (
     <section className="management-home" aria-label="Espacio de trabajo personal">
       <header className="tracking-home-header">
         <div>
           <span className="section-kicker">ESPACIO PERSONAL</span>
-          <h1>Bienvenido, {displayName || 'Inicio'}</h1>
-          <p className="muted">Organiza tu planificación, atiende tus pendientes y retoma tus documentos recientes.</p>
+          <h1>{greetingName ? 'Hola, ' + greetingName : 'Inicio'}</h1>
+          <p className="muted">Atiende primero tus pendientes y retoma tus documentos en curso.</p>
         </div>
-        <div className="tracking-home-actions">
-          <button type="button" className="secondary" onClick={onOpenReports}>
-            <Icon name="document" size={17} />Ver reportes de gestión
-          </button>
-          {onCreateDocument && <button type="button" onClick={onCreateDocument}>
+        {onCreateDocument && <div className="tracking-home-actions">
+          <button type="button" onClick={onCreateDocument}>
             <Icon name="plus" size={17} />Crear documento
-          </button>}
-        </div>
+          </button>
+        </div>}
       </header>
+      {currentPeriod && <PeriodStrip period={currentPeriod} />}
 
-      <PendingInbox onOpen={onOpen} />
+      <div className="home-layout">
+      <div className="home-main">
+      <PendingInbox onOpen={onOpen} onItems={onPendingItems} />
 
       <section className="card recent-documents-card" aria-label="Documentos recientes">
         <div className="management-page-header">
           <div className="section-heading">
             <span className="section-icon"><Icon name="document" /></span>
             <div>
-              <span className="section-kicker">TU ESPACIO DE TRABAJO</span>
+              <span className="section-kicker">CONTINÚA DONDE LO DEJASTE</span>
               <h2>Documentos recientes</h2>
-              <p className="muted">Retoma tus borradores en curso y consulta tus documentos vigentes.</p>
+              <p className="muted">Tus últimos documentos que no están ya en tus pendientes.</p>
             </div>
           </div>
           <button
@@ -142,6 +187,7 @@ export function TrackingDashboard({
           </div>
         )}
 
+        {data && data.items.length > 0 && recent.length === 0 && <p className="muted recent-all-pending">Tus documentos recientes ya aparecen en tus pendientes.</p>}
         {data && (data.items.length === 0 ? (
           <div className="empty-state">
             <Icon name="document" size={32} />
@@ -155,7 +201,7 @@ export function TrackingDashboard({
         ) : (
           <>
             <ul className="tracking-list">
-              {data.items.map(plan => (
+              {recent.map(plan => (
                 <li key={plan.id} className="tracking-item">
                   <div className="tracking-item-main">
                     <span className="tracking-item-icon" aria-hidden="true"><Icon name="document" size={18} /></span>
@@ -207,6 +253,21 @@ export function TrackingDashboard({
           </>
         ))}
       </section>
+      </div>
+      <aside className="home-aside" aria-label="Resumen y contexto">
+        {summary && <section className="card home-aside-card" aria-label="Resumen de mis documentos">
+          <span className="section-kicker">MIS DOCUMENTOS</span>
+          <dl className="home-summary">
+            <div><dt>Documentos disponibles</dt><dd>{summary.documents}</dd></div>
+            <div><dt>Borradores que puedes editar</dt><dd>{summary.editableDrafts}</dd></div>
+            <div><dt>Solo para consulta</dt><dd>{summary.readOnlyDocuments}</dd></div>
+          </dl>
+          {onOpenDocuments && <button type="button" className="link" onClick={onOpenDocuments}>Ir a Documentos<Icon name="arrow" size={16} /></button>}
+        </section>}
+        {currentPeriod && <PeriodTimeline period={currentPeriod} />}
+        {aside}
+      </aside>
+      </div>
     </section>
   )
 }

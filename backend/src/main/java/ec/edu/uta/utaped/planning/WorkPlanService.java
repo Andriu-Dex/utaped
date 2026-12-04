@@ -123,13 +123,20 @@ public class WorkPlanService {
         return list(email,page,size,groupId,periodId,query,"UPDATED_DESC");
     }
     public Page list(String email,int page,int size,UUID groupId,UUID periodId,String query,String sort) {
-        return list(email,page,size,groupId,periodId,query,sort,false);
+        return list(email,page,size,groupId,periodId,query,sort,"",false);
+    }
+    public Page list(String email,int page,int size,UUID groupId,UUID periodId,String query,String sort,String state) {
+        return list(email,page,size,groupId,periodId,query,sort,state,false);
     }
     @Transactional(readOnly=true)
     public Page recent(String email,UUID groupId,UUID periodId) {
-        return list(email,0,5,groupId,periodId,"","UPDATED_DESC",true);
+        return list(email,0,5,groupId,periodId,"","UPDATED_DESC","",true);
     }
-    private Page list(String email,int page,int size,UUID groupId,UUID periodId,String query,String sort,boolean currentOnly) {
+    /** Visible state bucket used by the document list filter; archived wins over the workflow state. */
+    private static final String STATE_BUCKET="CASE WHEN w.archived_at IS NOT NULL THEN 'ARCHIVED' WHEN w.document_state='DRAFT' THEN 'DRAFT' WHEN w.document_state='APPROVED' THEN 'APPROVED' ELSE 'IN_REVIEW' END";
+    private static final java.util.Set<String> STATES=java.util.Set.of("","DRAFT","IN_REVIEW","APPROVED","ARCHIVED");
+    private Page list(String email,int page,int size,UUID groupId,UUID periodId,String query,String sort,String state,boolean currentOnly) {
+        if(!STATES.contains(state)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Seleccione un estado válido.");
         String order=switch(sort) {
             case "UPDATED_DESC" -> "w.updated_at DESC,w.id";
             case "UPDATED_ASC" -> "w.updated_at ASC,w.id";
@@ -141,9 +148,14 @@ public class WorkPlanService {
         String filters=" AND (?::uuid IS NULL OR w.group_id=?::uuid) AND (?::uuid IS NULL OR w.period_id=?::uuid) AND position(lower(?) in lower(w.title))>0";
         if(currentOnly) filters+=" AND NOT w.discarded AND w.archived_at IS NULL";
         Object[] args={actor.id(),groupId,groupId,periodId,periodId,query};
+        // Counts ignore the state filter so every chip shows how many documents it would list.
+        var counts=new java.util.LinkedHashMap<String,Long>();
+        jdbc.query("SELECT "+STATE_BUCKET+" AS bucket,count(*) AS total FROM ("+SELECT+filters+") w GROUP BY 1",rs->{counts.put(rs.getString("bucket"),rs.getLong("total"));},args);
+        filters+=" AND (?='' OR "+STATE_BUCKET+"=?)";
+        args=new Object[]{actor.id(),groupId,groupId,periodId,periodId,query,state,state};
         long total=jdbc.queryForObject("SELECT count(*) FROM ("+SELECT+filters+") plans",Long.class,args);
-        var items=jdbc.query(SELECT+filters+" ORDER BY "+order+" LIMIT ? OFFSET ?",(rs,n)->new Summary(rs.getObject("id",UUID.class),rs.getString("title"),rs.getString("group_name"),rs.getString("period_name"),rs.getString("document_state"),rs.getString("formal_version"),rs.getObject("updated_at",OffsetDateTime.class),editable(rs),rs.getString("document_type"),rs.getObject("archived_at",OffsetDateTime.class),canManage(rs),rs.getLong("row_version")),actor.id(),groupId,groupId,periodId,periodId,query,size,(long)page*size);
-        return new Page(items,total,page,size);
+        var items=jdbc.query(SELECT+filters+" ORDER BY "+order+" LIMIT ? OFFSET ?",(rs,n)->new Summary(rs.getObject("id",UUID.class),rs.getString("title"),rs.getString("group_name"),rs.getString("period_name"),rs.getString("document_state"),rs.getString("formal_version"),rs.getObject("updated_at",OffsetDateTime.class),editable(rs),rs.getString("document_type"),rs.getObject("archived_at",OffsetDateTime.class),canManage(rs),rs.getLong("row_version")),actor.id(),groupId,groupId,periodId,periodId,query,state,state,size,(long)page*size);
+        return new Page(items,total,page,size,counts);
     }
     @Transactional public Plan create(String email,Create data) {
         String requestedTitle=Objects.toString(data.title(),"").trim();
@@ -162,15 +174,15 @@ public class WorkPlanService {
                 JOIN institutional_group g ON g.id=s.group_id AND g.active LEFT JOIN academic_career c ON c.id=s.career_id
                 WHERE s.id=? AND s.active AND (c.id IS NULL OR c.active) FOR UPDATE OF s
                 """,data.scopeId());
-            if(scopes.isEmpty()) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Ámbito no disponible.");
+            if(scopes.isEmpty()) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Comisión no disponible.");
             var scope=scopes.getFirst();
-            if(!data.groupId().equals(scope.get("group_id"))||!data.periodId().equals(scope.get("period_id"))||!actor.id().equals(scope.get("principal_user_id"))||jdbc.queryForObject("SELECT count(*) FROM scope_member WHERE scope_id=? AND user_id=? AND active",Integer.class,data.scopeId(),actor.id())==0) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Solo el responsable principal puede crear el Plan de su ámbito.");
-            if(jdbc.queryForObject("SELECT count(*) FROM work_plan WHERE scope_id=? AND (archived_at IS NULL OR document_state='APPROVED') AND document_type='T1' AND document_variant='GENERAL'",Integer.class,data.scopeId())>0 && !data.eventVariant()) throw new ResponseStatusException(HttpStatus.CONFLICT,"Ya existe un Plan activo en este grupo, carrera y período.");
+            if(!data.groupId().equals(scope.get("group_id"))||!data.periodId().equals(scope.get("period_id"))||!actor.id().equals(scope.get("principal_user_id"))||jdbc.queryForObject("SELECT count(*) FROM scope_member WHERE scope_id=? AND user_id=? AND active",Integer.class,data.scopeId(),actor.id())==0) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Solo el responsable principal puede crear el Plan de su comisión.");
+            if(jdbc.queryForObject("SELECT count(*) FROM work_plan WHERE scope_id=? AND (archived_at IS NULL OR document_state='APPROVED') AND document_type='T1' AND document_variant='GENERAL'",Integer.class,data.scopeId())>0 && !data.eventVariant()) throw new ResponseStatusException(HttpStatus.CONFLICT,"Ya existe un Plan activo en esta comisión, carrera y período.");
             career=Objects.toString(scope.get("career_name"),"");unitName=(String)scope.get("unit_name");unitType=(String)scope.get("unit_type");
         } else {
-            if(!legacyCreation) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Seleccione un ámbito institucional con responsable principal asignado.");
-            if(jdbc.queryForObject("SELECT count(*) FROM membership m JOIN institutional_group g ON g.id=m.group_id WHERE m.user_id=? AND m.group_id=? AND g.active",Integer.class,actor.id(),data.groupId())==0) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Solo puede crear un Plan en sus grupos activos.");
-            if(singlePlan&&!data.eventVariant()&&jdbc.queryForObject("SELECT count(*) FROM work_plan WHERE teacher_id=? AND group_id=? AND period_id=? AND archived_at IS NULL AND document_variant='GENERAL'",Integer.class,actor.id(),data.groupId(),data.periodId())>0) throw new ResponseStatusException(HttpStatus.CONFLICT,"Ya existe un Plan para este ámbito anterior.");
+            if(!legacyCreation) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Seleccione una comisión con responsable principal asignado.");
+            if(jdbc.queryForObject("SELECT count(*) FROM membership m JOIN institutional_group g ON g.id=m.group_id WHERE m.user_id=? AND m.group_id=? AND g.active",Integer.class,actor.id(),data.groupId())==0) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Solo puede crear un Plan en sus comisiones activas.");
+            if(singlePlan&&!data.eventVariant()&&jdbc.queryForObject("SELECT count(*) FROM work_plan WHERE teacher_id=? AND group_id=? AND period_id=? AND archived_at IS NULL AND document_variant='GENERAL'",Integer.class,actor.id(),data.groupId(),data.periodId())>0) throw new ResponseStatusException(HttpStatus.CONFLICT,"Ya existe un Plan para esta comisión anterior.");
         }
         requireWindow(data.periodId(),data.scopeId());UUID id=UUID.randomUUID();
         if(data.scopeId()==null && requestedTitle.isBlank()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Indique un título para el documento anterior.");
@@ -196,7 +208,7 @@ public class WorkPlanService {
         var plan=lock(targetDocId,email);
         if(!plan.editable()) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"El documento está en modo de solo lectura.");
         if(!plan.documentType().equals("T1")) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Edite el Informe desde su propio formulario.");
-        if(plan.scopeId()!=null&&(!data.career().trim().equals(plan.career())||!data.institutionalUnit().trim().equals(plan.institutionalUnit()))) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"La carrera y unidad institucional derivan del ámbito; no se editan como texto libre.");
+        if(plan.scopeId()!=null&&(!data.career().trim().equals(plan.career())||!data.institutionalUnit().trim().equals(plan.institutionalUnit()))) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"La carrera y unidad institucional derivan de la comisión; no se editan como texto libre.");
         if(plan.scopeId()==null && (!data.institutionalUnit().trim().equals(plan.institutionalUnit()) || !data.career().trim().equals(plan.career()))) {
             var units=jdbc.queryForList("SELECT id,unit_type FROM institutional_unit WHERE name=? AND active",data.institutionalUnit().trim());
             if(units.isEmpty()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Seleccione una unidad del catálogo activo.");

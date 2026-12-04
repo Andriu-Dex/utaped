@@ -85,7 +85,7 @@ public class DevelopmentDocuments implements ApplicationRunner {
         UUID doc=created.id();
         plans.update(doc,AUTHOR,new WorkPlanModels.Update(created.rowVersion(),created.title(),created.institutionalUnit(),created.career(),
             "Documento de ejemplo para revisar el flujo de planificación académica de "+scope.groupName()+" durante Julio-Diciembre 2026. No constituye una planificación ni una aprobación institucional real.\n\nSe organiza el trabajo, sus responsables y los registros de seguimiento para demostrar el funcionamiento del sistema.",
-            "Planificar las actividades del ámbito, documentar su seguimiento y organizar los medios de verificación del período."));
+            "Planificar las actividades de la comisión, documentar su seguimiento y organizar los medios de verificación del período."));
         var matrix=activities.get(doc,AUTHOR);var definitions=matrix.definitions().stream().filter(ActivityModels.Definition::active).limit(3).toList();
         var resource=matrix.catalogs().stream().filter(c->c.active()&&c.kind().equals("RESOURCE")).findFirst().orElseThrow();
         var medium=matrix.catalogs().stream().filter(c->c.active()&&c.kind().equals("MEANS")&&c.evidenceKind().equals("PDF")).findFirst().orElseThrow();

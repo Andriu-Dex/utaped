@@ -51,7 +51,7 @@ public class AttachmentService {
     }
     @Transactional public State settings(UUID targetDocId,String email,Settings input) {
         var state=lock(targetDocId,email);requireEditable(state,input.rowVersion());
-        if(!input.enabled() && !state.items().isEmpty()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Quite los anexos antes de seleccionar No.");
+        if(!input.enabled() && !state.items().isEmpty()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Quite los anexos antes de elegir «Sin anexos».");
         jdbc.update("UPDATE work_plan SET attachments_enabled=?,privacy_notice_enabled=? WHERE id=?",input.enabled(),input.privacyNoticeEnabled(),targetDocId);
         changed(targetDocId,email,"DOCUMENT_ATTACHMENT_SETTINGS_SAVED");return get(targetDocId,email);
     }
@@ -75,7 +75,7 @@ public class AttachmentService {
             return state;
         }
         requireEditable(state,version);
-        if(!state.enabled()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Seleccione Sí para agregar anexos.");
+        if(!state.enabled()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Elija «Con anexos» para agregar anexos.");
         byte[] originalBytes=null;String mediaType=null;
         if(bytes.length<5 || bytes[0]!='%' || bytes[1]!='P' || bytes[2]!='D' || bytes[3]!='F' || bytes[4]!='-') {
             originalBytes=bytes;var converted=AttachmentImages.convert(bytes);bytes=converted.pdf();mediaType=converted.mediaType();

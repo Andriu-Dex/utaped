@@ -139,7 +139,7 @@ class ReviewExecutionIntegrationTests extends DocumentIntegrationTests {
         var options=reports.options(email,"",0,1);assertEquals(1,options.total());assertEquals(id,options.items().getFirst().id());assertNull(options.items().getFirst().reportId());
         assertEquals("Informe: "+source.title(),options.items().getFirst().suggestedTitle());
         assertEquals(0,reports.options(reviewerEmail,"",0,20).total());assertEquals(0,reports.options(approverEmail,"",0,20).total());
-        String adminEmail="unassigned-admin@example.invalid";jdbc.update("INSERT INTO app_user(id,email,display_name,password_hash,system_role,must_change_password) VALUES (?,?,?,'unused','ADMIN',false)",UUID.randomUUID(),adminEmail,"Administrador sin ámbito");assertEquals(0,reports.options(adminEmail,"",0,20).total());
+        String adminEmail="unassigned-admin@example.invalid";jdbc.update("INSERT INTO app_user(id,email,display_name,password_hash,system_role,must_change_password) VALUES (?,?,?,'unused','ADMIN',false)",UUID.randomUUID(),adminEmail,"Administrador sin comisión");assertEquals(0,reports.options(adminEmail,"",0,20).total());
         assertEquals(0,reports.options(email,"%_",0,20).total());assertEquals(0,reports.options(email,"",1,1).items().size());
         assertEquals(1,reports.options(email,"COMISIÓN",0,20).total());
         jdbc.update("UPDATE app_user SET password_hash=? WHERE id=?",encoder.encode("Test-only-password-2026"),user);
@@ -402,6 +402,7 @@ class ReviewExecutionIntegrationTests extends DocumentIntegrationTests {
     @Test void savedObservationPreventsCompletionWithOrWithoutSignature() throws Exception {
         UUID review=submit(false);var task=reviews.inbox(reviewerEmail).getFirst();
         reviews.observe(task.id(),reviewerEmail,new ReviewService.Observation(task.rowVersion(),"Corregir antes de aprobar",0,.1,.1,.3,.1));
+        assertEquals(1L,((Number)reviews.history(id,email).getFirst().get("observation_count")).longValue());
         var current=reviews.inbox(reviewerEmail).getFirst();
         assertEquals(409,assertThrows(ResponseStatusException.class,()->reviews.decide(current.id(),reviewerEmail,new ReviewService.Decision(current.rowVersion(),"COMPLETE","",UUID.randomUUID()))).getStatusCode().value());
         jdbc.update("UPDATE review_task SET requires_signature=true WHERE id=?",task.id());
@@ -545,6 +546,20 @@ class ReviewExecutionIntegrationTests extends DocumentIntegrationTests {
         assertEquals("APPROVED",plans.get(report.id(),email).documentState());assertEquals(parent.rowVersion(),plans.get(id,email).rowVersion());assertEquals(parent.formalVersion(),plans.get(id,email).formalVersion());
         byte[] pdf=reviews.content(reportReview,email);java.nio.file.Files.createDirectories(java.nio.file.Path.of("target/document-qa"));java.nio.file.Files.write(java.nio.file.Path.of("target/document-qa/t2-approved.pdf"),pdf);
         try(var rendered=org.apache.pdfbox.Loader.loadPDF(pdf)) { String text=new org.apache.pdfbox.text.PDFTextStripper().getText(rendered);assertFalse(text.contains("INFORME DE: Informe:"));assertHeaderDateIsInTheRightCell(rendered);assertTrue(text.replaceAll("\\s+"," ").contains("UNIDAD ACADÉMICA: Facultad de Ingeniería en Sistemas, Electrónica e Industrial"));assertFalse(text.contains("UNIDAD ACADÉMICA / ADMINISTRATIVA"));assertTrue(text.contains("ANTECEDENTES"));assertTrue(text.contains("CONCLUSIONES"));assertFalse(text.contains("@@SIG"));for(int i=0;i<rendered.getNumberOfPages();i++) java.nio.file.Files.write(java.nio.file.Path.of("target/document-qa/t2-page-"+i+".png"),artifacts.renderPage(pdf,i)); }
+    }
+    @Test void executionReportDraftPreviewRendersTheSavedCutWhileEditing() throws Exception {
+        UUID review=submit(false);approve(review);
+        var execution=executions.create(id,email);var activity=activities.get(id,email).activities().getFirst();
+        executions.save(execution.id(),email,new ec.edu.uta.utaped.planning.ExecutionReportService.Save(execution.rowVersion(),execution.title(),List.of(activity.id()),List.of(new ec.edu.uta.utaped.planning.ReportService.Result(activity.id(),null,"")),"","","","","","","",List.of(),""));
+        var draft=plans.get(execution.id(),email);
+        var view=artifacts.draftPreview(execution.id(),email,new ec.edu.uta.utaped.documents.ArtifactModels.DraftPreview(draft.rowVersion(),draft.justification(),draft.objective(),0,"COVER"));
+        assertFalse(view.pages().isEmpty());
+    }
+    @Test void finalReportDraftPreviewRendersUndeclaredResultsWhileEditing() throws Exception {
+        UUID review=submit(false);approve(review);
+        var report=reports.create(id,email);var draft=plans.get(report.id(),email);
+        var view=artifacts.draftPreview(report.id(),email,new ec.edu.uta.utaped.documents.ArtifactModels.DraftPreview(draft.rowVersion(),draft.justification(),draft.objective(),0,"JUSTIFICATION"));
+        assertFalse(view.pages().isEmpty());assertTrue(view.sections().get("JUSTIFICATION")>0);
     }
     @Test void emptyReportAnnexesKeepTheirHeadingAndNotApplicableText() throws Exception {
         UUID review=submit(false);approve(review);var activity=activities.get(id,email).activities().getFirst();

@@ -26,12 +26,10 @@ export function ActivityReferenceImport({ groupId, groups, periods, onSaved, onD
     } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo incorporar la selección.') }
     finally { setBusy(false) }
   }
-  return <section className="card" aria-label="Referencias oficiales de actividades">
-    <h3>Catálogos institucionales</h3>
-    <p className="muted">Revise las actividades oficiales y seleccione las que corresponden a {group?.name}.</p>
+  return <section className="activity-reference-import" aria-label="Referencias oficiales de actividades" title={'Actividades oficiales que corresponden a ' + (group?.name ?? 'este grupo')}>
     {error && <Toast message={error} onDismiss={() => setError('')} />}{notice && <Toast tone="success" message={notice} onDismiss={() => setNotice('')} />}
     {!reference && error && <button type="button" className="secondary" onClick={() => { setError(''); setReload(n => n + 1) }}>Reintentar referencias</button>}
-    <ActionForm label="Incorporar actividades oficiales" modal disabled={busy || !reference} dirty={selected.length > 0} onCancel={() => setSelected([])}>
+    <ActionForm label="Incorporar actividades oficiales" modal secondary icon="download" disabled={busy || !reference} dirty={selected.length > 0} onCancel={() => setSelected([])}>
       <div className="grid"><label>Origen<select value={category} onChange={e => setCategory(e.target.value)}><option value="">Todos los orígenes</option>{(['POA', 'IMPROVEMENT_PLAN', 'IMPROVEMENT_ACTION'] as const).map(value => <option key={value} value={value}>{categoryLabels[value]}</option>)}</select></label><label>Buscar actividades oficiales<input type="search" value={query} onChange={e => setQuery(e.target.value)} /></label></div>
       <div className="grid"><label>Período de aplicación<select value={periodId} onChange={e => setPeriodId(e.currentTarget.value)}><option value="">Según el año de la fuente</option>{periods.filter(p => p.status === 'ACTIVE' && reference?.entries.some(entry => !entry.context.sourceYear || Number(p.starts_on.slice(0, 4)) <= entry.context.sourceYear && Number(p.ends_on.slice(0, 4)) >= entry.context.sourceYear)).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label><label>Carrera de aplicación<select value={careerId} onChange={e => { setCareerId(e.currentTarget.value); setSelected([]) }}><option value="">Según la fuente o todas las carreras</option>{careers.filter(c => c.active).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label></div>
       <label className="check"><input type="checkbox" checked={all} onChange={e => setAll(e.target.checked)} />Consultar también referencias de otras comisiones</label>

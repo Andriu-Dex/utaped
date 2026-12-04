@@ -325,14 +325,6 @@ nav:not(.primary-nav) button[aria-current] { background: var(--blue-800); color:
   right: 7px;
   margin-left: 0;
 }
-.shell.sidebar-collapsed .sidebar-account {
-  justify-content: center;
-  padding: 12px 0 8px;
-  margin-top: auto;
-}
-.shell.sidebar-collapsed .sidebar-account div {
-  display: none;
-}
 .shell.sidebar-collapsed .workspace-context {
   display: none;
 }
@@ -411,27 +403,6 @@ nav:not(.primary-nav) button[aria-current] { background: var(--blue-800); color:
   box-shadow: 0 0 8px rgba(140, 219, 202, 0.9);
   margin-left: auto;
 }
-.sidebar-account {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 16px 8px 12px;
-  margin-top: auto;
-}
-.sidebar-account > div { min-width: 0; }
-.sidebar-account strong { display: block; font-size: .76rem; color: #eaf1f7; font-weight: 650; overflow-wrap: anywhere; }
-.sidebar-account small {
-  display: inline-block;
-  font-size: .62rem;
-  color: #8ed6c4;
-  background: rgba(23, 115, 105, 0.25);
-  border: 1px solid rgba(23, 115, 105, 0.35);
-  border-radius: 6px;
-  padding: 1px 6px;
-  margin-top: 3px;
-  font-weight: 600;
-}
 .avatar {
   width: 36px;
   height: 36px;
@@ -474,9 +445,7 @@ nav:not(.primary-nav) button[aria-current] { background: var(--blue-800); color:
   min-height: 72px;
   border-bottom: 1px solid var(--border);
   padding: 14px 36px;
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: var(--surface);
   box-shadow: 0 2px 14px rgba(12, 41, 68, 0.03);
 }
 .breadcrumb { font-size: .74rem; color: var(--muted); letter-spacing: .02em; font-weight: 500; }
@@ -789,7 +758,7 @@ tbody tr.row-selected { background: var(--blue-100) !important; }
 @media (max-width:700px) {
   .access { display: block; background: #fafcfe; } .access-story { display: none; } .access-form-pane { min-height: 100vh; padding: 32px 24px 20px; } .access-mobile-brand { display: block; width: min(100%,415px); } .access-card { padding: 36px 0 20px; } .access-card h1 { font-size: 1.85rem; }
   .shell { flex-direction: column; } .sidebar { width: 100%; height: auto; position: relative; padding: 17px 16px 12px; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 12px; overflow: visible; }
-  .sidebar > .brand-lockup { padding: 0; } .sidebar-section-label, .sidebar-account { display: none; }
+  .sidebar > .brand-lockup { padding: 0; } .sidebar-section-label { display: none; }
   .primary-nav { grid-column: 1/-1; grid-row: 2; flex-direction: row; flex-wrap: wrap; gap: 5px; }
   .primary-nav button { flex: 1 1 auto; min-height: 42px; padding: 10px; font-size: .7rem; gap: 6px; }
   .primary-nav button svg { width: 17px; height: 17px; } .nav-active-dot { display: none; }
@@ -894,3 +863,36 @@ tbody tr.row-selected { background: var(--blue-100) !important; }
 :root[data-theme="dark"] .catalog-reference-option:has(input:checked) { background: rgba(44, 123, 172, .2); }
 
 .action-form-dialog:has(.catalog-reference-list) .action-form-actions { position: sticky; bottom: 0; z-index: 2; background: var(--surface); padding: 12px 0; margin-bottom: 0; }
+/* The account group sits at the bottom of the navigation, next to the account block. */
+.primary-nav { flex: 1 0 auto; }
+.nav-count { margin-left: auto; min-width: 22px; padding: 1px 7px; border-radius: 999px; background: var(--teal-600, #0f8f7d); color: #fff; font-size: .72rem; font-weight: 700; text-align: center; }
+.primary-nav button:has(.nav-count) .nav-active-dot { margin-left: 8px; }
+/* The account block opens the profile. */
+
+.logout-button { margin-top: auto; }
+.topbar-actions > button.topbar-account { display: inline-flex; align-items: center; gap: 10px; padding: 4px 14px 4px 4px; border-radius: 999px; }
+.topbar-account .avatar { width: 32px; height: 32px; font-size: .74rem; }
+.topbar-account span:last-child { white-space: nowrap; }
+.sidebar .brand-lockup small { max-width: none; font-size: .64rem; letter-spacing: .12em; font-weight: 650; color: #8ed6c4; white-space: nowrap; }
+.breadcrumb { font-size: .82rem; }
+.breadcrumb strong { color: var(--blue-950); font-weight: 700; }
+:root[data-theme='dark'] .breadcrumb strong { color: #e2e8f0; }
+.sidebar-toggle-btn { background: transparent; border-color: transparent; opacity: .6; }
+.sidebar-header:hover .sidebar-toggle-btn, .sidebar-toggle-btn:focus-visible { opacity: 1; border-color: rgba(255, 255, 255, 0.16); }
+
+/* Documents list: one aligned row per document, state chips and an overflow menu for lifecycle actions. */
+.documents-page .tracking-home-header { margin-bottom: 4px; }
+@media (min-width: 1051px) { .documents-page .filter-toolbar { grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); } }
+.document-state-filters { margin: 4px 0 18px; }
+.documents-table .doc-title-cell { flex-wrap: nowrap; align-items: baseline; }
+.documents-table .doc-title-cell .doc-type-pill { flex-shrink: 0; }
+.documents-table .doc-col-updated { white-space: nowrap; color: var(--muted); font-size: .86rem; }
+.documents-table .doc-col-action { width: 104px; min-width: 96px; text-align: right; }
+.document-row-actions { gap: 8px; }
+.document-row { cursor: pointer; transition: background .15s ease; }
+.document-row:hover { background: var(--blue-50); }
+:root[data-theme='dark'] .document-row:hover { background: #14283b; }
+.documents-list-card { padding-top: 22px; }
+.documents-page .table-scroll { position: relative; }
+/* Lifecycle icon stays neutral until hovered so drafts do not show a red button in every row. */
+.document-row-actions .document-discard-action:not(:hover) { color: var(--muted); border-color: var(--border); }

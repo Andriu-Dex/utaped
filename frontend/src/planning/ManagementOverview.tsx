@@ -2,11 +2,11 @@ import { Icon } from '../shared/Icon'
 import { formatPercent, type ReportingSummary } from './reportingTypes'
 import './management-dashboard.css'
 
-export function ManagementOverview({ data, onOpenDocument }: { data: ReportingSummary; onOpenDocument?: (id: string) => void }) {
+export function ManagementOverview({ data, onOpenDocument, activitiesOpen = false, onShowActivities }: { data: ReportingSummary; onOpenDocument?: (id: string) => void; activitiesOpen?: boolean; onShowActivities?: () => void }) {
   const states = [
     { key: 'draft', label: 'Borradores', value: data.drafts, color: 'blue' },
     { key: 'review', label: 'En revisión', value: data.inReview, color: 'amber' },
-    { key: 'validated', label: 'Validados internamente', value: data.validated ?? 0, color: 'blue' },
+    { key: 'validated', label: 'Validados internamente', value: data.validated ?? 0, color: 'violet' },
     { key: 'approved', label: 'Aprobados', value: data.approved, color: 'teal' },
   ]
   const total = data.plans + data.reports
@@ -69,15 +69,18 @@ export function ManagementOverview({ data, onOpenDocument }: { data: ReportingSu
           <span className="metric-icon metric-teal">
             <Icon name="check" size={20} />
           </span>
-          <span className="metric-label">Avance declarado</span>
-          <strong className={data.declaredExecution === null ? 'metric-empty-val' : ''}>
-            {data.declaredExecution === null ? 'Sin resultados' : formatPercent(data.declaredExecution)}
-          </strong>
+          <span className="metric-label">Cobertura de resultados</span>
+          <strong>{formatPercent(data.declarationCoverage)}</strong>
           <small>{data.declaredActivities} de {data.activities} actividades informadas</small>
           <div className="management-meter" aria-hidden="true">
             <span style={{ width: data.declarationCoverage + '%' }} />
           </div>
-          <span className="management-coverage">Cobertura de resultados: {formatPercent(data.declarationCoverage)}</span>
+          <span className="management-coverage">
+            Avance declarado:{' '}
+            <strong className={data.declaredExecution === null ? 'metric-empty-val' : ''}>
+              {data.declaredExecution === null ? 'Sin resultados' : formatPercent(data.declaredExecution)}
+            </strong>
+          </span>
         </article>
       </div>
 
@@ -131,12 +134,12 @@ export function ManagementOverview({ data, onOpenDocument }: { data: ReportingSu
           </div>
         </section>
 
-        <section className="card management-chart" aria-label="Actividades por grupo">
+        <section className="card management-chart" aria-label="Actividades por comisión">
           <div className="management-section-title">
             <span className="section-icon"><Icon name="users" /></span>
             <div>
               <span className="section-kicker">DISTRIBUCIÓN DEL TRABAJO</span>
-              <h3>Actividades por grupo</h3>
+              <h3>Actividades por comisión</h3>
             </div>
           </div>
           {!groups.length ? (
@@ -166,7 +169,12 @@ export function ManagementOverview({ data, onOpenDocument }: { data: ReportingSu
             </ul>
           )}
           {groups.length > 6 && (
-            <p className="field-help">Se muestran 6 de {groups.length} grupos. El reporte y la exportación incluyen todos.</p>
+            <p className="field-help">Se muestran 6 de {groups.length} comisiones. El reporte y la exportación incluyen todas.</p>
+          )}
+          {onShowActivities && (
+            <button type="button" className="link management-chart-link" aria-expanded={activitiesOpen} onClick={onShowActivities}>
+              Ver todas las actividades<Icon name="chevronRight" size={15} />
+            </button>
           )}
         </section>
       </div>
@@ -182,17 +190,15 @@ export function ManagementOverview({ data, onOpenDocument }: { data: ReportingSu
         </div>
 
         {!data.upcoming.length ? (
-          <div className="management-empty-state">
-            <span className="management-empty-icon"><Icon name="check" size={24} /></span>
-            <div>
-              <strong>Todo al día</strong>
-              <p className="management-empty">
-                {data.dueSoonActivities
-                  ? 'Los indicadores resumen los vencimientos. No hay detalles de actividades disponibles para su consulta.'
-                  : 'No hay actividades con evidencias pendientes próximas a vencer.'}
-              </p>
-            </div>
-          </div>
+          <p className="management-all-clear">
+            <Icon name="check" size={16} />
+            <span>
+              <strong>Todo al día.</strong>{' '}
+              {data.dueSoonActivities
+                ? 'Los indicadores resumen los vencimientos. No hay detalles de actividades disponibles para su consulta.'
+                : 'No hay actividades con evidencias pendientes próximas a vencer.'}
+            </span>
+          </p>
         ) : (
           <ul className="upcoming-activities">
             {data.upcoming.map(activity => (

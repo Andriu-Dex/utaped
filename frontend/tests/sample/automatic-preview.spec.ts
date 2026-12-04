@@ -25,7 +25,6 @@ test('T1 preview retries failures, reuses current artifacts and never generates 
   await page.route(path + '/artifacts/*/pages/*', route => route.fulfill({ contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a9XcAAAAASUVORK5CYII=', 'base64') }))
   await page.getByRole('button', { name: 'Documentos', exact: true }).click()
   await page.getByLabel('Buscar por título').fill(plan.title)
-  await page.getByRole('button', { name: 'Buscar', exact: true }).click()
   await page.getByRole('button', { name: 'Editar ' + plan.title, exact: false }).click()
   const open = async () => page.getByRole('button', { name: /5\s*Revisar/ }).click()
   await open()

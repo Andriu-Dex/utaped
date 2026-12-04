@@ -5,7 +5,6 @@ test('document ordering preserves search filters and works on desktop and dark t
   await login(page, 'dev.principal')
   await page.getByRole('button', { name: 'Documentos', exact: true }).click()
   await page.getByLabel('Buscar por título', { exact: true }).fill('Plan')
-  await page.getByRole('button', { name: 'Buscar', exact: true }).click()
   const order = page.getByLabel('Ordenar por', { exact: true })
   for (const sort of ['TITLE_ASC', 'TITLE_DESC', 'UPDATED_ASC', 'UPDATED_DESC']) {
     const response = page.waitForResponse(response => response.url().includes('/api/work-plans?') && new URL(response.url()).searchParams.get('sort') === sort)

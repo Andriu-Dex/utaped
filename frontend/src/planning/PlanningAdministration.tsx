@@ -5,14 +5,15 @@ import { confirmAction } from '../shared/confirm-action'
 import { ActionForm } from '../shared/ActionForm'
 import { Toast } from '../shared/Toast'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { api, groupChoices, type Group, type Period } from '../shared/api'
+import { api, type Group, type Period } from '../shared/api'
 import { Icon } from '../shared/Icon'
-import { ChoicePicker } from '../shared/ChoicePicker'
+import { GroupPicker } from '../shared/GroupPicker'
 import { categoryLabels, type Catalog, type Category, type Definition, type ActivityContext } from './matrixTypes'
 import './planning-admin.css'
 
 export function PlanningAdministration({ groups, section, onDirtyChange }: { groups: Group[]; section: 'resources' | 'activities' | 'holidays'; onDirtyChange: (dirty: boolean) => void }) {
   const [periods, setPeriods] = useState<Period[]>([])
+  const [catalogQuery, setCatalogQuery] = useState(''); const [catalogKind, setCatalogKind] = useState<'' | Catalog['kind']>('')
   const [catalogs, setCatalogs] = useState<Catalog[]>([]); const [definitions, setDefinitions] = useState<Definition[]>([])
   const [holidays, setHolidays] = useState<{ date: string; label: string }[]>([])
   const [groupId, setGroupId] = useState(''); const [label, setLabel] = useState('')
@@ -60,14 +61,14 @@ export function PlanningAdministration({ groups, section, onDirtyChange }: { gro
     {error && <Toast message={error} />}{loadFailed && retry}{notice && <Toast tone="success" message={notice} />}
     <fieldset disabled={busy}><div>{section === 'resources' && <section>
       <div className="section-heading">
-        <div className="section-heading-icon" aria-hidden="true"><Icon name="document" size={24} /></div>
+        <span className="section-icon" aria-hidden="true"><Icon name="archive" /></span>
         <div>
           <span className="section-kicker">PLANIFICACIÓN DOCENTE</span>
           <h3>Elementos del catálogo</h3>
           <p className="muted">Administre los recursos institucionales y formatos de medios de verificación para matrices docentes.</p>
         </div>
       </div>
-      <ActionForm label="Crear o editar elemento" openSignal={catalog.id || undefined} dirty={dirtyForms.includes('catalog')} disabled={busy} onCancel={() => { setDirtyForms(keys => keys.filter(k => k !== 'catalog')); setCatalog({ id: '', kind: 'RESOURCE', evidenceKind: 'PDF', label: '', active: true }) }}>
+      <ActionForm label="Crear o editar elemento" icon="edit" openSignal={catalog.id || undefined} dirty={dirtyForms.includes('catalog')} disabled={busy} onCancel={() => { setDirtyForms(keys => keys.filter(k => k !== 'catalog')); setCatalog({ id: '', kind: 'RESOURCE', evidenceKind: 'PDF', label: '', active: true }) }}>
         <form onChange={() => markDirty('catalog')} onSubmit={saveCatalog}>
           <label>Tipo de catálogo<select value={catalog.kind} disabled={!!catalog.id} onChange={e => setCatalog({ ...catalog, kind: e.target.value as Catalog['kind'], evidenceKind: 'PDF' })}><option value="RESOURCE">Recurso</option><option value="MEANS">Medio de verificación</option></select></label>
           <p className="field-help">El formato queda conservado en cada matriz guardada. Cambiar este catálogo se aplica a nuevas selecciones.</p>
@@ -86,14 +87,26 @@ export function PlanningAdministration({ groups, section, onDirtyChange }: { gro
           <p>No hay recursos ni medios configurados. Use "Crear o editar elemento" para registrar uno.</p>
         </div>
       ) : (
-        <ul className="admin-catalog-list">
-          {catalogs.map(c => <li key={c.id} className="admin-catalog-item">
+        <>
+        <div className="catalog-filters">
+          <label>Buscar elemento<input type="search" maxLength={200} value={catalogQuery} placeholder="Nombre del recurso o medio" onChange={e => setCatalogQuery(e.currentTarget.value)} /></label>
+          <div className="pending-filters" role="group" aria-label="Filtrar por tipo">
+            {([['', 'Todos'], ['RESOURCE', 'Recursos'], ['MEANS', 'Medios de verificación']] as const).map(([key, text]) => <button key={key} type="button" className="secondary" aria-pressed={catalogKind === key} onClick={() => setCatalogKind(key)}>{text} <span>{key ? catalogs.filter(c => c.kind === key).length : catalogs.length}</span></button>)}
+          </div>
+        </div>
+        {(() => {
+          const query = catalogQuery.trim().toLocaleLowerCase('es')
+          const blocks = ([['MEANS', 'Medios de verificación', 'document'], ['RESOURCE', 'Recursos institucionales', 'archive']] as const)
+            .filter(([kind]) => !catalogKind || catalogKind === kind)
+            .map(([kind, title, icon]) => ({ kind, title, icon, items: catalogs.filter(c => c.kind === kind && c.label.toLocaleLowerCase('es').includes(query)) }))
+            .filter(block => block.items.length > 0)
+          return blocks.length === 0 ? <p className="empty-state">Ningún elemento coincide con la búsqueda.</p> : <div className="catalog-blocks">{blocks.map(block => <section key={block.kind} className="catalog-block" aria-label={block.title}>
+            <h4><Icon name={block.icon} size={16} />{block.title}<span className="activity-count">{block.items.length}</span></h4>
+            <ul className="admin-catalog-list">
+              {block.items.map(c => <li key={c.id} className="admin-catalog-item">
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-              <span className={`status-badge ${c.kind === 'RESOURCE' ? 'active' : 'pending'}`}>
-                {c.kind === 'RESOURCE' ? 'Recurso' : 'Medio'}
-              </span>
               <strong>{c.label}</strong>
-              {c.kind === 'MEANS' && <span className="muted">· {c.evidenceKind === 'URL' ? 'Enlace HTTPS' : 'PDF'}</span>}
+              {c.kind === 'MEANS' && <span className="catalog-format">{c.evidenceKind === 'URL' ? 'Enlace HTTPS' : 'PDF'}</span>}
               {!c.active && <span className="status-badge inactive">Inactivo</span>}
             </div>
             <button
@@ -105,19 +118,23 @@ export function PlanningAdministration({ groups, section, onDirtyChange }: { gro
               <Icon name="edit" size={15} />
             </button>
           </li>)}
-        </ul>
+            </ul>
+          </section>)}</div>
+        })()}
+        </>
       )}
     </section>}
-    {section === 'activities' && <section>
+    {section === 'activities' && <section className="activity-admin">
       <div className="section-heading">
-        <div className="section-heading-icon" aria-hidden="true"><Icon name="settings" size={24} /></div>
+        <span className="section-icon" aria-hidden="true"><Icon name="list" /></span>
         <div>
           <span className="section-kicker">PLANIFICACIÓN DOCENTE</span>
           <h3>Actividades por grupo</h3>
+          {groupId && <div className="plan-header-title-row activity-group-title"><button type="button" className="plan-back-btn" disabled={busy} title="Volver a los grupos" aria-label="Volver a los grupos" onClick={() => void chooseGroup('')}><Icon name="arrowLeft" size={20} /><span className="sr-only">Volver a los grupos</span></button><strong>{groups.find(g => g.id === groupId)?.name}</strong></div>}
           <p className="muted">Configure las actividades POA o institucionales y la obligatoriedad para cada grupo.</p>
         </div>
       </div>
-      <div className="filter-toolbar" style={{ margin: '16px 0' }}>
+      <div className="filter-toolbar activity-filters">
         <label>Grupo del catálogo
           <select value={groupId} onChange={e => void chooseGroup(e.currentTarget.value)}>
             <option value="">Seleccione</option>
@@ -126,12 +143,15 @@ export function PlanningAdministration({ groups, section, onDirtyChange }: { gro
         </label>
       </div>
       {!groupId ? (
-        <ChoicePicker label="Grupos institucionales" hint="Elija el grupo cuyas actividades del catálogo desea consultar o configurar." disabled={busy} choices={groupChoices(groups)} onChoose={id => void chooseGroup(id)} />
+        <GroupPicker groups={groups} hint="Elija el grupo cuyas actividades del catálogo desea consultar o configurar." disabled={busy} onChoose={id => void chooseGroup(id)} />
       ) : (
         <>
           <ActivityProposalReview key={'proposals-' + groupId} groupId={groupId} periods={periods} onDirtyChange={proposalsDirty} onSaved={async () => setDefinitions(await api('/admin/planning/groups/' + groupId + '/activities'))} />
+          <section className="card activity-catalog">
+          <div className="activity-catalog-head"><div><span className="section-kicker">CATÁLOGO DEL GRUPO</span><h3>Actividades del grupo <span className="activity-count">{definitions.length}</span></h3><p className="muted">Actividades disponibles al elaborar el Plan de Trabajo de este grupo.</p></div></div>
+          <div className="activity-toolbar">
           <ActivityReferenceImport key={groupId} groupId={groupId} groups={groups} periods={periods} onDirtyChange={referenceDirty} onSaved={async () => setDefinitions(await api('/admin/planning/groups/' + groupId + '/activities'))} />
-          <ActionForm label="Crear o editar actividad" openSignal={activity.id || undefined} dirty={dirtyForms.includes('activity')} disabled={busy} onCancel={() => { setDirtyForms(keys => keys.filter(k => k !== 'activity')); setActivity({ id: '', title: '', category: 'POA', mandatory: false, active: true }) }}>
+          <ActionForm label="Crear o editar actividad" icon="edit" openSignal={activity.id || undefined} dirty={dirtyForms.includes('activity')} disabled={busy} onCancel={() => { setDirtyForms(keys => keys.filter(k => k !== 'activity')); setActivity({ id: '', title: '', category: 'POA', mandatory: false, active: true }) }}>
             <form onChange={() => markDirty('activity')} onSubmit={saveActivity}>
               <label>Título de actividad del catálogo<input required maxLength={500} value={activity.title} onChange={e => setActivity({ ...activity, title: e.target.value })} /></label>
               <label>Clasificación de actividad<select value={activity.category} onChange={e => setActivity({ ...activity, category: e.target.value as Category })}>{Object.entries(categoryLabels).map(([id, label]) => <option value={id} key={id}>{label}</option>)}</select></label>
@@ -145,6 +165,13 @@ export function PlanningAdministration({ groups, section, onDirtyChange }: { gro
               </div>
             </form>
           </ActionForm>
+          <ActionForm label="Editar denominación colectiva" secondary icon="users" dirty={dirtyForms.includes('collective')} disabled={busy} onCancel={() => { setDirtyForms(keys => keys.filter(k => k !== 'collective')); setLabel(groups.find(g => g.id === groupId)?.collective_label ?? '') }}>
+            <form onChange={() => markDirty('collective')} onSubmit={e => { e.preventDefault(); void mutate('/admin/planning/groups/' + groupId + '/collective-label', 'PUT', { label }, 'collective') }}>
+              <label>Denominación colectiva del grupo<input maxLength={200} value={label} onChange={e => setLabel(e.target.value)} /></label>
+              <button>Guardar denominación colectiva</button>
+            </form>
+          </ActionForm>
+          </div>
           {definitions.length === 0 ? (
             <div className="empty-state" style={{ margin: '16px 0' }}>
               <Icon name="document" size={32} />
@@ -155,7 +182,7 @@ export function PlanningAdministration({ groups, section, onDirtyChange }: { gro
               {definitions.map(d => <li key={d.id} className="admin-catalog-item">
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                   <strong>{d.title}</strong>
-                  <span className="muted">· {categoryLabels[d.category]}</span>
+                  <span className="activity-category">{categoryLabels[d.category]}</span>
                   {d.mandatory && <span className="status-badge active">Obligatoria</span>}
                   {!d.active && <span className="status-badge inactive">Inactiva</span>}
                 </div>
@@ -170,27 +197,23 @@ export function PlanningAdministration({ groups, section, onDirtyChange }: { gro
               </li>)}
             </ul>
           )}
-          <ActionForm label="Editar denominación colectiva" dirty={dirtyForms.includes('collective')} disabled={busy} onCancel={() => { setDirtyForms(keys => keys.filter(k => k !== 'collective')); setLabel(groups.find(g => g.id === groupId)?.collective_label ?? '') }}>
-            <form onChange={() => markDirty('collective')} onSubmit={e => { e.preventDefault(); void mutate('/admin/planning/groups/' + groupId + '/collective-label', 'PUT', { label }, 'collective') }}>
-              <label>Denominación colectiva del grupo<input maxLength={200} value={label} onChange={e => setLabel(e.target.value)} /></label>
-              <button>Guardar denominación colectiva</button>
-            </form>
-          </ActionForm>
+          </section>
         </>
       )}
     </section>}</div>
     {section === 'holidays' && <section>
       <div className="section-heading">
-        <div className="section-heading-icon" aria-hidden="true"><Icon name="calendar" size={24} /></div>
+        <span className="section-icon" aria-hidden="true"><Icon name="calendar" /></span>
         <div>
           <span className="section-kicker">CALENDARIO Y RESTRICCIONES</span>
           <h3>Calendario institucional</h3>
           <p className="muted">Configure fechas no laborables y restricciones de inicio o fin de actividades por período.</p>
         </div>
       </div>
-      <section className="admin-subsection">
-        <h4>Feriados registrados</h4>
-        <p className="muted">Fechas no laborables que el sistema considera al planificar actividades.</p>
+      <div className="holiday-layout">
+      <section className="card holiday-main">
+        <div className="holiday-main-head"><div><span className="section-kicker">CALENDARIO</span><h4>Feriados registrados <span className="activity-count">{holidays.length}</span></h4>
+        <p className="muted">Fechas no laborables que el sistema considera al planificar actividades.</p></div></div>
         <ActionForm label="Agregar feriado" dirty={dirtyForms.includes('holiday')} disabled={busy} onCancel={() => setDirtyForms(keys => keys.filter(k => k !== 'holiday'))}>
           <form className="grid" onChange={() => markDirty('holiday')} onSubmit={e => { e.preventDefault(); const form = e.currentTarget; const data = Object.fromEntries(new FormData(form)); void mutate('/admin/planning/holidays', 'POST', data, 'holiday').then(ok => { if (ok) form.reset() }) }}>
             <label>Fecha del feriado<input required type="date" name="date" /></label>
@@ -199,16 +222,17 @@ export function PlanningAdministration({ groups, section, onDirtyChange }: { gro
           </form>
         </ActionForm>
         {holidays.length === 0 ? (
-          <div className="empty-state" style={{ margin: '16px 0' }}>
-            <Icon name="calendar" size={32} />
+          <div className="empty-state holiday-empty">
+            <Icon name="calendar" size={28} />
             <p>No hay feriados institucionales registrados.</p>
+            <small>Agréguelos uno a uno o incorpórelos desde la consulta asistida.</small>
           </div>
         ) : (
           <ul className="admin-catalog-list">
             {holidays.map(h => <li key={h.date} className="admin-catalog-item">
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <span className="position-code-badge" style={{ fontFamily: 'var(--font-mono, monospace)' }}>{h.date.split('-').reverse().join('/')}</span>
-                <strong>{h.label}</strong>
+              <div className="holiday-row">
+                <time className="holiday-date" dateTime={h.date}><strong>{h.date.slice(8)}</strong><span>{new Date(h.date + 'T12:00:00').toLocaleDateString('es-EC', { month: 'short' }).replace('.', '')}</span></time>
+                <div><strong>{h.label}</strong><small className="muted">{new Date(h.date + 'T12:00:00').toLocaleDateString('es-EC', { weekday: 'long', year: 'numeric' })}</small></div>
               </div>
               <button
                 title="Eliminar feriado"
@@ -223,9 +247,10 @@ export function PlanningAdministration({ groups, section, onDirtyChange }: { gro
           </ul>
         )}
       </section>
+      <div className="holiday-tools">
       <HolidaySuggestions existing={holidays.map(h => h.date)} onSaved={load} onDirtyChange={suggestionsDirty} />
-      <section className="admin-subsection">
-        <h4>Restricción por período</h4>
+      <section className="card holiday-tool">
+        <div className="holiday-tool-head"><span className="section-icon amber" aria-hidden="true"><Icon name="lock" size={18} /></span><div><span className="section-kicker">REGLA DEL PERÍODO</span><h4>Restricción por período</h4></div></div>
         <p className="muted">Indique si, en un período, las actividades pueden empezar o terminar en un feriado.</p>
         <ActionForm label="Configurar restricción de feriados" secondary icon="settings" dirty={dirtyForms.includes('policy')} disabled={busy} onCancel={() => { setDirtyForms(keys => keys.filter(k => k !== 'policy')); setHolidayPeriod(''); setHolidayEnabled(false) }}>
           <form className="grid" onChange={() => markDirty('policy')} onSubmit={e => { e.preventDefault(); void mutate('/admin/planning/periods/' + holidayPeriod + '/holiday-policy', 'PUT', { enabled: holidayEnabled }, 'policy') }}>
@@ -235,6 +260,8 @@ export function PlanningAdministration({ groups, section, onDirtyChange }: { gro
           </form>
         </ActionForm>
       </section>
+      </div>
+      </div>
     </section>}
     </fieldset>
   </section>

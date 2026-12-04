@@ -22,20 +22,26 @@ test('management overview distinguishes declared progress, coverage and evidence
   expect(queries.length).toBe(0)
   const homeIndicators = page.getByRole('region', { name: 'Indicadores de gestión', exact: true })
   await expect(homeIndicators).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Ver reportes de gestión', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Ver reportes de gestión', exact: true })).toHaveCount(0)
 
   // 2. Navigate to Reportes de gestión
-  await page.getByRole('button', { name: 'Ver reportes de gestión', exact: true }).click()
+  await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Reportes de gestión', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Reportes de gestión', exact: true })).toBeVisible()
   const overview = page.getByRole('region', { name: 'Indicadores de gestión', exact: true })
   await expect(overview.getByText('70 %', { exact: true })).toBeVisible()
   await expect(overview.getByText('4 de 10 actividades informadas', { exact: true })).toBeVisible()
-  await expect(overview.getByText('Cobertura de resultados: 40 %', { exact: true })).toBeVisible()
+  await expect(overview.getByText('Cobertura de resultados', { exact: true })).toBeVisible()
+  await expect(overview.getByText('40 %', { exact: true })).toBeVisible()
   await expect(overview.getByRole('button', { name: /^Abrir ejecución:/ })).toBeVisible()
   await page.screenshot({ path: 'test-results/management-reports-desktop.png', fullPage: true })
+  await overview.getByRole('button', { name: 'Ver todas las actividades', exact: true }).click()
+  const activityDetail = page.getByRole('region', { name: 'Detalle de actividades', exact: true })
+  await expect(activityDetail.getByLabel('Actividades a consultar')).toBeVisible()
+  await activityDetail.getByRole('button', { name: 'Ocultar detalle', exact: true }).click()
+  await expect(activityDetail).toHaveCount(0)
 
   // 3. Filters and CSV export
-  await page.getByLabel('Grupo del reporte').selectOption(group.id)
+  await page.getByLabel('Comisión del reporte').selectOption(group.id)
   await expect.poll(() => queries.at(-1)).toContain('groupId=' + group.id)
   await page.getByLabel('Incluir versiones archivadas').check()
   await expect.poll(() => queries.at(-1)).toContain('archived=true')
@@ -59,7 +65,7 @@ test('management overview distinguishes declared progress, coverage and evidence
 
   // 5. Error recovery in reporting
   unavailable = true
-  await page.getByRole('button', { name: 'Actualizar', exact: true }).click()
+  await page.getByRole('button', { name: 'Actualizar reporte', exact: true }).click()
   await expect(page.getByText('No se pudo actualizar. Se conserva la última consulta de estos filtros.')).toBeVisible()
   await expect(overview).toBeVisible()
   unavailable = false; empty = true
@@ -107,7 +113,7 @@ test('personal home requests only recent documents and pending work, avoiding an
   expect(pendingCalled).toBe(true)
 
   // Verify header navigation button
-  await expect(page.getByRole('button', { name: 'Ver reportes de gestión', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Ver reportes de gestión', exact: true })).toHaveCount(0)
 
   await page.screenshot({ path: 'test-results/home-desktop-separated-light.png', fullPage: true })
   await page.getByRole('button', { name: 'Modo oscuro', exact: true }).click()
@@ -345,7 +351,7 @@ test('administrative home includes institutional indicators without implicit pri
   const metrics = await api(page, '/reporting')
   expect(metrics.upcoming).toEqual([])
   await expect(page.getByRole('region', { name: 'Indicadores de gestión', exact: true })).toBeVisible()
-  await page.getByRole('button', { name: 'Ver reportes de gestión', exact: true }).click()
+  await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Reportes de gestión', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Reportes de gestión', exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: /^Abrir ejecución:/ })).toHaveCount(0)
 })
@@ -377,9 +383,9 @@ test('report loading isolates catalogs, preserves same-filter refresh and hides 
   pending.shift()!()
   await expect(overview).toBeVisible() // Catalogs are still pending.
   releaseCatalogs()
-  await expect(page.getByLabel('Grupo del reporte').locator('option[value="' + groups[0].id + '"]')).toHaveCount(1)
+  await expect(page.getByLabel('Comisión del reporte').locator('option[value="' + groups[0].id + '"]')).toHaveCount(1)
   const baselineCatalogCalls = catalogCalls
-  await page.getByRole('button', { name: 'Actualizar', exact: true }).click()
+  await page.getByRole('button', { name: 'Actualizar reporte', exact: true }).click()
   await expect.poll(() => pending.length).toBe(1)
   await expect(overview).toBeVisible()
   await expect(page.getByText('Actualizando reporte…', { exact: true })).toBeVisible()
@@ -390,7 +396,7 @@ test('report loading isolates catalogs, preserves same-filter refresh and hides 
   await expect(overview).toBeVisible()
   expect(catalogCalls).toBe(baselineCatalogCalls)
   fail = false
-  await page.getByLabel('Grupo del reporte').selectOption(groups[0].id)
+  await page.getByLabel('Comisión del reporte').selectOption(groups[0].id)
   await expect.poll(() => pending.length).toBe(1)
   await expect(overview).toHaveCount(0)
   await expect(page.getByRole('region', { name: 'Cargando reporte', exact: true })).toBeVisible()

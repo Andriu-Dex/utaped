@@ -12,7 +12,6 @@ test('Plan follow-up is separate, keyboard accessible and returns to its source 
   await api(page, '/work-plans', 'POST', { scopeId: scope.id, groupId: scope.groupId, periodId: scope.periodId, title, requestKey: randomUUID() })
   await page.getByRole('button', { name: 'Documentos', exact: true }).click()
   await page.getByLabel('Buscar por título').fill(title)
-  await page.getByRole('button', { name: 'Buscar', exact: true }).click()
   await page.getByRole('button', { name: 'Editar ' + title, exact: false }).click()
   const trigger = page.getByRole('button', { name: 'Seguimiento del documento', exact: true })
   const panel = page.getByRole('region', { name: 'Opciones de seguimiento' })

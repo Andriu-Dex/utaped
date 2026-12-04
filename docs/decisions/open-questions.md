@@ -1,5 +1,12 @@
 # Decisiones pendientes y contradicciones
 
+## Decisión del propietario — 2026-12-03: vocabulario «comisión»
+
+- La interfaz y los mensajes del servidor usan «comisión» para la combinación de grupo, carrera y período. El término «ámbito» lo introdujo el sistema y el cliente no lo reconoció en la reunión de revisión (`Todas las reuniones.txt`, línea 1689).
+- El código, la base de datos y la API conservan `scope` y `organizational_scope`; el cambio es solo de vocabulario visible.
+- Algunas entradas del catálogo no son comisiones en sentido estricto (unidades, clubes, tutorías); se acepta el término común por ser el del cliente.
+- Ampliación (2026-12-03): fuera de administración, la interfaz tampoco dice «grupo»; usa «comisión» también donde el dato es la entrada del catálogo (reportes, perfil, inicio, documentos). En administración el catálogo se llama «Catálogo de comisiones» y conserva «grupo» para sus entradas, porque allí sí importa distinguir la entrada del catálogo de su configuración por carrera y período.
+
 ## Decisiones del propietario — 2026-12-01
 
 - **Anulación de firmas de elaboración.** Si el responsable modifica el documento después de que firmó algún elaborador, se anulan las firmas de esa versión y la secuencia se repite. Las firmas anuladas se conservan como historial. Pendiente: que el cliente confirme la regla en la próxima reunión. [Contrato](../api/author-signing.md).

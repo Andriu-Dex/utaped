@@ -213,7 +213,7 @@ public class PeriodArchiveService {
         var archive=archives.getFirst();
         try(var source=new ZipInputStream(new ByteArrayInputStream(files.read((UUID)archive.get("file_id"))));var output=new ByteArrayOutputStream();var zip=new ZipOutputStream(output)) {
             var total=new long[]{0};
-            entry(zip,"period.json",metadata(Map.of("id",period,"name",archive.get("name"),"closedAt",archive.get("closed_at").toString(),"authorizedDocuments",permitted.stream().sorted().toList(),"scope","Solo documentos autorizados para la cuenta al descargar", "filePolicy","PDFs finales aprobados, evidencias y anexos vigentes. Preliminares por ámbito y anexos retirados permanecen en el archivo interno; no se habilita su descarga por esta ruta.")),total);
+            entry(zip,"period.json",metadata(Map.of("id",period,"name",archive.get("name"),"closedAt",archive.get("closed_at").toString(),"authorizedDocuments",permitted.stream().sorted().toList(),"scope","Solo documentos autorizados para la cuenta al descargar", "filePolicy","PDFs finales aprobados, evidencias y anexos vigentes. Preliminares por comisión y anexos retirados permanecen en el archivo interno; no se habilita su descarga por esta ruta.")),total);
             for(var document:permitted) entry(zip,"documents/"+document+"/download.json",metadata(Map.of("includedFileIds",downloadable.get(document).stream().sorted().toList(),"note","El manifest conserva el historial completo; algunos archivos históricos pueden estar excluidos de esta descarga por su estado.")),total);
             ZipEntry item;
             while((item=source.getNextEntry())!=null) {

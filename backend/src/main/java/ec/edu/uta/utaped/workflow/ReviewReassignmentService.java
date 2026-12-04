@@ -28,7 +28,7 @@ public class ReviewReassignmentService {
         var row=rows.getFirst();var user=accounts.current(email);
         plans.get((UUID)row.get("work_plan_id"),email);
         if(row.get("scope_id")==null||jdbc.queryForObject("SELECT count(*) FROM scope_member m JOIN organizational_scope s ON s.id=m.scope_id WHERE m.scope_id=? AND m.user_id=? AND m.active AND s.active AND m.membership_role='COORDINATOR'",Integer.class,row.get("scope_id"),user.id())==0)
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Solo el coordinador del ámbito puede sustituir al participante.");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Solo el coordinador de la comisión puede sustituir al participante.");
         if(lock) {
             jdbc.queryForList("SELECT id FROM document_review WHERE id=? FOR UPDATE",row.get("review_id"));
             plans.lock((UUID)row.get("work_plan_id"),email);

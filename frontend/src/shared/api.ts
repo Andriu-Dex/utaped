@@ -60,7 +60,7 @@ export async function downloadPrivateResult(path: string, filename: string) {
   const url = URL.createObjectURL(await response.blob())
   try { const link = document.createElement('a'); link.href = url; link.download = filename; document.body.append(link); link.click(); link.remove() } finally { window.setTimeout(() => URL.revokeObjectURL(url), 1000) }
 }
-export interface Account { id: string; email: string; username: string | null; firstNames: string | null; lastNames: string | null; displayName: string; systemRole: 'ADMIN' | 'USER'; mustChangePassword: boolean }
+export interface Account { id: string; email: string; username: string | null; firstNames: string | null; lastNames: string | null; displayName: string; systemRole: 'ADMIN' | 'USER'; mustChangePassword: boolean; avatarVersion?: number | null }
 export interface Group { id: string; name: string; group_type: string; membership_role: string | null; collective_label: string; active: boolean; row_version: number; completion_status?: 'APPROVED' | 'VALIDATED' | null }
 export const groupTypeLabels: Record<string, string> = {
   COMMISSION: 'Comisión',
@@ -68,12 +68,8 @@ export const groupTypeLabels: Record<string, string> = {
   CLUB: 'Club',
   OTHER: 'Otro',
 }
-/** Picker entries for institutional groups: name plus readable type. */
-export function groupChoices(groups: Group[]) {
-  return groups.map(group => ({ id: group.id, title: group.name, detail: (groupTypeLabels[group.group_type] ?? group.group_type) + (group.active ? '' : ' · Inactivo') }))
-}
 export interface Member { id: string; display_name: string; membership_role: string }
-export interface Period { id: string; name: string; starts_on: string; ends_on: string; restrict_holiday_endpoints: boolean; status: 'ACTIVE' | 'CLOSED'; row_version: number; workflow_locked_at: string | null; closed_at: string | null; is_current: boolean }
+export interface Period { id: string; name: string; starts_on: string; ends_on: string; restrict_holiday_endpoints: boolean; status: 'ACTIVE' | 'CLOSED'; row_version: number; workflow_locked_at: string | null; closed_at: string | null; is_current: boolean; preparation_starts_on?: string | null; preparation_ends_on?: string | null; review_starts_on?: string | null; review_ends_on?: string | null }
 export interface User { id: string; email: string; username: string | null; first_names: string | null; last_names: string | null; display_name: string; system_role: string; active: boolean; row_version: number; can_elaborate?: boolean; can_review?: boolean; can_validate?: boolean; can_approve?: boolean }
 
 export async function uploadBinary<T>(path: string, file: File): Promise<T> {

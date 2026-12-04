@@ -31,6 +31,21 @@ class ImageAttachmentIntegrationTests extends DocumentIntegrationTests {
         boolean found=false;try(var zip=new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(archives.custody(period,email)))) { java.util.zip.ZipEntry entry;while((entry=zip.getNextEntry())!=null) if(entry.getName().endsWith(item.originalFileId()+".png")) { assertArrayEquals(original,zip.readAllBytes());found=true; } }assertTrue(found);
 
     }
+    @Test void imageAnnexPageShowsItsTitleWithTheImageDirectlyBelow() throws Exception {
+        complete("Incluir la captura como anexo.",1);
+        var state=attachments.settings(id,email,new AttachmentModels.Settings(version(),true,false));
+        var output=new ByteArrayOutputStream();ImageIO.write(new BufferedImage(160,90,BufferedImage.TYPE_INT_RGB),"png",output);
+        var uploaded=attachments.upload(id,email,state.rowVersion(),UUID.randomUUID(),"Captura institucional",new MockMultipartFile("file","captura.png","image/png",output.toByteArray())).items().getFirst();
+        var artifact=artifacts.generate(id,email,new ec.edu.uta.utaped.documents.ArtifactModels.Generate(version()));
+        int annex=artifact.pages().stream().filter(page->uploaded.id().equals(page.attachmentId())).findFirst().orElseThrow().index();
+        try(var composed=org.apache.pdfbox.Loader.loadPDF(artifacts.content(id,artifact.id(),email))) {
+            var text=new org.apache.pdfbox.text.PDFTextStripper();text.setStartPage(annex+1);text.setEndPage(annex+1);
+            String annexText=text.getText(composed).strip();assertTrue(annexText.startsWith("Anexo A. Captura institucional"),annexText);
+            var page=new org.apache.pdfbox.rendering.PDFRenderer(composed).renderImage(annex,1f);int center=page.getWidth()/2;
+            assertEquals(0x000000,page.getRGB(center,90)&0xFFFFFF,"The image starts right below the heading.");
+            assertEquals(0xFFFFFF,page.getRGB(center,page.getHeight()-60)&0xFFFFFF,"The image is not vertically centered.");
+        }
+    }
     @Test void generatedLinksAndTablesAreBoundedPaginatedAndIdempotent() throws Exception {
         var state=attachments.settings(id,email,new AttachmentModels.Settings(version(),true,false));
         var input=new AttachmentModels.GeneratedInput(state.rowVersion(),UUID.randomUUID(),"Referencia externa","URL","https://repositorio.example.invalid/referencia",null);

@@ -8,3 +8,10 @@
 :root[data-theme='dark'] .choice-option { background:#14283b; border-color:#33495e; color:#e2e8f0; box-shadow:0 4px 14px rgba(0, 0, 0, 0.5); }
 :root[data-theme='dark'] .choice-option svg { color:#bce0fc; }
 :root[data-theme='dark'] .choice-option:hover:not(:disabled) { border-color:#bce0fc; background:#172b3e; }
+.group-picker-search { display: flex; flex-direction: column; gap: 4px; max-width: 560px; }
+.group-picker-search label { margin: 0; }
+.group-picker-section { margin-top: 22px; }
+.group-picker-section h4 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: .82rem; letter-spacing: .06em; text-transform: uppercase; color: var(--blue-700); }
+.group-picker-count { min-width: 24px; padding: 1px 8px; border-radius: 999px; background: var(--blue-100); color: var(--blue-700); font-size: .75rem; text-align: center; }
+:root[data-theme='dark'] .group-picker-section h4 { color: #bce0fc; }
+:root[data-theme='dark'] .group-picker-count { background: #172b3e; color: #bce0fc; }

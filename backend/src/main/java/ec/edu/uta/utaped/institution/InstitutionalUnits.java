@@ -32,7 +32,7 @@ public class InstitutionalUnits {
             var prior=rows.getFirst();
             if(((Number)prior.get("row_version")).longValue()!=input.rowVersion()) throw new ResponseStatusException(HttpStatus.CONFLICT,"La unidad cambió. Recargue antes de guardar.");
             if(!prior.get("unit_type").equals(input.unitType()) && jdbc.queryForObject("SELECT (SELECT count(*) FROM academic_career WHERE institutional_unit_id=?)+(SELECT count(*) FROM organizational_scope WHERE institutional_unit_id=?)",Integer.class,id,id)>0)
-                throw new ResponseStatusException(HttpStatus.CONFLICT,"No cambie el tipo de una unidad con carreras o ámbitos. Registre otra unidad.");
+                throw new ResponseStatusException(HttpStatus.CONFLICT,"No cambie el tipo de una unidad con carreras o comisiones. Registre otra unidad.");
         }
         if(jdbc.queryForObject("SELECT count(*) FROM institutional_unit WHERE lower(name)=lower(?) AND id<>?",Integer.class,input.name().trim(),id)>0) throw new ResponseStatusException(HttpStatus.CONFLICT,"La unidad ya está registrada.");
         if(updating) jdbc.update("UPDATE institutional_unit SET name=?,unit_type=?,active=?,row_version=row_version+1 WHERE id=?",input.name().trim(),input.unitType(),input.active(),id);

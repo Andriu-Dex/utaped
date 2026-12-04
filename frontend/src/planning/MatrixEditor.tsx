@@ -27,17 +27,21 @@ export function MatrixEditor({ targetDocId, onBack, onPrevious, onNext, onDirtyC
   const [activityOrigin, setActivityOrigin] = useState(''), [activityQuery, setActivityQuery] = useState('')
   const [strategy, setStrategy] = useState('')
   const [objective, setObjective] = useState(''), [criterion, setCriterion] = useState(''), [indicator, setIndicator] = useState('')
-  const availableDefinitions = saved?.definitions.filter(d => d.active && !draft?.activities.some(a => a.catalogId === d.id) && (!activityOrigin || d.category === activityOrigin)) ?? []
+  const catalogDefinitions = saved?.definitions.filter(d => d.active && !draft?.activities.some(a => a.catalogId === d.id)) ?? []
+  const availableDefinitions = catalogDefinitions.filter(d => !activityOrigin || d.category === activityOrigin)
   const objectives = [...new Set(availableDefinitions.map(d => d.context?.objective).filter((value): value is string => !!value))]
   const strategies = [...new Set(availableDefinitions.filter(d => !objective || d.context?.objective === objective).map(d => d.context?.strategy).filter((value): value is string => !!value))]
   const criteria = [...new Set(availableDefinitions.filter(d => !objective || d.context?.objective === objective).map(d => d.context?.criterion).filter((value): value is string => !!value))]
   const indicators = [...new Set(availableDefinitions.filter(d => (!objective || d.context?.objective === objective) && (!criterion || d.context?.criterion === criterion)).map(d => d.context?.indicator).filter((value): value is string => !!value))]
   const filteredDefinitions = availableDefinitions.filter(d => (!strategy || d.context?.strategy === strategy) && (!objective || d.context?.objective === objective) && (!criterion || d.context?.criterion === criterion) && (!indicator || d.context?.indicator === indicator) && [d.title, d.context?.objective, d.context?.criterion, d.context?.indicator, d.context?.strategy].join(' ').toLocaleLowerCase('es').includes(activityQuery.toLocaleLowerCase('es')))
+  const activeFilters = [objective, strategy, criterion, indicator].filter(Boolean).length
+  const clearFilters = () => { setActivityOrigin(''); setActivityQuery(''); setObjective(''); setStrategy(''); setCriterion(''); setIndicator('') }
   const [editingActivityId, setEditingActivityId] = useState<string | null>(null)
   const [addKey, setAddKey] = useState(0), [addRequest, setAddRequest] = useState(0)
   const [attempted, setAttempted] = useState(false)
   const formRef = useRef<HTMLFormElement>(null)
   const activityDialog = useRef<HTMLDialogElement>(null)
+  const addActivityButton = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     const dialog = activityDialog.current
     if (!editingActivityId || !dialog) return
@@ -168,7 +172,7 @@ export function MatrixEditor({ targetDocId, onBack, onPrevious, onNext, onDirtyC
     setError(''); setNotice('')
     if (!draft.activities.length) {
       setError('Agregue al menos una actividad para continuar.')
-      formRef.current?.querySelector<HTMLButtonElement>('button[aria-expanded]')?.focus()
+      addActivityButton.current?.focus()
       return false
     }
     setAttempted(true)
@@ -343,9 +347,9 @@ export function MatrixEditor({ targetDocId, onBack, onPrevious, onNext, onDirtyC
         </div>
       </div>
 
-      <header className="matrix-main-header">
+      {!embedded && <header className="matrix-main-header">
         <div className="matrix-title-group">
-          {embedded ? <h2 className="plan-step-title">Actividades y matriz T1</h2> : <h1>Actividades y matriz T1</h1>}
+          <h1>Actividades y matriz T1</h1>
           <p className="matrix-subtitle">
             Planificación operativa y articulación institucional: configure actividades, cronograma, integrantes responsables, recursos y medios de verificación.
           </p>
@@ -356,21 +360,21 @@ export function MatrixEditor({ targetDocId, onBack, onPrevious, onNext, onDirtyC
           <span className="dot-sep">·</span>
           <span className="matrix-author-pill">Elaborado por: <strong>{saved.elaboratedBy}</strong></span>
         </div>
-      </header>
+      </header>}
 
       <DocumentReadOnlyNotice document={saved} />
 
-    {!!draft.activities.length && <section className="card matrix-summary-card">
+    <section className="card matrix-summary-card">
       <div className="section-heading matrix-summary-heading">
         <span className="section-icon"><Icon name="document" /></span>
         <div>
-          <span className="section-kicker">CONSOLIDADO T1</span>
-          <h2>Resumen de la matriz</h2>
-          <p className="field-help">Revise la planificación completa y abra el detalle de una actividad para ajustarla.</p>
+          <span className="section-kicker">PLAN OPERATIVO · T1</span>
+          <h2>Actividades del Plan</h2>
+          <p className="field-help">{draft.activities.length} {draft.activities.length === 1 ? 'actividad' : 'actividades'}{saved.elaboratedBy ? ' · Elaborado por ' + saved.elaboratedBy : ''}{dirty ? ' · Cambios pendientes de guardar' : ''}</p>
         </div>
         {(onToggleSplit || saved.editable) && (
           <div className="matrix-heading-actions">
-            {saved.editable && <button type="button" className="matrix-toggle-split-btn" disabled={busy} aria-label="Agregar actividad desde el resumen" onClick={() => setAddRequest(n => n + 1)}><Icon name="plus" size={14} /><span>Agregar actividad</span></button>}
+            {saved.editable && <button ref={addActivityButton} type="button" className="matrix-toggle-split-btn" disabled={busy} onClick={() => setAddRequest(n => n + 1)}><Icon name="plus" size={14} /><span>Agregar actividad</span></button>}
             {onToggleSplit && <button
               type="button"
               className="secondary matrix-toggle-split-btn"
@@ -384,8 +388,12 @@ export function MatrixEditor({ targetDocId, onBack, onPrevious, onNext, onDirtyC
           </div>
         )}
       </div>
-      <p className="matrix-summary-state" role="status">{dirty ? 'Vista de sus cambios locales · Pendiente de guardar' : 'Información guardada en el servidor'}</p>
-      <div className="table-scroll matrix-summary-table" role="region" aria-label="Resumen de actividades" tabIndex={0}>
+      {draft.activities.length === 0 ? (
+        <div className="empty-state-notice">
+          <Icon name="document" size={24} />
+          <p>No hay actividades seleccionadas. Use «Agregar actividad» para incorporar actividades al Plan.</p>
+        </div>
+      ) : <div className="table-scroll matrix-summary-table" role="region" aria-label="Resumen de actividades" tabIndex={0}>
         <table>
           <caption className="matrix-table-caption">Planificación de actividades, plazo, responsables y estado de configuración</caption>
           <thead>
@@ -498,12 +506,13 @@ export function MatrixEditor({ targetDocId, onBack, onPrevious, onNext, onDirtyC
             })}
           </tbody>
         </table>
-      </div>
-    </section>}
+      </div>}
+    </section>
 
       <form ref={formRef} onSubmit={save}>
         <fieldset disabled={busy || !saved.editable}>
           <div className="card matrix-source-card">
+            <span className="section-kicker">DATOS DE LA MATRIZ</span>
             <label htmlFor="matrix-source" className="matrix-source-label">
               <span className="matrix-field-label">Fuente de la matriz</span>
               <p className="field-help">Indique de dónde procede la información: puede ser esta misma comisión o un documento de referencia institucional.</p>
@@ -516,20 +525,11 @@ export function MatrixEditor({ targetDocId, onBack, onPrevious, onNext, onDirtyC
                 onChange={e => { setDraft({ ...draft, source: e.target.value }); setNotice('') }}
               />
             </label>
-          </div>
-
-          <div className="card matrix-source-card"><label htmlFor="matrix-note">Nota de la matriz</label><textarea id="matrix-note" required maxLength={2000} value={draft.note} onChange={e => { setDraft({ ...draft, note: e.currentTarget.value }); setNotice('') }} /></div>
-          <div className="matrix-activities-section-header">
-            <div className="section-heading">
-              <span className="section-icon"><Icon name="document" /></span>
-              <div>
-                <span className="section-kicker">PLANIFICACIÓN OPERATIVA</span>
-                <h2>Actividades del Plan ({draft.activities.length})</h2>
-              </div>
-            </div>
-
+            <label htmlFor="matrix-note" className="matrix-note-label">Nota de la matriz</label><textarea id="matrix-note" required maxLength={2000} value={draft.note} onChange={e => { setDraft({ ...draft, note: e.currentTarget.value }); setNotice('') }} /></div>
+          <div className="matrix-add-activity">
             <ActionForm
               modal
+              hideTrigger
               key={addKey}
               label="Agregar actividad"
               openSignal={addRequest ? String(addRequest) : undefined}
@@ -541,24 +541,71 @@ export function MatrixEditor({ targetDocId, onBack, onPrevious, onNext, onDirtyC
                 <p className="matrix-modal-intro">
                   Seleccione las actividades del catálogo institucional o elija «Otra actividad» para especificar una actividad complementaria.
                 </p>
-                <div className="grid">
-                  <label>Origen de actividades<select value={activityOrigin} onChange={e => { setActivityOrigin(e.target.value); setObjective(''); setStrategy(''); setCriterion(''); setIndicator(''); setCatalogId(e.target.value === 'OTHER' ? '__OTHER__' : '') }}><option value="">Todos los orígenes</option>{Object.entries(categoryLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-                  <label>Buscar actividad<input type="search" value={activityQuery} onChange={e => { setActivityQuery(e.target.value); setCatalogId('') }} /></label>
+                <div className="matrix-catalog-toolbar">
+                  <label className="matrix-catalog-search">
+                    <span>Buscar actividad</span>
+                    <span className="matrix-catalog-search-field">
+                      <Icon name="search" size={16} />
+                      <input type="search" placeholder="Título, indicador o estrategia…" value={activityQuery} onChange={e => { setActivityQuery(e.target.value); setCatalogId('') }} />
+                    </span>
+                  </label>
+                  <label>
+                    Origen de actividades
+                    <select value={activityOrigin} onChange={e => { setActivityOrigin(e.target.value); setObjective(''); setStrategy(''); setCriterion(''); setIndicator(''); setCatalogId('') }}>
+                      <option value="">Todos los orígenes ({catalogDefinitions.length})</option>
+                      {Object.entries(categoryLabels).map(([value, label]) => <option key={value} value={value}>{label} ({catalogDefinitions.filter(d => d.category === value).length})</option>)}
+                    </select>
+                  </label>
                 </div>
-                {!!objectives.length && <label>Objetivo estratégico<select value={objective} onChange={e => { setObjective(e.target.value); setStrategy(''); setCriterion(''); setIndicator(''); setCatalogId('') }}><option value="">Todos los objetivos</option>{objectives.map(value => <option key={value} value={value}>{value}</option>)}</select></label>}
-                {!!strategies.length && <label>Estrategia<select value={strategy} onChange={e => { setStrategy(e.currentTarget.value); setCatalogId('') }}><option value="">Todas las estrategias</option>{strategies.map(value => <option key={value} value={value}>{value}</option>)}</select></label>}
-                {!!criteria.length && <label>Criterio<select value={criterion} onChange={e => { setCriterion(e.target.value); setIndicator(''); setCatalogId('') }}><option value="">Todos los criterios</option>{criteria.map(value => <option key={value} value={value}>{value}</option>)}</select></label>}
-                {!!indicators.length && <label>Indicador<select value={indicator} onChange={e => { setIndicator(e.target.value); setCatalogId('') }}><option value="">Todos los indicadores</option>{indicators.map(value => <option key={value} value={value}>{value}</option>)}</select></label>}
-                <p role="status">{filteredDefinitions.length} actividades disponibles · {selectedDefinitions.length} seleccionadas</p>
+                {!!(objectives.length || strategies.length || criteria.length || indicators.length) && (
+                  <details className="matrix-catalog-filters">
+                    <summary>
+                      <Icon name="chevronDown" size={16} />
+                      <span>Filtros institucionales</span>
+                      {activeFilters > 0 && <span className="status-badge">{activeFilters} {activeFilters === 1 ? 'activo' : 'activos'}</span>}
+                    </summary>
+                    <div className="matrix-catalog-filter-grid">
+                      {!!objectives.length && <label>Objetivo estratégico<select value={objective} onChange={e => { setObjective(e.target.value); setStrategy(''); setCriterion(''); setIndicator(''); setCatalogId('') }}><option value="">Todos los objetivos</option>{objectives.map(value => <option key={value} value={value}>{value}</option>)}</select></label>}
+                      {!!strategies.length && <label>Estrategia<select value={strategy} onChange={e => { setStrategy(e.currentTarget.value); setCatalogId('') }}><option value="">Todas las estrategias</option>{strategies.map(value => <option key={value} value={value}>{value}</option>)}</select></label>}
+                      {!!criteria.length && <label>Criterio<select value={criterion} onChange={e => { setCriterion(e.target.value); setIndicator(''); setCatalogId('') }}><option value="">Todos los criterios</option>{criteria.map(value => <option key={value} value={value}>{value}</option>)}</select></label>}
+                      {!!indicators.length && <label>Indicador<select value={indicator} onChange={e => { setIndicator(e.target.value); setCatalogId('') }}><option value="">Todos los indicadores</option>{indicators.map(value => <option key={value} value={value}>{value}</option>)}</select></label>}
+                    </div>
+                  </details>
+                )}
                 <div className="catalog-reference-list" aria-label="Actividades del catálogo">
-                  {filteredDefinitions.map(d => <label key={d.id} className="catalog-reference-option"><input type="checkbox" checked={selectedDefinitions.includes(d.id)} onChange={e => { setCatalogId(''); setOtherTitle(''); setSelectedDefinitions(ids => e.target.checked ? [...ids, d.id] : ids.filter(id => id !== d.id)) }} /><span><strong>{d.title}</strong><small>{[categoryLabels[d.category], d.context?.indicator, d.context?.strategy].filter(Boolean).join(' · ')}</small></span></label>)}
-                  {!filteredDefinitions.length && <p>No hay actividades con estos filtros.</p>}
+                  {filteredDefinitions.map(d => (
+                    <label key={d.id} className="catalog-reference-option">
+                      <input type="checkbox" checked={selectedDefinitions.includes(d.id)} onChange={e => { setCatalogId(''); setOtherTitle(''); setSelectedDefinitions(ids => e.target.checked ? [...ids, d.id] : ids.filter(id => id !== d.id)) }} />
+                      <span>
+                        <strong>{d.title}</strong>
+                        <span className="catalog-reference-meta">
+                          <span className="catalog-reference-badge">{categoryLabels[d.category]}</span>
+                          {[d.context?.indicator, d.context?.strategy].some(Boolean) && <small>{[d.context?.indicator, d.context?.strategy].filter(Boolean).join(' · ')}</small>}
+                        </span>
+                      </span>
+                    </label>
+                  ))}
+                  {!filteredDefinitions.length && (
+                    <div className="catalog-reference-empty">
+                      <span className="catalog-reference-empty-icon"><Icon name={catalogDefinitions.length ? 'search' : 'list'} size={20} /></span>
+                      <strong>{catalogDefinitions.length ? 'Ninguna actividad coincide con los filtros' : 'El catálogo de esta comisión no tiene actividades disponibles'}</strong>
+                      <p>{catalogDefinitions.length ? 'Cambie el origen o la búsqueda para ver más actividades del catálogo.' : 'Registre una actividad propia con «Otra actividad».'}</p>
+                      {catalogDefinitions.length > 0 && <button type="button" className="secondary" onClick={clearFilters}>Limpiar filtros</button>}
+                    </div>
+                  )}
                 </div>
-                <button type="button" className="secondary" onClick={() => { setSelectedDefinitions([]); setCatalogId('__OTHER__') }}>Otra actividad (especifique)</button>
+                <button type="button" className={'matrix-other-option' + (catalogId === '__OTHER__' ? ' is-active' : '')} aria-pressed={catalogId === '__OTHER__'} aria-label="Otra actividad (especifique)" aria-describedby="matrix-other-help" onClick={() => { setSelectedDefinitions([]); setCatalogId('__OTHER__') }}>
+                  <span className="matrix-other-icon"><Icon name="plus" size={18} /></span>
+                  <span>
+                    <strong>Otra actividad (especifique)</strong>
+                    <small id="matrix-other-help">Para una actividad que no está en el catálogo institucional.</small>
+                  </span>
+                </button>
                 {catalogId === '__OTHER__' && (
                   <label>
                     Título de Otra actividad
                     <input
+                      autoFocus
                       maxLength={500}
                       placeholder="Ingrese la denominación de la actividad…"
                       value={otherTitle}
@@ -567,6 +614,9 @@ export function MatrixEditor({ targetDocId, onBack, onPrevious, onNext, onDirtyC
                   </label>
                 )}
                 <div className="action-form-actions">
+                  <p className="matrix-catalog-count" role="status">
+                    {filteredDefinitions.length} {filteredDefinitions.length === 1 ? 'actividad disponible' : 'actividades disponibles'} · {selectedDefinitions.length} {selectedDefinitions.length === 1 ? 'seleccionada' : 'seleccionadas'}
+                  </p>
                   <button type="button" disabled={draft.activities.length >= 100 || (!selectedDefinitions.length && (!catalogId || (catalogId === '__OTHER__' && !otherTitle.trim())))} onClick={add}>
                     <Icon name="plus" size={15} />
                     <span>{selectedDefinitions.length ? 'Incorporar selección (' + selectedDefinitions.length + ')' : 'Agregar actividad'}</span>
@@ -576,12 +626,6 @@ export function MatrixEditor({ targetDocId, onBack, onPrevious, onNext, onDirtyC
             </ActionForm>
           </div>
 
-          {draft.activities.length === 0 && (
-            <div className="empty-state-notice">
-              <Icon name="document" size={24} />
-              <p>No hay actividades seleccionadas. Use el botón «Agregar actividad» para incorporar actividades al Plan.</p>
-            </div>
-          )}
         </fieldset>
           {activeActivity && (
             <dialog
@@ -753,17 +797,17 @@ export function MatrixEditor({ targetDocId, onBack, onPrevious, onNext, onDirtyC
               </section>
             </dialog>
           )}
-          {!activeActivity && (
+          {!activeActivity && (dirty || autosaving) && (
             <div className="matrix-footer-actions">
               <div className="matrix-footer-status">
-                <span role="status" className={'step-save-status' + (dirty ? ' is-dirty' : '')}>
-                  {autosaving ? 'Guardando borrador…' : dirty && recoverySaved === recoveryContent ? 'Borrador guardado · faltan datos por completar' : dirty ? 'Hay cambios pendientes de guardar' : 'Matriz sincronizada con el servidor'}
+                <span role="status" className="step-save-status is-dirty">
+                  {autosaving ? 'Guardando borrador…' : recoverySaved === recoveryContent ? 'Borrador guardado · faltan datos por completar' : 'Hay cambios pendientes de guardar'}
                 </span>
               </div>
               <div className="matrix-footer-buttons">
                 <button
                   disabled={busy || autosaving || conflict || !saved.editable}
-                  className={dirty ? 'primary-save-btn' : 'secondary'}
+                  className="primary-save-btn"
                 >
                   <Icon name="check" size={15} />
                   <span>{busy ? 'Guardando…' : 'Guardar matriz'}</span>

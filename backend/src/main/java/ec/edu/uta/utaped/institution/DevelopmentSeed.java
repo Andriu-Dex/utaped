@@ -54,7 +54,10 @@ public class DevelopmentSeed implements ApplicationRunner {
         jdbc.update("""
             INSERT INTO academic_period(id,name,starts_on,ends_on,preparation_starts_on,preparation_ends_on,review_starts_on,review_ends_on)
             VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING
-            """,period,reference.periodName(),reference.startsOn(),reference.endsOn(),reference.startsOn(),reference.endsOn(),reference.startsOn(),reference.endsOn());
+            """,period,reference.periodName(),reference.startsOn(),reference.endsOn(),reference.startsOn(),reference.endsOn(),reviewStartsOn(reference),reference.endsOn());
+        // Older seeds used the whole period as review window; move only that untouched value so the phase timeline reads realistically.
+        jdbc.update("UPDATE academic_period SET review_starts_on=?,row_version=row_version+1 WHERE id=? AND review_starts_on=starts_on AND starts_on=? AND review_ends_on=ends_on",
+            reviewStartsOn(reference),period,reference.startsOn());
         for (var group : reference.groups()) {
             UUID groupId=id(group.key());
             jdbc.update("INSERT INTO institutional_group(id,name,group_type,collective_label) VALUES (?,?,?,?) ON CONFLICT(id) DO NOTHING",groupId,group.name(),group.type(),collectiveLabel(group.type()));
@@ -120,10 +123,12 @@ public class DevelopmentSeed implements ApplicationRunner {
     private static String position(String role) {
         return switch (role) {
             case "principal" -> "Responsable principal";
-            case "coordinator" -> "Coordinador del ámbito";
+            case "coordinator" -> "Coordinador de la comisión";
             default -> "Docente integrante";
         };
     }
+    /** Review opens in the fourth month; preparation stays open to the end so example drafts remain editable. */
+    private static java.time.LocalDate reviewStartsOn(DevelopmentReference reference) { return reference.startsOn().plusMonths(3); }
     private UUID careerId(DevelopmentReference.Career career) { return jdbc.queryForObject("SELECT id FROM academic_career WHERE code=?",UUID.class,career.code()); }
     private void upgradeUnusedLegacyReference(DevelopmentReference reference) {
         // Never rewrite a period/group/career already referenced by a document or changed by an administrator.
@@ -132,7 +137,7 @@ public class DevelopmentSeed implements ApplicationRunner {
         jdbc.update("""
             UPDATE academic_period SET name=?,starts_on=?,ends_on=?,preparation_starts_on=?,preparation_ends_on=?,review_starts_on=?,review_ends_on=?,row_version=row_version+1
             WHERE id=? AND name='Período de desarrollo — Ejemplo' AND status='ACTIVE' AND workflow_locked_at IS NULL AND NOT EXISTS(SELECT 1 FROM work_plan WHERE period_id=?)
-            """,reference.periodName(),reference.startsOn(),reference.endsOn(),reference.startsOn(),reference.endsOn(),reference.startsOn(),reference.endsOn(),id("period"),id("period"));
+            """,reference.periodName(),reference.startsOn(),reference.endsOn(),reference.startsOn(),reference.endsOn(),reviewStartsOn(reference),reference.endsOn(),id("period"),id("period"));
     }
     /** Example only: units mentioned in the meeting as validated internally and approved outside the system; the official list is pending. */
     static final Set<String> EXTERNAL_VALIDATION_GROUPS=Set.of("upe","vinculacion","investigacion","tutor");

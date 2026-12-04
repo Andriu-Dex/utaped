@@ -8,6 +8,10 @@ import { Administration } from './institution/Administration'
 import { WorkPlans } from './planning/WorkPlans'
 import { clearDraftPreviewCache } from './planning/draft-preview-cache'
 import { TrackingDashboard } from './planning/TrackingDashboard'
+import { ChoicePicker } from './shared/ChoicePicker'
+import { ProfileView } from './identity/Profile'
+import { Avatar } from './identity/Avatar'
+import { shortName } from './identity/accountName'
 import { NotificationIndicator, type NotificationTarget } from './notifications/Notifications'
 import { api, ApiError, refreshCsrf, type Account, type Group, type Member, type Period } from './shared/api'
 import { Brand, Icon, type IconName } from './shared/Icon'
@@ -16,9 +20,8 @@ import { ReportingDashboard } from './planning/ReportingDashboard'
 import { ContextualOrganization } from './institution/ContextualOrganization'
 import { ReviewWorkspace } from './workflow/ReviewWorkspace'
 
-type View = 'home' | 'password' | 'documents' | 'reviews' | 'my-organization' | AdminPage
-const titles: Record<string, string> = { 'my-organization': 'Mi organización', home: 'Mi espacio de trabajo', documents: 'Gestión documental', reviews: 'Revisión documental', ...Object.fromEntries(adminPages.map(page => [page.id, page.title])), password: 'Seguridad de la cuenta' }
-function displayDate(value: string) { return value.slice(0,10).split('-').reverse().join('/') }
+type View = 'home' | 'profile' | 'documents' | 'reviews' | 'my-organization' | AdminPage
+const titles: Record<string, string> = { 'my-organization': 'Mi organización', home: 'Inicio', documents: 'Documentos', reporting: 'Reportes de gestión', reviews: 'Revisión documental', ...Object.fromEntries(adminPages.map(page => [page.id, page.title])), profile: 'Mi perfil' }
 
 function parseRoute(): {
   view: View
@@ -39,10 +42,12 @@ function parseRoute(): {
   const group = params.get('group')
 
   const validViews: View[] = [
-    'home', 'password', 'documents', 'reviews', 'my-organization', 'reporting',
+    'home', 'profile', 'documents', 'reviews', 'my-organization', 'reporting',
     ...adminPages.map(page => page.id)
   ]
-  const view = (viewParam && validViews.includes(viewParam as View)) ? (viewParam as View) : (doc ? 'documents' : 'home')
+  // Older links and notifications point to the former password view, now part of the profile.
+  const requestedView = viewParam === 'password' ? 'profile' : viewParam
+  const view = (requestedView && validViews.includes(requestedView as View)) ? (requestedView as View) : (doc ? 'documents' : 'home')
   const workspace = ws === 'administration' || ws === 'documents' ? ws : (view === 'documents' ? 'documents' : null)
 
   return { view, targetDocId: doc, step, workspace, scopeId: scope, periodId: period, groupId: group }
@@ -98,12 +103,13 @@ export default function App() {
   const [documentTarget,setDocumentTarget] = useState<string | null>(initialRoute.targetDocId)
   const [documentStep,setDocumentStep] = useState<string | null>(initialRoute.step)
   const [view,setView] = useState<View>(initialRoute.view); const content = useRef<HTMLElement>(null)
-  const [allPeriods,setAllPeriods] = useState(false)
+  const [reviewCount,setReviewCount] = useState(0)
   const [reportingPeriod, setReportingPeriod] = useState(initialRoute.periodId ?? '')
   const [organizationScope, setOrganizationScope] = useState(initialRoute.scopeId ?? '')
   const identityEpoch = useRef(0)
   const [workspace, setWorkspace] = useState<'administration' | 'documents'>(initialRoute.workspace ?? 'administration')
   const documentGroups = groups.filter(group => group.membership_role != null)
+  if (view === 'home' && !selected && documentGroups.length === 1) { setSelected(documentGroups[0].id); setMembersLoading(true) }
   const canUseDocuments = account?.systemRole !== 'ADMIN' || documentGroups.length > 0
   const administrative = account?.systemRole === 'ADMIN' && (workspace === 'administration' || !canUseDocuments)
   const selectDocument = useCallback((docId: string | null, step?: string | null) => { setDocumentTarget(docId); setDocumentStep(step ?? null) }, [])
@@ -141,7 +147,7 @@ export default function App() {
     const epoch = identityEpoch.current
     if (draftDirty && !(await confirmAction('Hay cambios sin guardar. ¿Salir y descartarlos?'))) return
     setDraftDirty(false)
-    if (target.type === 'ACCOUNT') { setDocumentTarget(null); setDocumentStep(null); setView('password') }
+    if (target.type === 'ACCOUNT') { setDocumentTarget(null); setDocumentStep(null); setView('profile') }
     else if (target.type === 'WORK_PLAN') {
       if (!canUseDocuments) { setError('No tiene una pertenencia activa para acceder al espacio documental.'); return }
       setWorkspace('documents')
@@ -171,7 +177,7 @@ export default function App() {
     setDocumentTarget(null)
     setDocumentStep(null)
     setView('home')
-    setAllPeriods(false)
+    setReviewCount(0)
     setReportingPeriod('')
     setOrganizationScope('')
     setWorkspace('administration')
@@ -179,6 +185,14 @@ export default function App() {
   }
 
   useEffect(() => { content.current?.focus({ preventScroll: true }); window.scrollTo({ top: 0 }) }, [view, workspace])
+  useEffect(() => {
+    if (!account || account.mustChangePassword || administrative) return
+    let active = true
+    const refresh = () => api<{ counts: Record<string, number> }>('/pending-work?size=1').then(value => { if (active) setReviewCount(value.counts.REVIEW ?? 0) }).catch(() => {})
+    void refresh()
+    window.addEventListener('notifications-changed', refresh)
+    return () => { active = false; window.removeEventListener('notifications-changed', refresh) }
+  }, [account, administrative, view])
 
   useEffect(() => {
     if (account && !account.mustChangePassword) {
@@ -268,12 +282,12 @@ export default function App() {
   if (loading) return <main className="connecting"><Brand /><p role="status">Conectando con UTAPED…</p></main>
   if (!account) return <>{error && <Toast message={error} />}<Access onLogin={a => {setError('');setAccount(a)}} /></>
 
-  function navButton(target: View, label: string, icon: IconName) { return <button key={target} title={label} aria-current={view === target ? 'page' : undefined} onClick={() => navigate(target)}><Icon name={icon} /><span>{label}</span>{view === target && <span className="nav-active-dot" />}</button> }
+  function navButton(target: View, label: string, icon: IconName, count = 0) { return <button key={target} title={count ? label + ' · ' + count + ' pendientes' : label} aria-current={view === target ? 'page' : undefined} onClick={() => navigate(target)}><Icon name={icon} /><span>{label}</span>{count > 0 && <span className="nav-count" aria-hidden="true">{count}</span>}{view === target && <span className="nav-active-dot" />}</button> }
 
   return <div className={'shell' + (sidebarCollapsed ? ' sidebar-collapsed' : '')}><a className="skip-link" href="#main-content">Ir al contenido</a>
     <aside className="sidebar">
       <div className="sidebar-header">
-        <Brand compact={sidebarCollapsed} />
+        <Brand compact={sidebarCollapsed} caption="FISEI · UTA" />
         <button
           type="button"
           className="sidebar-toggle-btn"
@@ -291,6 +305,7 @@ export default function App() {
           <>
             <div className="sidebar-group sidebar-group-overview" role="group" aria-label="Visión general">
               {navButton('home', 'Panel general', 'home')}
+              {navButton('profile', 'Mi perfil', 'user')}
             </div>
             {adminNavGroups.map(group => (
               <div key={group.title} className="sidebar-group" role="group" aria-label={group.title}>
@@ -303,39 +318,31 @@ export default function App() {
           <>
             {navButton('home', 'Inicio', 'home')}
             {navButton('documents', 'Documentos', 'document')}
-            {navButton('reviews', 'Revisión documental', 'eye')}
+            {navButton('reviews', 'Revisión documental', 'eye', reviewCount)}
             {navButton('my-organization', 'Mi organización', 'users')}
             {navButton('reporting', 'Reportes de gestión', 'chart')}
+            {navButton('profile', 'Mi perfil', 'user')}
           </>
         )}
-        <div className="sidebar-group sidebar-group-account" role="group" aria-label="Cuenta personal">
-          {!sidebarCollapsed && administrative && <span className="sidebar-group-label">Cuenta</span>}
-          {navButton('password', 'Mi contraseña', 'lock')}
-        </div>
       </nav>}
       {!account.mustChangePassword && account.systemRole === 'ADMIN' && canUseDocuments && <label className="workspace-context">Espacio de trabajo<select aria-label="Espacio de trabajo" value={administrative ? 'administration' : 'documents'} onChange={event => switchWorkspace(event.target.value as 'administration' | 'documents')}><option value="administration">Administración</option><option value="documents">Espacio documental</option></select></label>}
-      <div className="sidebar-account"><span className="avatar">{account.displayName.trim().split(/\s+/).slice(0,2).map(word => word[0]).join('')}</span><div><strong>{account.displayName}</strong><small>{account.systemRole === 'ADMIN' ? 'Administrador' : 'Usuario institucional'}</small></div></div>
       <button className="logout-button" aria-label="Cerrar sesión" title="Cerrar sesión" onClick={logout}><Icon name="logout" /><span>Cerrar sesión</span></button>
     </aside>
     <div className="workspace">
       <header className="topbar">
         <div className="topbar-branding">
-          <div>
-            <span className="breadcrumb">UTAPED <span>/</span> {account.mustChangePassword ? 'Primer acceso' : view === 'home' && administrative ? 'Panel general administrativo' : titles[view]}</span>
-            <span className="workspace-caption">Gestión Documental Académica</span>
-          </div>
+          <span className="breadcrumb">Gestión Documental Académica <span>/</span> <strong>{account.mustChangePassword ? 'Primer acceso' : view === 'home' && administrative ? 'Panel general administrativo' : titles[view]}</strong></span>
         </div>
-        <div className="topbar-actions"><span className="institution-pill">FISEI · UTA</span>{!account.mustChangePassword && <NotificationIndicator onOpenTarget={openNotification} />}</div>
+        <div className="topbar-actions">{!account.mustChangePassword && <NotificationIndicator onOpenTarget={openNotification} />}{!account.mustChangePassword && <button type="button" className="topbar-account" aria-label="Abrir mi perfil" title={account.displayName} onClick={() => navigate('profile')}><Avatar account={account} /><span>{shortName(account)}</span></button>}</div>
       </header>
       <main id="main-content" ref={content} tabIndex={-1}>{error && <Toast message={error} />}
       {account.mustChangePassword ? <ChangePassword temporary onComplete={async () => { try { setAccount(await api<Account>('/auth/me')); setView('home') } catch { clearAccount() } }} /> : <>
-        {view === 'my-organization' && !administrative ? <ContextualOrganization initialScopeId={organizationScope} onScopeChange={setOrganizationScope} onDirtyChange={setDraftDirty} /> : view === 'reporting' ? <ReportingDashboard initialPeriodId={reportingPeriod} onPeriodChange={setReportingPeriod} administrative={administrative} onOpenDocument={administrative ? undefined : id => navigate('documents', id, 'execution')} /> : view === 'reviews' && !administrative ? <ReviewWorkspace accountId={account.id} onDirtyChange={setDraftDirty} initialReviewId={documentTarget} onReviewSelect={selectDocument} onNavigateToDocuments={() => navigate('documents')} /> : view === 'documents' && !administrative && canUseDocuments ? <WorkPlans accountId={account.id} createSignal={createRequest} onDirtyChange={setDraftDirty} initialDocId={documentTarget} initialStep={documentStep} onDocumentSelect={selectDocument} onStepChange={setDocumentStep} /> : view === 'password' ? <ChangePassword temporary={false} onComplete={clearAccount} /> : isAdminPage(view) && account.systemRole === 'ADMIN' ? <Administration key={view + (view === 'groups' ? selected : '')} page={view} periods={periods} initialGroupId={selected} onChange={refreshInstitution} onDirtyChange={setDraftDirty} /> : administrative ? <AdminDashboard onOpen={(page, periodId) => { if (page === 'reporting') setReportingPeriod(periodId ?? ''); void navigate(page) }} /> : <>
+        {view === 'my-organization' && !administrative ? <ContextualOrganization initialScopeId={organizationScope} onScopeChange={setOrganizationScope} onDirtyChange={setDraftDirty} /> : view === 'reporting' ? <ReportingDashboard initialPeriodId={reportingPeriod} onPeriodChange={setReportingPeriod} administrative={administrative} onOpenDocument={administrative ? undefined : id => navigate('documents', id, 'execution')} /> : view === 'reviews' && !administrative ? <ReviewWorkspace accountId={account.id} onDirtyChange={setDraftDirty} initialReviewId={documentTarget} onReviewSelect={selectDocument} onNavigateToDocuments={() => navigate('documents')} /> : view === 'documents' && !administrative && canUseDocuments ? <WorkPlans accountId={account.id} createSignal={createRequest} onDirtyChange={setDraftDirty} initialDocId={documentTarget} initialStep={documentStep} onDocumentSelect={selectDocument} onStepChange={setDocumentStep} /> : view === 'profile' ? <ProfileView account={account} onPasswordChanged={clearAccount} onAccountChanged={async () => setAccount(await api<Account>('/auth/me'))} /> : isAdminPage(view) && account.systemRole === 'ADMIN' ? <Administration key={view + (view === 'groups' ? selected : '')} page={view} periods={periods} initialGroupId={selected} onChange={refreshInstitution} onDirtyChange={setDraftDirty} /> : administrative ? <AdminDashboard onOpen={(page, periodId) => { if (page === 'reporting') setReportingPeriod(periodId ?? ''); void navigate(page) }} /> : <>
 
-          <TrackingDashboard displayName={account.displayName} onOpen={(id, step = 'general') => navigate('documents', id, step)} onOpenReports={() => navigate('reporting')} onOpenDocuments={() => navigate('documents')} onCreateDocument={canUseDocuments ? () => void navigate('documents').then(() => setCreateRequest(n => n + 1)) : undefined} />
-          <div className="context-grid"><section className="card context-card"><div className="section-heading"><span className="section-icon"><Icon name="users" /></span><div><span className="section-kicker">COLABORACIÓN</span><h2>Integrantes de mis grupos</h2></div></div><p className="muted">Elija uno de sus grupos para ver quiénes lo integran y qué función cumple cada persona.</p>
-            {documentGroups.length === 0 ? <div className="empty-state"><Icon name="users" size={32} /><p>No tiene grupos disponibles.</p><small>Solicita la asignación al administrador.</small></div> : <label>Grupo a consultar<select aria-label="Grupo a consultar" value={selected} onChange={e => { setMembers([]); setMembersLoading(!!e.target.value); setSelected(e.target.value) }}><option value="">Seleccione un grupo</option>{documentGroups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></label>}
+          <TrackingDashboard displayName={account.displayName} firstName={account.firstNames} periods={periods} onOpen={(id, step = 'general') => navigate('documents', id, step)} onOpenDocuments={() => navigate('documents')} onCreateDocument={canUseDocuments ? () => void navigate('documents').then(() => setCreateRequest(n => n + 1)) : undefined} aside={<section className="card home-aside-card" aria-label="Integrantes de mis comisiones"><span className="section-kicker">COLABORACIÓN</span><h2 className="home-aside-title">Integrantes de mis comisiones</h2>
+            {documentGroups.length === 0 ? <div className="empty-state"><Icon name="users" size={32} /><p>No integra comisiones disponibles.</p><small>Solicita la asignación al administrador.</small></div> : <label>Comisión a consultar<select aria-label="Comisión a consultar" value={selected} onChange={e => { if (e.target.value === selected) return; setMembers([]); setMembersLoading(!!e.target.value); setSelected(e.target.value) }}><option value="">Seleccione una comisión</option>{documentGroups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></label>}{documentGroups.length > 0 && documentGroups.length <= 6 && !selected && <ChoicePicker label="Mis comisiones" hint="Elija una comisión para ver quiénes la integran y su función." choices={documentGroups.map(g => ({ id: g.id, title: g.name }))} onChoose={id => { setMembers([]); setMembersLoading(true); setSelected(id) }} />}
             {selected && <><h3>Integrantes</h3>{membersLoading ? <p role="status">Cargando integrantes…</p> : members.length === 0 ? <p className="muted">Sin integrantes disponibles.</p> : <ul className="member-list">{members.map(m => <li key={m.id}>{m.display_name} · {m.membership_role === 'COORDINATOR' ? 'Coordinador' : 'Miembro'}</li>)}</ul>}</>}
-          </section><section className="card context-card"><div className="section-heading"><span className="section-icon amber"><Icon name="calendar" /></span><div><span className="section-kicker">ORGANIZACIÓN ACADÉMICA</span><h2>Períodos académicos</h2></div></div>{periods.length === 0 ? <div className="empty-state"><Icon name="calendar" size={32} /><p>No hay períodos registrados.</p></div> : <ul className="period-list">{(allPeriods ? periods : periods.slice(0,4)).map(p => <li key={p.id}><strong>{p.name}</strong><span>{displayDate(p.starts_on)} — {displayDate(p.ends_on)}</span></li>)}</ul>}{periods.length > 4 && <button className="link" aria-expanded={allPeriods} onClick={() => setAllPeriods(value => !value)}>{allPeriods ? 'Mostrar menos períodos' : 'Ver todos los períodos (' + periods.length + ')'}</button>}</section></div>
+          </section>} />
         </>}
       </>}
       </main><footer className="workspace-footer"><span>UTAPED · Gestión Documental Académica</span><span>FISEI / Universidad Técnica de Ambato</span></footer>

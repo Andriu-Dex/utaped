@@ -86,7 +86,7 @@ test('page reload preserves active document editor and step without resetting to
   // 2. Reload while on Documentos list -> should stay on Documentos, not Inicio
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Documentos', exact: true })).toBeVisible()
-  await expect(page.getByRole('heading', { name: /Bienvenido,/ })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: /^Hola, / })).toHaveCount(0)
 
   // 3. Create a document in our scope
   await openAction(page, 'Crear documento')
@@ -101,7 +101,7 @@ test('page reload preserves active document editor and step without resetting to
   await page.reload()
   await expect(page.getByRole('button', { name: 'Volver a documentos', exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Información general del Plan', exact: true })).toBeVisible()
-  await expect(page.getByRole('heading', { name: /Bienvenido,/ })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: /^Hola, / })).toHaveCount(0)
 
   // 5. Navigate to Step 2 (Contenido)
   await page.screenshot({ path: 'test-results/staged-plan-general-desktop.png', animations: 'disabled' })
@@ -119,7 +119,7 @@ test('page reload preserves active document editor and step without resetting to
   await expect(page.getByRole('button', { name: 'Volver a documentos', exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Contenido y redacción académica', exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: /2\s*Contenido/ })).toHaveAttribute('aria-current', 'step')
-  await expect(page.getByRole('heading', { name: /Bienvenido,/ })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: /^Hola, / })).toHaveCount(0)
 
   // 7. Navigate to Step 3 (Actividades y matriz)
   await page.evaluate(() => {
@@ -131,12 +131,12 @@ test('page reload preserves active document editor and step without resetting to
   await page.goBack()
   await expect(page.getByRole('heading', { name: 'Información general del Plan', exact: true })).toBeVisible()
   await page.getByRole('button', { name: /3\s*Actividades y matriz/ }).click()
-  await expect(page.getByRole('heading', { name: 'Actividades y matriz T1', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Actividades del Plan', exact: true })).toBeVisible()
 
   // 8. Reload on Step 3 -> should stay on Step 3!
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Actividades y matriz T1', exact: true })).toBeVisible()
-  await expect(page.getByRole('heading', { name: /Bienvenido,/ })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Actividades del Plan', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /^Hola, / })).toHaveCount(0)
 
   // 9. Return to Plan and then return to documents list
   await returnToPlan(page)
@@ -147,7 +147,7 @@ test('page reload preserves active document editor and step without resetting to
   // 10. Reload on documents list -> stays on documents list
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Documentos', exact: true })).toBeVisible()
-  await expect(page.getByRole('heading', { name: /Bienvenido,/ })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: /^Hola, / })).toHaveCount(0)
 
   // A browser history transition must not silently discard an editor draft.
   await page.getByRole('button', { name: 'Editar Plan de Trabajo: Grupo Reload ' + suffix + ' · Versión 1.0', exact: true }).click()
@@ -167,9 +167,9 @@ test('page reload preserves active document editor and step without resetting to
 
   // 11. Navigate to Inicio
   await page.getByRole('button', { name: 'Inicio', exact: true }).click()
-  await expect(page.getByRole('heading', { name: /Bienvenido,/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /^Hola, / })).toBeVisible()
 
   // 12. Reload on Inicio -> stays on Inicio
   await page.reload()
-  await expect(page.getByRole('heading', { name: /Bienvenido,/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /^Hola, / })).toBeVisible()
 })

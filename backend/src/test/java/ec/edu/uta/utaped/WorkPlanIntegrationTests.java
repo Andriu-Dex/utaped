@@ -122,6 +122,12 @@ class WorkPlanIntegrationTests {
         assertEquals(ids.get(0),JsonPath.read(browser.request("GET",base+"&sort=UPDATED_ASC",null,false).body(),"$.items[0].id"));
         assertEquals(ids.get(2),JsonPath.read(browser.request("GET",base+"&sort=UPDATED_DESC",null,false).body(),"$.items[0].id"));
         assertEquals(400,browser.request("GET",base+"&sort=INVALID",null,false).statusCode());
+        jdbc.update("UPDATE work_plan SET document_state='APPROVED' WHERE id=?::uuid",ids.get(0));
+        var drafts=browser.request("GET",base+"&state=DRAFT&size=10",null,false).body();
+        assertEquals(2,JsonPath.<Integer>read(drafts,"$.total"));
+        assertEquals(2,JsonPath.<Integer>read(drafts,"$.counts.DRAFT"));assertEquals(1,JsonPath.<Integer>read(drafts,"$.counts.APPROVED"));
+        assertEquals(ids.get(0),JsonPath.read(browser.request("GET",base+"&state=APPROVED",null,false).body(),"$.items[0].id"));
+        assertEquals(400,browser.request("GET",base+"&state=UNKNOWN",null,false).statusCode());
         Browser outsiderBrowser=new Browser();outsiderBrowser.login("other@example.invalid",PASSWORD);
         assertEquals(0,JsonPath.<Integer>read(outsiderBrowser.request("GET",base+"&sort=TITLE_ASC",null,false).body(),"$.total"));
     }

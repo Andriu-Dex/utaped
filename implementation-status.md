@@ -433,3 +433,202 @@ Guías del siguiente paso en firma, Mi organización, lista y creación de docum
 ## Revisión de usabilidad de administración — 2026-12-02
 
 Selección por tarjetas y período vigente preseleccionado, jerarquía de acciones en Feriados y Auditoría, títulos de sección e íconos de navegación coherentes, y ajustes en Usuarios, Cargos, Períodos y Carreras. [Reporte](docs/reports/2026-12-02-76-administration-usability.md).
+
+## Rediseño visual: inicio, barra lateral y perfil — 2026-12-02
+
+Inicio en dos columnas con fases del período, cuenta en la barra lateral con nombre corto y vista «Mi perfil» (datos, contraseña, funciones y grupos). [Reporte](docs/reports/2026-12-02-77-home-sidebar-and-profile.md).
+
+## Rediseño visual: cabecera del menú lateral y Documentos — 2026-12-02
+
+Marca compacta en el menú lateral, barra superior en una línea y lista de Documentos con chips por estado, columna de actualización, filas clicables y menú «Más acciones». [Reporte](docs/reports/2026-12-02-78-sidebar-brand-and-documents-list.md).
+
+## Rediseño visual: bandeja de revisión — 2026-12-02
+
+Bandeja de revisión con filtros compactos, chips de estado con conteo, pendientes destacadas y filas clicables; acciones de Documentos solo con íconos. [Reporte](docs/reports/2026-12-02-79-review-inbox.md).
+
+## Rediseño visual: espacio de trabajo de revisión — 2026-12-02
+
+Espacio de trabajo de revisión con cabecera compacta, documento más amplio, divisor ajustable y panel de decisión fijo. [Reporte](docs/reports/2026-12-02-80-review-workspace.md).
+
+## Rediseño visual: revisión y firma del elaborador — 2026-12-02
+
+Barra superior opaca, pasos fijos sin hueco, confirmación junto a «Preparar firma», comprobación compacta y espacios de firma plegables. [Reporte](docs/reports/2026-12-02-81-author-signing.md).
+
+## Rediseño visual: consulta documental — 2026-12-03
+
+Herramientas integradas en el encabezado, subtítulo de consulta, panel lateral sin observaciones vacías, información en dos columnas con divisor arrastrable y vista previa que ya no desplaza la ventana al cargar. [Reporte](docs/reports/2026-12-03-82-document-consultation.md).
+
+## Rediseño visual: línea de tiempo e historial del documento — 2026-12-03
+
+Línea de tiempo compacta sin pestaña de auditoría duplicada; historial con encabezado estándar, agrupación por día, actualización con ícono y paginación solo cuando hay más páginas. [Reporte](docs/reports/2026-12-03-83-document-timeline-history.md).
+
+## Rediseño visual: rondas y observaciones — 2026-12-03
+
+Lista de rondas en tarjetas con cierre y número de observaciones (`observation_count` en el historial de rondas), detalle con subtítulo de consulta y «Volver a rondas», y comparación solo desde la segunda ronda. [Reporte](docs/reports/2026-12-03-84-review-rounds.md).
+
+## Rediseño visual: actividades y evidencias — 2026-12-03
+
+Encabezado estándar con indicadores en etiquetas, actividades plegables (las completas empiezan plegadas), una fila por medio de verificación y acciones secundarias compactas. [Reporte](docs/reports/2026-12-03-85-execution-evidence.md).
+
+## Rediseño visual: Mi organización y vocabulario «comisión» — 2026-12-03
+
+La interfaz dice «comisión» en lugar de «ámbito». Mi organización lista las comisiones agrupadas por carrera con búsqueda, filtros y rol del usuario (`my_role`), y el detalle es una vista propia con volver, integrantes con rol único y acciones secundarias. [Reporte](docs/reports/2026-12-03-86-my-organization.md).
+
+## Rediseño visual: Reportes de gestión y vocabulario «comisión» — 2026-12-03
+
+Filtros en una barra compacta, indicadores con el ícono junto al número, detalle de actividades abierto desde «Actividades por comisión», «Todo al día» en una línea y tabla de resultados con 10 columnas que cabe en PC. Fuera de administración la interfaz dice «comisión» en lugar de «grupo»; el catálogo administrativo pasa a «Catálogo de comisiones». [Reporte](docs/reports/2026-12-03-87-management-reports.md).
+
+## Rediseño visual: editor del Plan (paso 1) y «Crear documento» — 2026-12-03
+
+Acciones junto al título, pasos y modos de vista en una sola barra, vista previa que ya no oculta su barra al cargar, procedencia heredada como datos de solo lectura, «Guardar borrador» solo con cambios, elaboradores como sección compacta y ventana de creación con cierre ✕ y un solo título. [Reporte](docs/reports/2026-12-03-88-plan-editor-general.md).
+
+## Rediseño visual: editor del Plan, Contenido y matriz — 2026-12-03
+
+El paso 2 sin datos repetidos; el paso 3 con un solo encabezado «Actividades del Plan», un solo «Agregar actividad», fuente y nota en «Datos de la matriz», «Guardar matriz» solo con cambios, fichas compactas en vista dividida y una vista previa que reintenta sin aviso cuando el servidor está ocupado. [Reporte](docs/reports/2026-12-03-89-plan-editor-content-matrix.md).
+
+## Rediseño visual: editor del Plan, Anexos — 2026-12-03
+
+Encabezado dentro de la tarjeta con número de anexos y espacio usado, interruptor «Sin anexos / Con anexos», límites en una línea, una fila compacta por anexo con acciones en íconos, edición en un diálogo, avisos para el estado vacío y sin el botón «Recargar anexos». Aplica también a los anexos de T2 y T3. [Reporte](docs/reports/2026-12-03-90-plan-editor-attachments.md).
+
+## Rediseño visual: editor del Plan, Revisar y firmar — 2026-12-03
+
+Encabezado «Revisar y firmar» dentro de la tarjeta de estado, firma sin tarjeta anidada, selector de versión sin texto cortado, sin lista duplicada de espacios de firma y «Elaboradores, opciones y circuito de revisión» como sección plegable con estilo propio debajo de la firma.
+
+## Rediseño visual: catálogo de actividades y anexos de imagen — 2026-12-03
+
+El diálogo «Agregar actividad» muestra búsqueda y origen en una fila, con el número de actividades por origen. Los filtros institucionales quedan plegados y cada actividad del catálogo es una tarjeta con su categoría. «Otra actividad» se presenta como una opción aparte, el estado vacío indica qué hacer y el contador aparece junto al botón. En el PDF, cada anexo de imagen comienza con su título «Anexo X. Título» y la imagen original justo debajo, en lugar de una imagen centrada en una página vacía. Los PDF anexos se insertan sin cambios, como antes. En el entorno de ejemplo se incorporaron al catálogo de cada comisión las actividades oficiales que sugiere la referencia institucional 2026.
+
+## Rediseño visual: editor del Informe de ejecución (T3) — 2026-12-03
+
+El Informe de ejecución usa la misma disposición que el Plan:
+- **Cabecera:** compacta, con «Seguimiento del documento».
+- **Pasos:** siete pasos en una sola fila.
+- **Vista:** dividida, de edición o de previsualización, con redimensionador y vista previa del contenido guardado.
+- **Anexos y «Firma y finalización»:** se muestran dentro del mismo editor. Los enlaces «Revisar» de la comprobación llevan al paso pendiente.
+- **Paso 2:** contador de actividades con resultado y porcentaje compacto.
+- **FODA:** matriz 2×2.
+- **Acciones de mejora:** estado vacío explicativo y tarjetas por acción.
+
+La vista previa de borradores T3 ya no falla cuando una actividad seleccionada todavía no tiene porcentaje.
+
+## Rediseño visual: editor del Informe final (T2) — 2026-12-03
+
+El Informe final usa la misma disposición que el Plan y el Informe de ejecución:
+- **Cabecera:** compacta, con «Seguimiento del documento».
+- **Pasos:** ocho pasos en una fila.
+- **Vista:** dividida, con vista previa del contenido guardado y redimensionador.
+- **Anexos y firma:** se muestran dentro del mismo editor.
+- **Guardado:** junto a la navegación entre pasos.
+- **Información general:** cortes de referencia como tarjetas seleccionables.
+- **Resultados:** contador de actividades con resultado y porcentaje compacto.
+- **Delegaciones:** estado vacío explicativo.
+
+La vista previa ya admite borradores T2 normales y actividades sin porcentaje declarado.
+
+## Rediseño visual: espacio de eventos — 2026-12-03
+
+El Plan y el Informe de evento usan la misma disposición que los demás editores:
+- **Cabecera:** compacta, con «Seguimiento del documento» (rondas, línea de tiempo e historial) y con «Crear o abrir informe del evento» entre las herramientas.
+- **Vista:** dividida, de edición o de previsualización.
+- **Datos del evento:** agrupados en identificación, fecha y hora, modalidad y lugar, asistentes, logística y difusión, y protección de datos.
+- **Desarrollo del evento:** contador de actividades completas, tarjetas por actividad y estado vacío explicativo.
+- **Diálogo de actividad:** responsables como etiquetas seleccionables y acciones «Cancelar» / «Aplicar actividad» al pie.
+- **Guardado:** junto a la navegación entre pasos.
+
+El asistente de redacción conserva la sugerencia si un autoguardado no cambió el texto del campo.
+
+## Rediseño visual: períodos académicos — 2026-12-03
+
+- **Crear período:** botón en la cabecera de la página; el formulario abre en un diálogo y se cierra al registrar el período.
+- **Resumen del período:** selector, fechas en formato día/mes/año, estado, fases de elaboración y revisión (en curso, días restantes o finalizada) y totales de documentos.
+- **Flujos de Plan e Informe:** encabezado «Asignación por comisión», explicación breve y estado vacío mientras no se elige una comisión.
+- **Avisos y cierre:** en dos columnas; el cierre usa un botón de contorno de peligro y recuerda que cerrar no aprueba documentos.
+- Modo oscuro completo y una sola columna en tableta.
+
+## Rediseño visual: plantillas — 2026-12-03
+
+- **Cabecera:** descripción breve; las secciones quedan al primer nivel, sin tarjeta contenedora.
+- **Texto inicial:** encabezado «Texto inicial · T1» con icono, «Editar plantilla» a la derecha, metadatos en una fila y vista previa del texto.
+- **Estructura versionada:** formato documental junto a los totales de versión y secciones; herramientas JSON como botones secundarios compactos; «Editar estructura» con icono de edición; «Subir» y «Bajar» con iconos.
+- Modo oscuro completo y totales a ancho completo en tableta.
+
+## Rediseño visual: flujos de aprobación — 2026-12-03
+
+- **Lista de grupos:** búsqueda por nombre y grupos agrupados por tipo (comisiones, clubes, unidades académicas y otros) con icono y contador.
+- **Detalle:** botón de volver a los grupos junto al nombre del grupo; grupo y tipo documental en una fila.
+- **Configuración vigente:** etapas como pasos numerados con rol y responsables, seguidos del resultado final del flujo.
+- **Acciones:** «Editar flujo» con icono de edición, «Deshabilitar configuración» con contorno de peligro y «Recargar flujo» como acción secundaria; historial en un bloque propio.
+- Modo oscuro completo y una sola columna en tableta.
+
+## Rediseño visual: catálogo de actividades — 2026-12-03
+
+- **Lista de grupos:** el mismo selector con búsqueda y bloques por tipo que «Flujos de aprobación», ahora compartido (`GroupPicker`).
+- **Detalle:** botón de volver a los grupos junto al nombre del grupo.
+- **Actividades del grupo:** sección principal con contador, «Crear o editar actividad» como acción principal, «Incorporar actividades oficiales» y «Editar denominación colectiva» como secundarias, y el tipo de cada actividad como etiqueta.
+- **Propuestas procedentes de Informes:** franja compacta con contador; se resalta solo cuando hay propuestas pendientes.
+- Modo oscuro completo.
+
+## Rediseño visual: recursos y medios — 2026-12-03
+
+- **Cabecera:** descripción breve; «Crear o editar elemento» con icono de edición.
+- **Filtros:** búsqueda por nombre y filtros «Todos», «Recursos» y «Medios de verificación» con contador.
+- **Lista:** dos bloques, «Medios de verificación» y «Recursos institucionales», con icono y contador, en dos columnas en PC; el formato de cada medio aparece como etiqueta.
+- Modo oscuro completo y una sola columna en tableta.
+
+## Rediseño visual: feriados y restricciones — 2026-12-03
+
+- **Cabecera:** descripción breve de la página.
+- **Dos columnas en PC:** «Feriados registrados» como sección principal con contador; «Consulta asistida de feriados» y «Restricción por período» como tarjetas de herramientas con icono y encabezado.
+- **Feriados:** cada fecha se muestra con día, mes abreviado y día de la semana; estado vacío que remite a agregar o a la consulta asistida.
+- Modo oscuro completo y una sola columna en tableta.
+
+## Rediseño visual: usuarios — 2026-12-03
+
+- **Búsqueda:** el directorio ya filtra al escribir; «Buscar usuarios» pasa a ser una acción secundaria.
+- **Tabla:** «Administrador» destacado y «Usuario» discreto; estado como punto verde «Activo» o etiqueta ámbar «Inactivo».
+- **Acciones:** desactivar con candado y contorno de peligro; restablecer acceso con llave.
+- **Paginación:** «Página X de Y · N usuarios»; los botones de anterior y siguiente son iconos y solo aparecen si hay más de una página.
+- Modo oscuro completo.
+
+## Rediseño visual: catálogo de comisiones — 2026-12-03
+
+- **Acciones:** «Crear grupo» (principal) y «Asignar integrante» (secundaria) en una fila compacta, en lugar de dos tarjetas.
+- **Un solo directorio:** se retira la cuadrícula de grupos duplicada; cada fila de la tabla tiene «Integrantes», que abre el panel de miembros de ese grupo, y «Editar perfil».
+- **Tabla:** sin desplazamiento interno; trámite del plan como texto discreto y estado con el mismo marcador que «Usuarios».
+- Modo oscuro completo.
+
+## Rediseño visual: carreras y comisiones — 2026-12-04
+
+- **Resumen:** texto breve, cifras y «Crear comisión» en la misma tarjeta.
+- **Directorio de comisiones:** tabla con comisión, carrera o unidad, período, responsable principal e integrantes, con búsqueda y filtro por carrera; «Gestionar» abre el detalle existente y desplaza hasta él. El selector «Comisión institucional» se conserva.
+- **Carreras y unidades:** al final de la página, a ancho completo para que la tabla de unidades no se recorte.
+
+## Rediseño visual: cargos institucionales — 2026-12-04
+
+- **Catálogo de cargos:** título y texto más breves; nueva columna «Historial» (Autorizado / Sin acceso), acciones solo con icono y «Desactivar» con contorno de peligro; estado con el marcador de «Usuarios».
+- **Asignaciones por período:** el período vigente queda preseleccionado y se reduce el espacio entre tarjetas.
+- Modo oscuro completo.
+
+## Rediseño visual: reportes de gestión — 2026-12-04
+
+- **Indicadores:** la cuarta tarjeta destaca la cobertura de resultados (actividades informadas) y deja el avance declarado como dato secundario, para no sugerir un 100 % global.
+- **Estado documental:** «Validados internamente» con color propio (violeta) en el gráfico y la leyenda; la tarjeta ya no se estira hasta la altura de la columna vecina.
+- **Actividades por comisión:** filas más compactas.
+- **Resultados documentales:** «Sin resultado» como texto atenuado en una sola línea, lo que reduce la altura de las filas.
+- Modo oscuro completo.
+
+## Rediseño visual: auditoría administrativa — 2026-12-04
+
+- **Encabezado:** texto breve bajo el título; la tarjeta «Registro de acciones» usa kicker e icono en recuadro. Las acciones siguen en la tarjeta, dentro de la región de auditoría.
+- **Filtros:** la etiqueta visible pasa a «Registro afectado» (el nombre accesible se conserva) y los campos quedan alineados.
+- **Tabla:** fecha en negrita con la hora debajo, filas más compactas y objeto atenuado cuando coincide con el actor.
+- **Paginación:** «Página X de N» con flechas compactas, como en «Usuarios».
+- Modo oscuro completo.
+
+## Rediseño visual: certificados — 2026-12-04
+
+- **Encabezado:** texto breve bajo el título y candado en recuadro de sección.
+- **Búsqueda:** «Buscar firmante» y «Cuenta del firmante» en una sola fila; contador de firmantes sobre el listado.
+- **Firmante elegido:** resumen con inicial, nombre y correo, y botón «Cambiar firmante» para volver al listado.
+- **Sin certificados:** estado vacío compacto que indica que los certificados aparecen al vincularse a la cuenta.
+- Modo oscuro completo.

@@ -10,7 +10,9 @@ import org.apache.pdfbox.pdfparser.PDFStreamParser;
 import org.apache.pdfbox.pdfwriter.ContentStreamWriter;
 import org.apache.pdfbox.pdmodel.common.PDStream;
 import org.apache.pdfbox.pdmodel.*;
+import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.font.PDType1Font;
+import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
 import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
 import org.apache.pdfbox.pdmodel.interactive.documentnavigation.destination.PDNamedDestination;
 import org.apache.pdfbox.text.PDFTextStripper;
@@ -60,6 +62,19 @@ public class T1PdfEngine {
             return Collections.unmodifiableMap(sections);
         } catch(IOException error) { throw new IllegalStateException("No se localizaron las secciones del borrador.",error); }
     }
+    // Reports have no justification/objective; their preview anchors map onto the report's own headings.
+    public Map<String,Integer> reportSections(byte[] bytes,String justification,String objective,String matrix) {
+        try(var pdf=Loader.loadPDF(bytes)) {
+            var sections=new LinkedHashMap<String,Integer>();
+            sections.put("COVER",0);
+            sections.put("JUSTIFICATION",sectionPage(pdf,justification));
+            sections.put("OBJECTIVE",sectionPage(pdf,objective));
+            sections.put("MATRIX",sectionPage(pdf,matrix));
+            sections.put("ANNEXES",sectionPage(pdf,"ANEXOS"));
+            sections.put("SIGNATURES",sectionPage(pdf,"FIRMAS DE RESPONSABILIDAD"));
+            return Collections.unmodifiableMap(sections);
+        } catch(IOException error) { throw new IllegalStateException("No se localizaron las secciones del borrador.",error); }
+    }
     public Generated generate(Snapshot snapshot) {
         try {
             var markers=CompositionMarkers.forSnapshot(snapshot);
@@ -86,7 +101,10 @@ public class T1PdfEngine {
                     for(int i=0;i<nativePdf.getNumberOfPages();i++) {
                         if(i==insertion) for(var attachment:snapshot.attachments()) {
                             var source=Loader.loadPDF(files.read(attachment.fileId()));sources.add(source);
-                            for(var page:source.getPages()) { composed.importPage(page);pages.add(metadata(page,pages.size(),"ANNEX",attachment.id())); }
+                            for(int p=0;p<source.getNumberOfPages();p++) {
+                                var page=p==0&&imageAnnex(attachment)?imageAnnexPage(composed,attachment):composed.importPage(source.getPage(p));
+                                pages.add(metadata(page,pages.size(),"ANNEX",attachment.id()));
+                            }
                         }
                         var page=nativePdf.getPage(i);composed.importPage(page);pages.add(metadata(page,pages.size(),snapshot.plan().documentType(),null));
                     }
@@ -144,6 +162,39 @@ public class T1PdfEngine {
                 if(action instanceof org.apache.pdfbox.pdmodel.interactive.action.PDActionGoTo go)go.setDestination(target);else link.setDestination(target);
             }
         }
+    }
+    private static boolean imageAnnex(AttachmentModels.Attachment attachment) { return attachment.originalFileId()!=null && attachment.originalMediaType()!=null && attachment.originalMediaType().startsWith("image/"); }
+    // Uploaded PDFs are inserted untouched (they may be externally signed). An image annex has no source page of its own,
+    // so its page is composed here: the "Anexo X. Title" heading with the original image directly below it.
+    private PDPage imageAnnexPage(PDDocument composed,AttachmentModels.Attachment attachment) throws IOException {
+        float width=PDRectangle.A4.getWidth(),height=PDRectangle.A4.getHeight(),margin=36,fontSize=12,leading=15;
+        var page=new PDPage(PDRectangle.A4);composed.addPage(page);
+        var font=new PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD);
+        var lines=wrap(font,fontSize,winAnsi(font,attachment.label()+". "+attachment.title()),width-2*margin);
+        float top=height-margin-fontSize,contentTop=top-leading*(lines.size()-1)-12,areaWidth=width-2*margin,areaHeight=contentTop-margin;
+        try(var stream=new PDPageContentStream(composed,page)) {
+            stream.setNonStrokingColor(Color.BLACK);stream.beginText();stream.setFont(font,fontSize);stream.setLeading(leading);stream.newLineAtOffset(margin,top);
+            for(int i=0;i<lines.size();i++) { if(i>0) stream.newLine();stream.showText(lines.get(i)); }
+            stream.endText();
+            var image=PDImageXObject.createFromByteArray(composed,files.read(attachment.originalFileId()),attachment.originalName());
+            float scale=Math.min(areaWidth/image.getWidth(),areaHeight/image.getHeight()),drawnWidth=image.getWidth()*scale,drawnHeight=image.getHeight()*scale;
+            stream.drawImage(image,(width-drawnWidth)/2,contentTop-drawnHeight,drawnWidth,drawnHeight);
+        }
+        return page;
+    }
+    private static String winAnsi(PDType1Font font,String text) {
+        var result=new StringBuilder();
+        text.codePoints().forEach(c->{ String value=new String(Character.toChars(c));try { font.encode(value);result.append(value); } catch(IOException|IllegalArgumentException e) { result.append('?'); } });
+        return result.toString();
+    }
+    private static List<String> wrap(PDType1Font font,float size,String text,float width) throws IOException {
+        var lines=new ArrayList<String>();var line=new StringBuilder();
+        for(var word:text.trim().split("\\s+")) {
+            String candidate=line.isEmpty()?word:line+" "+word;
+            if(!line.isEmpty() && font.getStringWidth(candidate)*size/1000f>width) { lines.add(line.toString());line=new StringBuilder(word); } else line=new StringBuilder(candidate);
+        }
+        if(!line.isEmpty()) lines.add(line.toString());
+        return lines.isEmpty()?List.of(""):lines;
     }
     private static Page metadata(PDPage page,int index,String kind,UUID attachmentId) { return new Page(index,index+1,page.getMediaBox().getWidth(),page.getMediaBox().getHeight(),kind,attachmentId); }
     private static class SignatureMarkers extends PDFTextStripper {

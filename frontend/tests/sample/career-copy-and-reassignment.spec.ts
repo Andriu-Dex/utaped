@@ -3,6 +3,14 @@ import { test, expect } from '@playwright/test'
 import { api, login } from './sample-fixtures'
 import { withConfirmation } from '../confirmation'
 
+// Mocked plans leave some editor requests unanswered; their notices sit over the header actions.
+async function clickPastNotices(page: import('@playwright/test').Page, button: import('@playwright/test').Locator) {
+  await expect(async () => {
+    for (const close of await page.getByRole('button', { name: 'Cerrar aviso', exact: true }).all()) await close.click({ timeout: 1000 }).catch(() => {})
+    await button.click({ timeout: 1000 })
+  }).toPass({ timeout: 15000 })
+}
+
 test.describe('Functional closeout: Review Reassignment and Multi-Career Copy', () => {
   test('1. task permissions control the reassignment action; completed and unauthorized stages omit it', async ({ page }) => {
     const actor = await login(page, 'dev.coordinator')
@@ -458,7 +466,7 @@ test.describe('Functional closeout: Review Reassignment and Multi-Career Copy', 
     await page.getByRole('button', { name: 'Revisar ' + docTitle + ' · Ronda 1', exact: true }).click()
 
     // Verify session identity remains Carlos Eduardo Benítez Paredes (substituteActor.displayName)
-    await expect(page.locator('.sidebar-account')).toContainText(substituteActor.displayName)
+    await expect(page.locator('.topbar-account')).toHaveAttribute('title', substituteActor.displayName)
 
     // Substitute reviewer sees "Preparar firma de revisión" and "Devolver para corrección"
     await expect(page.getByRole('button', { name: 'Preparar firma de revisión', exact: true })).toBeVisible()
@@ -553,7 +561,7 @@ test.describe('Functional closeout: Review Reassignment and Multi-Career Copy', 
     await expect(copyBtn).toBeEnabled()
 
     // Clicking copy opens CareerCopyModal
-    await copyBtn.click()
+    await clickPastNotices(page, copyBtn)
     const copyModal = page.locator('.career-copy-dialog')
     await expect(copyModal).toBeVisible()
     await expect(copyModal.getByText('Plan origen:', { exact: false })).toBeVisible()
@@ -656,7 +664,7 @@ test.describe('Functional closeout: Review Reassignment and Multi-Career Copy', 
     })
 
     await page.goto('/?doc=' + originPlanId)
-    await page.getByRole('button', { name: 'Copiar a otra carrera', exact: true }).click()
+    await clickPastNotices(page, page.getByRole('button', { name: 'Copiar a otra carrera', exact: true }))
 
     const modal = page.locator('.career-copy-dialog')
     await expect(modal).toBeVisible()
@@ -686,7 +694,7 @@ test.describe('Functional closeout: Review Reassignment and Multi-Career Copy', 
     // Navigated to copiedPlan1 with independent identity
     await expect(modal).not.toBeVisible()
     await expect(page.getByRole('heading', { name: 'Plan Matriz de Vinculación - TI', exact: true })).toBeVisible()
-    await expect(page.getByLabel('Carrera, cuando corresponda', { exact: true })).toHaveValue('Tecnologías de la Información')
+    await expect(page.getByRole('region', { name: 'Procedencia institucional', exact: true })).toContainText('Tecnologías de la Información')
   })
 
   test('8. career copy 409 conflict retains target selections and same requestKey on retry', async ({ page }) => {
@@ -748,14 +756,14 @@ test.describe('Functional closeout: Review Reassignment and Multi-Career Copy', 
         requestKeys.push(body.requestKey)
         return route.fulfill({
           status: 409,
-          json: { message: 'El ámbito de destino ya tiene un Plan vigente registrado concurrentemente.' }
+          json: { message: 'La comisión de destino ya tiene un Plan vigente registrado concurrentemente.' }
         })
       }
       return route.continue()
     })
 
     await page.goto('/?doc=' + planId)
-    await page.getByRole('button', { name: 'Copiar a otra carrera', exact: true }).click()
+    await clickPastNotices(page, page.getByRole('button', { name: 'Copiar a otra carrera', exact: true }))
 
     const modal = page.locator('.career-copy-dialog')
     await modal.getByLabel(/Robótica/).check()
@@ -801,7 +809,7 @@ test.describe('Functional closeout: Review Reassignment and Multi-Career Copy', 
     expect(reassignmentCalls).toBe(0)
 
     // Apply a search filter
-    const searchInput = page.getByRole('searchbox', { name: 'Buscar por título o ámbito' })
+    const searchInput = page.getByRole('searchbox', { name: 'Buscar por título o comisión' })
     if (await searchInput.isVisible()) {
       await searchInput.fill('Filtro de prueba')
       await page.keyboard.press('Enter')
@@ -897,16 +905,15 @@ test('report and organization filters follow reload and browser navigation, incl
   await expect(period).toHaveValue('')
   await expect.poll(() => new URL(page.url()).searchParams.has('period')).toBe(false)
   await page.getByRole('button', { name: 'Mi organización', exact: true }).click()
-  const scope = page.getByLabel('Mi ámbito institucional', { exact: true })
-  await scope.selectOption(scopes[0].id)
+  const scopeRow = page.locator('[data-scope-id="' + scopes[0].id + '"]')
+  await scopeRow.click()
   await page.reload()
-  await expect(scope).toHaveValue(scopes[0].id)
-  await scope.selectOption(scopes[0].id) // Selecting the same scope must not leave loading stuck.
+  await expect(page.getByRole('heading', { level: 1, name: scopes[0].group_name, exact: true })).toBeVisible()
   await expect(page.getByText('Comprobando autorización…', { exact: true })).toHaveCount(0)
   await page.evaluate(() => {
     history.pushState(null, '', '?view=my-organization')
     dispatchEvent(new PopStateEvent('popstate'))
   })
-  await expect(scope).toHaveValue('')
+  await expect(scopeRow).toBeVisible()
   await expect(page.locator('.organization-scope-summary')).toHaveCount(0)
 })

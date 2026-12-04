@@ -93,9 +93,9 @@ export function PlanPreview({ plan, draft, step, focus, dirty, textDirty, prepar
           }
         } catch (e) {
           if (!active) return
+          // Another generation holds the server for a few seconds; that is a normal wait, so retry quietly and only report once retries run out.
+          if (e instanceof ApiError && e.status === 503 && busyRetries.current < 3) { busyRetries.current++; window.setTimeout(() => setRetry(value => value + 1), 2500); return }
           setError(e instanceof Error ? e.message : 'No se pudo actualizar la vista.')
-          // Another generation holds the server for a few seconds; retry on its own instead of leaving the reader stuck.
-          if (e instanceof ApiError && e.status === 503 && busyRetries.current < 3) { busyRetries.current++; window.setTimeout(() => setRetry(value => value + 1), 2500) }
         }
         finally { if (active) setBusy(false) }
       })()
@@ -161,7 +161,15 @@ export function PlanPreview({ plan, draft, step, focus, dirty, textDirty, prepar
     handledScroll.current = scrollRequest.id
     // ponytail: brief pause so the observer does not override an explicit jump; switch to scrollend when Safari supports it.
     observerPausedUntil.current = Date.now() + 400
-    element.scrollIntoView({ block: 'start' })
+    // When the sticky preview card is its own scroller, move only the card so the page header stays in view.
+    const scroller = element.closest<HTMLElement>('.plan-preview.card')
+    if (scroller && scroller.scrollHeight > scroller.clientHeight && getComputedStyle(scroller).overflowY !== 'visible') {
+      // Inside the card only the sticky page navigator covers the page; the first page keeps the card header visible.
+      const navigator = scroller.querySelector<HTMLElement>('.document-page-navigator')
+      const margin = (navigator?.offsetHeight ?? 0) + 12
+      const top = scrollRequest.page === 0 ? 0 : element.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - margin
+      scroller.scrollTo({ top: Math.max(0, top) })
+    } else element.scrollIntoView({ block: 'start' })
   }, [scrollRequest, showViewer, pageCount])
   useEffect(() => {
     if (!showViewer) return

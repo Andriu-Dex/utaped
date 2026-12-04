@@ -5,7 +5,7 @@ import { openAction } from '../open-action'
 
 test('administrative creation forms stay closed and cancellation clears only confirmed drafts', async ({ page }) => {
   await login(page, 'dev.admin')
-  await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Grupos y pertenencias', exact: true }).click()
+  await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Catálogo de comisiones', exact: true }).click()
   await expect(page.getByLabel('Nombre del grupo')).toHaveCount(0)
   await expect(page.getByLabel('Buscar usuario para asignar')).toHaveCount(0)
   await openAction(page, 'Crear grupo')
@@ -20,7 +20,7 @@ test('administrative creation forms stay closed and cancellation clears only con
   await page.getByRole('button', { name: 'Cancelar: Crear grupo', exact: true }).click()
   const screens = [
     ['Períodos académicos', 'Nombre del período', 'Crear período'],
-    ['Carreras y ámbitos', 'Código de carrera', 'Crear carrera'],
+    ['Carreras y comisiones', 'Código de carrera', 'Crear carrera'],
     ['Plantillas', 'Texto predeterminado de la Justificación:', 'Editar plantilla'],
     ['Recursos y medios', 'Denominación del catálogo', 'Crear o editar elemento'],
   ]

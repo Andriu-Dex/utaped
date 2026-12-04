@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { api } from '../shared/api'
 import { confirmAction } from '../shared/confirm-action'
 import { Icon } from '../shared/Icon'
@@ -10,6 +10,7 @@ import { ReviewHistory } from '../workflow/ReviewHistory'
 import { ExecutionWorkspace } from './ExecutionWorkspace'
 import { AuthorSigning, type SignedArtifact } from './AuthorSigning'
 import { PlanPreview, type PreviewArtifact } from './PlanPreview'
+import { WorkspaceResizer } from './WorkspaceResizer'
 import type { WorkPlan } from './types'
 import './document-consultation.css'
 
@@ -17,6 +18,7 @@ type Round = { id: string; status: string; round_number: number; closed_at: stri
 type StoredArtifact = PreviewArtifact & { createdAt: string }
 type Author = { id: string; name: string; position: string }
 type Consultation = { plan: WorkPlan; rounds: Round[]; authors: Author[]; artifact: PreviewArtifact | null; signed: SignedArtifact | null; actorSigned: boolean }
+const stateLabels: Record<string, string> = { DRAFT: 'Borrador', IN_REVIEW: 'En revisión', VALIDATED: 'Validado internamente', APPROVED: 'Aprobado' }
 const modes = ['consultation', 'timeline', 'rounds', 'execution', 'history'] as const
 type Mode = typeof modes[number]
 export function DocumentConsultation({ initial, accountId, initialStep, onStepChange, onBack, onDirtyChange }: {
@@ -28,6 +30,7 @@ export function DocumentConsultation({ initial, accountId, initialStep, onStepCh
   const [dirty, setDirty] = useState(false), [signingBusy, setSigningBusy] = useState(false), [reviewed, setReviewed] = useState(false)
   const [mode, setMode] = useState<Mode>(() => modes.find(value => value === initialStep) ?? 'consultation')
   const [previousStep, setPreviousStep] = useState(initialStep)
+  const [infoWidth, setInfoWidth] = useState(38)
   if (previousStep !== initialStep) { setPreviousStep(initialStep); setMode(modes.find(value => value === initialStep) ?? 'consultation') }
   useEffect(() => { onDirtyChange(dirty); return () => onDirtyChange(false) }, [dirty, onDirtyChange])
   useEffect(() => {
@@ -60,20 +63,18 @@ export function DocumentConsultation({ initial, accountId, initialStep, onStepCh
   const plan = state?.plan ?? initial
   const coauthor = state?.authors.some(author => author.id === accountId) ?? false
   const latest = state?.rounds[0]
-  const toolbar = <div className="review-actions consultation-actions">
-    <button type="button" className="secondary" disabled={dirty || signingBusy} onClick={() => setReload(value => value + 1)}>Actualizar consulta</button>
+  const toolbar = <nav className="consultation-tools" aria-label="Herramientas del documento">
+    <button type="button" className="secondary icon-button" disabled={dirty || signingBusy} onClick={() => setReload(value => value + 1)} title="Actualizar consulta" aria-label="Actualizar consulta"><Icon name="refresh" size={16} /></button>
     <button type="button" className="secondary" disabled={dirty} onClick={() => navigate('timeline')}>Línea de tiempo</button>
     <button type="button" className="secondary" disabled={dirty} onClick={() => navigate('rounds')}>Rondas y observaciones</button>
     {plan.documentType === 'T1' && plan.documentState === 'APPROVED' && <button type="button" className="secondary" disabled={dirty} onClick={() => navigate('execution')}>Ejecución y evidencias</button>}
     <button type="button" className="secondary" disabled={dirty} onClick={() => navigate('history')}>Historial del documento</button>
-  </div>
+  </nav>
   if (mode === 'timeline') return <DocumentTimeline documentId={plan.id} title={plan.title} documentType={plan.documentType} formalVersion={plan.formalVersion} documentState={plan.documentState} onBack={() => navigate('consultation')} onDirtyChange={setDirty} />
   if (mode === 'rounds') return <ReviewHistory documentId={plan.id} title={plan.title} onBack={() => navigate('consultation')} onDirtyChange={setDirty} />
-  if (mode === 'history') return <AuditViewer targetDocId={plan.id} onBack={() => navigate('consultation')} />
-  if (mode === 'execution' && plan.documentType === 'T1' && plan.documentState === 'APPROVED') return <ExecutionWorkspace targetDocId={plan.id} onBack={() => navigate('consultation')} onDirtyChange={setDirty} />
-  if (!loading && !error && latest && !(coauthor && plan.documentState === 'DRAFT')) return <>
-    {toolbar}<ReviewInspector key={latest.id} id={latest.id} accountId={accountId} title={plan.title} backLabel="Volver a Documentos" onBack={onBack} onDirtyChange={setDirty} />
-  </>
+  if (mode === 'history') return <AuditViewer targetDocId={plan.id} title={plan.title} onBack={() => navigate('consultation')} />
+  if (mode === 'execution' && plan.documentType === 'T1' && plan.documentState === 'APPROVED') return <ExecutionWorkspace targetDocId={plan.id} title={plan.title} backLabel="Volver al documento" onBack={() => navigate('consultation')} onDirtyChange={setDirty} />
+  if (!loading && !error && latest && !(coauthor && plan.documentState === 'DRAFT')) return <ReviewInspector key={latest.id} id={latest.id} accountId={accountId} title={plan.title} backLabel="Volver a Documentos" kicker={'CONSULTA DOCUMENTAL · ' + plan.documentType} tools={toolbar} onBack={onBack} onDirtyChange={setDirty} />
   return <section className="document-consultation">
     <header className="plan-wizard-header">
       <span className="section-kicker review-kicker">CONSULTA DOCUMENTAL · {plan.documentType}</span>
@@ -89,14 +90,18 @@ export function DocumentConsultation({ initial, accountId, initialStep, onStepCh
           <Icon name="arrowLeft" size={20} />
           <span className="sr-only">Volver a Documentos</span>
         </button>
-        <h1>{plan.title}</h1>
+        <h1 className="review-title" title={plan.title}>{plan.title}</h1>
       </div>
+      {state && <div className="review-summary">
+        <span className={'status-badge' + (plan.documentState === 'IN_REVIEW' ? ' active' : '')}><span className="status-badge-dot" aria-hidden="true" />{stateLabels[plan.documentState] ?? plan.documentState}</span>
+        {toolbar}
+      </div>}
     </header>
     {error && <Toast message={error} />}
     {loading ? <p role="status">Cargando consulta del documento…</p> : error ? <button type="button" className="secondary" onClick={() => setReload(value => value + 1)}>Reintentar consulta</button> : state && <>
-      {toolbar}<div className="document-consultation-layout"><div>
+      <div className="document-consultation-layout" style={{ '--consultation-info-width': infoWidth + '%' } as CSSProperties}><div>
         <section className="card" aria-label="Información del documento"><h2>Información del documento</h2>
-          <dl><dt>Responsable principal</dt><dd>{plan.teacherName}</dd><dt>Grupo</dt><dd>{plan.groupName}</dd><dt>Período</dt><dd>{plan.periodName}</dd><dt>Estado</dt><dd>{plan.documentState === 'DRAFT' ? 'Borrador' : plan.documentState === 'IN_REVIEW' ? 'En revisión' : plan.documentState === 'VALIDATED' ? 'Validado internamente' : 'Aprobado'}</dd></dl>
+          <dl className="consultation-facts"><div><dt>Responsable principal</dt><dd>{plan.teacherName}</dd></div><div><dt>Comisión</dt><dd>{plan.groupName}</dd></div><div><dt>Período</dt><dd>{plan.periodName}</dd></div><div><dt>Tipo</dt><dd>{plan.documentType}</dd></div></dl>
           <p className="field-help">La edición corresponde al responsable principal.</p>
         </section>
         {coauthor && plan.documentState === 'DRAFT' && state.artifact && <>
@@ -104,6 +109,7 @@ export function DocumentConsultation({ initial, accountId, initialStep, onStepCh
           <AuthorSigning key={state.artifact.id} targetDocId={plan.id} artifactId={state.artifact.id} disabled={!reviewed && !state.actorSigned} onDirtyChange={setDirty} onBusyChange={setSigningBusy} onPreviewChange={captureSigned} onSigned={() => setReload(value => value + 1)} onFinish={() => void back()} />
         </>}
       </div>
+      <WorkspaceResizer value={infoWidth} onChange={setInfoWidth} min={28} max={55} defaultValue={38} />
       {state.artifact ? <PlanPreview plan={plan} draft={plan} step="signing" focus="JUSTIFICATION" dirty={dirty} textDirty={false} prepared={{ artifact: state.artifact, signed: state.signed, busy: false, error: '' }} /> : <section className="card empty-state"><h2>Documento aún no preparado</h2><p>El responsable principal todavía no ha preparado un PDF para consultar.</p></section>}
       </div>
     </>}

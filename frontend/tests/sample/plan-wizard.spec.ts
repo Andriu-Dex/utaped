@@ -27,7 +27,7 @@ test('persistent Plan steps protect drafts, validate matrix and keep attachment 
     await api(admin, '/admin/organization/scopes/' + scope.id + '/principal', 'PUT', { userId: author.id, rowVersion: 0 })
     const plan = await api(page, '/work-plans', 'POST', { scopeId: scope.id, groupId: group.id, periodId: period.id, title: 'Plan de navegación ' + suffix, requestKey: randomUUID() })
     await page.getByRole('button', { name: 'Documentos', exact: true }).click()
-    await page.getByLabel('Buscar por título').fill(suffix); await page.getByRole('button', { name: 'Buscar', exact: true }).click()
+    await page.getByLabel('Buscar por título').fill(suffix)
     await page.getByRole('button', { name: 'Editar ' + plan.title, exact: false }).click()
     const previewPanel = page.getByRole('complementary', { name: 'Previsualización simultánea del Plan', includeHidden: true })
     await previewPanel.evaluate(element => element.setAttribute('data-persistence-probe', 'same-panel'))
@@ -59,7 +59,8 @@ test('persistent Plan steps protect drafts, validate matrix and keep attachment 
     await previewPanel.evaluate(element => element.setAttribute('data-persistence-probe', 'same-panel'))
     await page.getByRole('button', { name: 'Siguiente: Anexos', exact: true }).click(); await expect(step(4)).toHaveAttribute('aria-current', 'step')
     await expect(previewPanel).toHaveAttribute('data-persistence-probe', 'same-panel')
-    await page.getByRole('combobox', { name: '¿El Plan tiene anexos?', exact: true }).selectOption('true')
+    await page.getByRole('group', { name: '¿El Plan tiene anexos?', exact: true }).getByRole('button', { name: 'Con anexos', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'Con anexos', exact: true })).toHaveAttribute('aria-pressed', 'true')
     for (const title of ['Primer anexo', 'Segundo anexo']) {
       await openAction(page, 'Agregar anexo')
       await page.getByLabel('Título del anexo', { exact: true }).fill(title)
@@ -69,6 +70,7 @@ test('persistent Plan steps protect drafts, validate matrix and keep attachment 
       await page.getByRole('button', { name: 'Cancelar: Agregar anexo', exact: true }).click()
     }
     await expect(page.getByRole('button', { name: 'Subir Anexo A', exact: true })).toBeDisabled()
+    await expect(page.getByRole('button', { name: 'Sin anexos', exact: true })).toBeDisabled()
     await page.getByRole('button', { name: 'Subir Anexo B', exact: true }).click()
     await expect(page.getByRole('heading', { name: 'Anexo A. Segundo anexo', exact: true })).toBeVisible()
     await page.getByRole('button', { name: 'Editar Anexo A', exact: true }).click(); await page.getByLabel('Nuevo título del anexo').fill('Segundo anexo ajustado'); await page.getByRole('button', { name: 'Guardar anexo', exact: true }).click()
@@ -106,11 +108,11 @@ test('persistent Plan steps protect drafts, validate matrix and keep attachment 
     page.on('request', request => { if (request.method() === 'POST' && request.url().endsWith('/work-plans/' + plan.id + '/artifacts')) extraPreparations++ })
     const confirmation = page.getByRole('checkbox', { name: /He revisado el documento completo/ })
     await expect(page.getByRole('button', { name: 'Preparar firma', exact: true })).toBeDisabled()
-    // The disabled signature explains why and leads back to the confirmation.
-    await page.getByRole('button', { name: 'Ir a la confirmación', exact: true }).click()
-    await expect(confirmation).toBeFocused()
+    // The confirmation sits directly above the signing action it unlocks.
+    const signButtonBox = await page.getByRole('button', { name: 'Preparar firma', exact: true }).boundingBox(), confirmationAbove = await confirmation.boundingBox()
+    expect(confirmationAbove!.y).toBeLessThan(signButtonBox!.y)
     await confirmation.check()
-    await expect(page.getByRole('button', { name: 'Ir a la confirmación', exact: true })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Preparar firma', exact: true })).toBeEnabled()
     await expect(previewPanel).not.toBeVisible()
     await page.screenshot({ path: 'test-results/final-review-tablet-dark.png', fullPage: true, animations: 'disabled' })
     await page.setViewportSize({ width: 1600, height: 1000 })

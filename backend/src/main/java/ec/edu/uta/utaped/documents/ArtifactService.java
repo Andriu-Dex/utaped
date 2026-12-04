@@ -41,8 +41,8 @@ public class ArtifactService {
     @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
     public DraftView draftPreview(UUID id,String email,DraftPreview input) {
         var saved=snapshot(id,email);var plan=saved.plan();
-        if(!plan.editable() || !plan.documentState().equals("DRAFT") || !(plan.documentType().equals("T1") || saved.eventData()!=null&&plan.documentType().equals("T2")))
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN,"La vista de edición solo está disponible para borradores T1 editables.");
+        if(!plan.editable() || !plan.documentState().equals("DRAFT") || !(plan.documentType().equals("T1") || plan.documentType().equals("T2") || plan.documentType().equals("T3")))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,"La vista de edición solo está disponible para borradores editables de Plan o Informe.");
         if(plan.rowVersion()!=input.rowVersion()) throw new ResponseStatusException(HttpStatus.CONFLICT,"El Plan cambió en el servidor. Sus cambios locales se conservan; resuelva el conflicto antes de actualizar la vista.");
         // The elaboration date is provisional until the final artifact is prepared for signing.
         var draft=new Snapshot(plan.withDraftContent(input.title(),input.institutionalUnit(),input.career(),input.justification(),input.objective()).withPreparationDate(plans.today()),saved.matrixSource(),saved.elaboratedBy(),saved.privacyNoticeEnabled(),saved.activities(),saved.attachments(),saved.workflow(),saved.report(),saved.externalReferences(),saved.authors(),saved.execution(),saved.structure(),saved.matrixNote(),saved.eventData());
@@ -58,7 +58,7 @@ public class ArtifactService {
                     throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE,"Los anexos superan el límite de 450 páginas.");
                 var generated=engine.generate(draft);
                 if(generated.pdf().length>12*1024*1024) throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE,"El borrador es demasiado grande para la vista simultánea. Use la revisión final del documento.");
-                var sections=new LinkedHashMap<>(engine.contentSections(generated.pdf(),draft.eventData()!=null,plan.documentType().equals("T2")));
+                var sections=new LinkedHashMap<>(plan.documentType().equals("T3")?engine.reportSections(generated.pdf(),"RESULTADOS DEL PLAN DE ACCIÓN","ANÁLISIS DE RESULTADOS","ACCIONES DE MEJORA"):plan.documentType().equals("T2")&&draft.eventData()==null?engine.reportSections(generated.pdf(),"ANTECEDENTES","CONCLUSIONES","DESARROLLO DE ACTIVIDADES"):engine.contentSections(generated.pdf(),draft.eventData()!=null,plan.documentType().equals("T2")));
                 for(int index=0;index<generated.pages().size();index++) {
                     if(generated.pages().get(index).kind().equals("ANNEX")) { sections.putIfAbsent("ANNEXES",index);break; }
                 }
@@ -88,12 +88,12 @@ public class ArtifactService {
         if(events.snapshot(id)!=null) {
             blockers.addAll(events.blockers(id,plan.documentType()));
             if(plan.documentType().equals("T1")&&plan.justification().isBlank())blockers.add(new Blocker("Contenido","Complete la justificación del evento."));
-            if(annexes.enabled()&&annexes.items().isEmpty())blockers.add(new Blocker("Anexos","Agregue un PDF o seleccione No en anexos."));
+            if(annexes.enabled()&&annexes.items().isEmpty())blockers.add(new Blocker("Anexos","Agregue un anexo o elija «Sin anexos»."));
             return new Readiness(plan.rowVersion(),blockers.isEmpty(),List.copyOf(blockers));
         }
         if(!plan.documentType().equals("T1")) {
             blockers.addAll(plan.documentType().equals("T2")?reports.blockers(id,email):executions.blockers(id,email));
-            if(annexes.enabled()&&annexes.items().isEmpty()) blockers.add(new Blocker("Anexos","Agregue un PDF o seleccione No en anexos adicionales."));
+            if(annexes.enabled()&&annexes.items().isEmpty()) blockers.add(new Blocker("Anexos","Agregue un anexo o elija «Sin anexos»."));
             return new Readiness(plan.rowVersion(),blockers.isEmpty(),List.copyOf(blockers));
         }
         if(jdbc.queryForObject("SELECT count(*) FROM work_plan_matrix_recovery WHERE work_plan_id=? AND user_id=?",Integer.class,id,plan.teacherId())>0)
@@ -120,7 +120,7 @@ public class ArtifactService {
         // Mandatory catalog changes also apply when a draft is temporarily read-only.
         for(var d:matrix.definitions()) if(d.active() && d.mandatory() && matrix.activities().stream().noneMatch(a->d.id().equals(a.catalogId())))
             blockers.add(new Blocker("Actividades y matriz","Falta la actividad obligatoria: "+d.title()));
-        if(annexes.enabled() && annexes.items().isEmpty()) blockers.add(new Blocker("Anexos","Agregue un PDF o seleccione No en anexos."));
+        if(annexes.enabled() && annexes.items().isEmpty()) blockers.add(new Blocker("Anexos","Agregue un anexo o elija «Sin anexos»."));
         return new Readiness(plan.rowVersion(),blockers.isEmpty(),List.copyOf(blockers));
     }
     private Snapshot snapshot(UUID id,String email) {
@@ -171,7 +171,8 @@ public class ArtifactService {
         }
         // Labels are derived once for the complete sequence, including evidence PDFs.
         var labelled=new ArrayList<AttachmentModels.Attachment>();
-        for(var a:annexList) labelled.add(new AttachmentModels.Attachment(a.id(),a.fileId(),AttachmentService.label(labelled.size()),a.title(),a.description(),a.originalName(),a.sizeBytes(),a.pageCount(),a.sha256()));
+        // The original image is kept so the composer can lay out image annexes under their heading.
+        for(var a:annexList) labelled.add(new AttachmentModels.Attachment(a.id(),a.fileId(),AttachmentService.label(labelled.size()),a.title(),a.description(),a.originalName(),a.sizeBytes(),a.pageCount(),a.sha256(),a.originalFileId(),a.originalMediaType(),null,null));
         return new Snapshot(plan,matrix.source(),matrix.elaboratedBy(),annexes.privacyNoticeEnabled(),rows,List.copyOf(labelled),workflows.capture(plan.groupId(),plan.scopeId(),plan.documentType()),report,List.copyOf(references),authors.authors(id,email),execution,structures.snapshot(id),matrix.note(),events.snapshot(id));
     }
     private String hash(Snapshot snapshot) {
@@ -249,7 +250,7 @@ public class ArtifactService {
             if(stage.participants().stream().anyMatch(p->!p.active())) blockers.add(new Blocker("Flujo",stage.label()+": contiene participantes inactivos."));
         }
         if(plan.scopeId()==null) {
-            blockers.add(new Blocker("Validación institucional","El documento anterior no tiene ámbito ni asignaciones ejecutables. Su configuración se conserva como referencia."));
+            blockers.add(new Blocker("Validación institucional","El documento anterior no tiene comisión ni asignaciones ejecutables. Su configuración se conserva como referencia."));
         }
         // Reading checks the stored hash. No secret upload or state transition is exposed.
         String pdfHash=StoredFiles.hash(content(id,artifactId,email));

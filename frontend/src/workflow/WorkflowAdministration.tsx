@@ -2,9 +2,9 @@ import { confirmAction } from '../shared/confirm-action'
 import { ActionForm } from '../shared/ActionForm'
 import { Toast } from '../shared/Toast'
 import { useEffect, useState } from 'react'
-import { api, groupChoices, type Group, type User } from '../shared/api'
+import { api, type Group, type User } from '../shared/api'
 import { Icon } from '../shared/Icon'
-import { ChoicePicker } from '../shared/ChoicePicker'
+import { GroupPicker } from '../shared/GroupPicker'
 import './workflow-admin.css'
 
 interface Stage { positionLabel?: string; positionId?: string | null; id: string; label: string; action: string; recipientKind: string; assigneeIds: string[]; groupRole: string | null; recipientLabel: string; requiresSignature: boolean }
@@ -60,28 +60,30 @@ export function WorkflowAdministration({ groups, users, suggestedQuery, onDirtyC
     try { const saved = await api<State>(path + suffix, method, body); setState(saved); setDraft(saved.draft); setNotice('Configuración guardada.'); setRevision(null) }
     catch (e) { setError(e instanceof Error ? e.message : 'No se pudo guardar el flujo.') } finally { setBusy(false) }
   }
-  return <section className="card">
+  const selectedGroup = groups.find(g => g.id === group)
+  return <section className="card workflow-admin">
     <div className="section-heading">
-      <div className="section-heading-icon" aria-hidden="true"><Icon name="settings" size={24} /></div>
+      <span className="section-icon" aria-hidden="true"><Icon name="route" /></span>
       <div>
         <span className="section-kicker">GESTIÓN DE PROCESOS</span>
         <h3>Revisores, validadores y aprobadores</h3>
-        <p className="muted">Prepare revisiones reutilizables para Planes e Informes. En Períodos, asigne la configuración al grupo, carrera y período correspondientes y active sus flujos. Cambiar esta plantilla no modifica las asignaciones ni los PDFs históricos.</p>
+        {selectedGroup && <div className="plan-header-title-row workflow-group-title"><button type="button" className="plan-back-btn" disabled={busy} title="Volver a los grupos" aria-label="Volver a los grupos" onClick={() => void choose('', type)}><Icon name="arrowLeft" size={20} /><span className="sr-only">Volver a los grupos</span></button><strong>{selectedGroup.name}</strong></div>}
+        <p className="muted">Cambiar una configuración no modifica las asignaciones de períodos ya activados ni los PDFs históricos.</p>
       </div>
     </div>
-    <div className="filter-toolbar" style={{ margin: '16px 0' }}>
+    <div className="filter-toolbar workflow-filters">
       <div className="grid">
         <label>Grupo del flujo<select value={group} disabled={busy} onChange={e => choose(e.target.value, type)}><option value="">Seleccione</option>{groups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></label>
         <label>Tipo documental del flujo<select value={type} disabled={busy} onChange={e => choose(group, e.target.value)}><option value="T1">Plan T1</option><option value="T2">Informe T2</option><option value="T3">Informe de ejecución</option></select></label>
       </div>
     </div>
     {error && <Toast message={error} />}{notice && <Toast tone="success" message={notice} />}
-    {!group && <ChoicePicker label="Grupos institucionales" hint="Elija el grupo cuyo flujo desea consultar o configurar. El tipo documental puede cambiarse arriba." disabled={busy} choices={groupChoices(groups)} onChoose={id => void choose(id, type)} />}
+    {!group && <GroupPicker groups={groups} hint="Elija el grupo cuyo flujo desea consultar o configurar. El tipo documental puede cambiarse arriba." disabled={busy} onChoose={id => void choose(id, type)} />}
     {group && !state && (loadFailed ? <div className="empty-state"><p>No se pudo cargar la configuración del flujo.</p><button type="button" className="secondary" onClick={() => { setLoadFailed(false); setError(''); setRefresh(n => n + 1) }}>Reintentar configuración del flujo</button></div> : <p role="status">Cargando flujo…</p>)}
     {state && <>
       <div className="workflow-status-card">
-        <p className="field-help">{state.current?.definition.completionStatus === 'VALIDATED' ? 'Termina en validación interna; la aprobación se tramita fuera del sistema.' : 'Termina en aprobación interna.'}</p><ol aria-label="Orden de participantes">{state.current?.definition.stages.map(stage => <li key={stage.id}>{stage.label} · {stage.action === 'APPROVE' ? 'Aprobación' : stage.action === 'VALIDATE' ? 'Validación' : 'Revisión'} · {stage.recipientKind === 'POSITION' ? positions.find(p => p.id === stage.positionId)?.name ?? 'Cargo institucional' : stage.recipientKind === 'GROUP_ROLE' ? stage.groupRole === 'COORDINATOR' ? 'Coordinación del grupo' : 'Integrantes del grupo' : stage.recipientKind === 'COLLEGIATE' ? stage.recipientLabel : stage.assigneeIds.map(id => known[id]?.display_name ?? 'Participante asignado').join(', ')}</li>)}</ol>
-        <p className="workflow-status-badge">{state.current ? 'Revisión de configuración vigente: ' + state.current.revisionNumber : 'Sin configuración vigente.'}</p>
+        <div className="workflow-status-head"><span className="section-kicker">CONFIGURACIÓN VIGENTE</span><p className="workflow-status-badge">{state.current ? 'Revisión de configuración vigente: ' + state.current.revisionNumber : 'Sin configuración vigente.'}</p></div>
+        <p className="field-help workflow-end">{state.current?.definition.completionStatus === 'VALIDATED' ? 'Termina en validación interna; la aprobación se tramita fuera del sistema.' : 'Termina en aprobación interna.'}</p><ol className="workflow-steps" aria-label="Orden de participantes">{state.current?.definition.stages.map(stage => <li key={stage.id}><strong>{stage.label}</strong><span className="status-badge">{stage.action === 'APPROVE' ? 'Aprobación' : stage.action === 'VALIDATE' ? 'Validación' : 'Revisión'}</span><span className="workflow-step-who">{stage.recipientKind === 'POSITION' ? positions.find(p => p.id === stage.positionId)?.name ?? 'Cargo institucional' : stage.recipientKind === 'GROUP_ROLE' ? stage.groupRole === 'COORDINATOR' ? 'Coordinación del grupo' : 'Integrantes del grupo' : stage.recipientKind === 'COLLEGIATE' ? stage.recipientLabel : stage.assigneeIds.map(id => known[id]?.display_name ?? 'Participante asignado').join(', ')}</span></li>)}</ol>
         {!state.groupActive && <p className="muted" style={{ margin: 0 }}>Grupo inactivo: configuración de solo lectura.</p>}
       </div>
       <div className="filter-toolbar" style={{ margin: '16px 0' }}>
@@ -92,7 +94,7 @@ export function WorkflowAdministration({ groups, users, suggestedQuery, onDirtyC
         <button className="secondary" disabled={page === 0} onClick={() => setPage(p => p - 1)}>Participantes anteriores</button>
         <button className="secondary" disabled={(page + 1) * 20 >= options.total} onClick={() => setPage(p => p + 1)}>Participantes siguientes</button>
       </div>
-      <ActionForm label="Editar flujo" dirty={dirty} disabled={busy || !state.groupActive} onCancel={() => setDraft(state.draft)}>
+      <ActionForm label="Editar flujo" icon="edit" dirty={dirty} disabled={busy || !state.groupActive} onCancel={() => setDraft(state.draft)}>
         <form onSubmit={e => { e.preventDefault(); void operation('', 'PUT', { rowVersion: state.rowVersion, definition: draft }) }}>
           <fieldset disabled={busy || !state.groupActive}>
             <div className="workflow-template-picker" role="group" aria-labelledby="workflow-template-title">
@@ -128,7 +130,7 @@ export function WorkflowAdministration({ groups, users, suggestedQuery, onDirtyC
                 <label>Acción de la etapa<select value={s.action} onChange={e => change(s.id, { action: e.target.value })}><option value="REVIEW">Revisión</option><option value="VALIDATE">Validación</option><option value="APPROVE">Aprobación</option></select></label>
                 <label>Destinatario de la etapa<select value={s.recipientKind} onChange={e => change(s.id, { recipientKind: e.target.value, requiresSignature: e.target.value !== 'COLLEGIATE', assigneeIds: [], groupRole: e.target.value === 'GROUP_ROLE' ? 'COORDINATOR' : null, recipientLabel: '', positionId: e.target.value === 'POSITION' ? (positions.find(p => p.active)?.id ?? null) : null })}><option value="POSITION">Cargo institucional</option><option value="PERSON">Personas</option><option value="GROUP_ROLE">Rol de pertenencia del grupo</option><option value="COLLEGIATE">Órgano colegiado</option></select></label>
                 {s.recipientKind === 'COLLEGIATE' && <label>Nombre del órgano colegiado<input required maxLength={160} value={s.recipientLabel} onChange={e => change(s.id, { recipientLabel: e.target.value })} /></label>}
-                {s.recipientKind === 'POSITION' && <label>Cargo destinatario<select required value={s.positionId ?? ''} onChange={e => change(s.id, { positionId: e.target.value || null })}><option value="">Seleccione un cargo</option>{positions.filter(p => p.active || p.id === s.positionId).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select><small className="field-help">Se resuelve con la persona asignada al cargo en el período y la carrera de cada ámbito.</small></label>}
+                {s.recipientKind === 'POSITION' && <label>Cargo destinatario<select required value={s.positionId ?? ''} onChange={e => change(s.id, { positionId: e.target.value || null })}><option value="">Seleccione un cargo</option>{positions.filter(p => p.active || p.id === s.positionId).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select><small className="field-help">Se resuelve con la persona asignada al cargo en el período y la carrera de cada comisión.</small></label>}
                 {s.recipientKind === 'GROUP_ROLE' && <label>Rol destinatario<select value={s.groupRole ?? ''} onChange={e => change(s.id, { groupRole: e.target.value })}><option value="MEMBER">Miembros</option><option value="COORDINATOR">Coordinadores</option></select></label>}
               </div>
               <label>Cargo institucional de esta etapa<input maxLength={160} value={s.positionLabel ?? ''} onChange={event => change(s.id, { positionLabel: event.target.value })} placeholder="Cargo que aparecerá en la matriz de firmas" /></label>
@@ -152,10 +154,10 @@ export function WorkflowAdministration({ groups, users, suggestedQuery, onDirtyC
       {state.blockers.length > 0 && <div className="workflow-blockers-alert" role="alert"><strong>Bloqueos para activar la configuración:</strong><ul>{state.blockers.map((b, i) => <li key={i}>{b}</li>)}</ul></div>}
       <div className="workflow-actions-bar">
         <button disabled={busy || dirty || !state.groupActive || state.blockers.length > 0} onClick={() => void operation('/revisions', 'POST', { rowVersion: state.rowVersion })}>Guardar como configuración vigente</button>
-        <button className="secondary" disabled={busy || dirty || !state.groupActive || !state.current} onClick={async () => { if ((await confirmAction('¿Deshabilitar la configuración vigente conservando su historial?'))) void operation('/disable', 'POST', { rowVersion: state.rowVersion }) }}>Deshabilitar configuración</button>
-        <button className="secondary" disabled={busy} onClick={async () => { if (!dirty || (await confirmAction('¿Descartar los cambios locales y recargar?'))) void operation('', 'GET') }}>Recargar flujo</button>
+        <button className="secondary workflow-disable-btn" disabled={busy || dirty || !state.groupActive || !state.current} onClick={async () => { if ((await confirmAction('¿Deshabilitar la configuración vigente conservando su historial?'))) void operation('/disable', 'POST', { rowVersion: state.rowVersion }) }}>Deshabilitar configuración</button>
+        <button className="secondary workflow-reload-btn" disabled={busy} onClick={async () => { if (!dirty || (await confirmAction('¿Descartar los cambios locales y recargar?'))) void operation('', 'GET') }}><Icon name="refresh" size={15} />Recargar flujo</button>
       </div>
-      {state.revisions.length > 0 && <label>Historial de configuración<select value={revision?.id ?? ''} onChange={e => setRevision(state.revisions.find(r => r.id === e.target.value) ?? null)}><option value="">Seleccione revisión</option>{state.revisions.map(r => <option key={r.id} value={r.id}>{r.revisionNumber} · {r.definition.name}</option>)}</select></label>}
+      {state.revisions.length > 0 && <section className="workflow-history"><span className="section-kicker">HISTORIAL</span><label>Historial de configuración<select value={revision?.id ?? ''} onChange={e => setRevision(state.revisions.find(r => r.id === e.target.value) ?? null)}><option value="">Seleccione revisión</option>{state.revisions.map(r => <option key={r.id} value={r.id}>{r.revisionNumber} · {r.definition.name}</option>)}</select></label></section>}
       {revision && <article className="card workflow-revision-card"><h4>Revisión {revision.revisionNumber}: {revision.definition.name}</h4><p className="muted">{revision.configuredBy} · {new Date(revision.configuredAt).toLocaleString('es-EC')}</p><ol className="scope-timeline">{revision.definition.stages.map(s => <li key={s.id}><strong>{s.label}</strong> · {s.recipientLabel || s.groupRole || s.assigneeIds.map(id => known[id]?.display_name ?? id).join(', ')} · {s.requiresSignature ? 'Firma personal requerida' : 'Sin firma personal'}</li>)}</ol></article>}
     </>}
   </section>

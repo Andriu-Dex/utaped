@@ -151,7 +151,7 @@ public class ReviewService {
         }
         return new State(record,tasks,observations,file.pageCount(),file.sha256(),canAct);
     }
-    public List<Map<String,Object>> history(UUID doc,String email) { plans.get(doc,email);return jdbc.queryForList("SELECT id,round_number,status,created_at,closed_at FROM document_review WHERE work_plan_id=? ORDER BY round_number DESC",doc); }
+    public List<Map<String,Object>> history(UUID doc,String email) { plans.get(doc,email);return jdbc.queryForList("SELECT r.id,r.round_number,r.status,r.created_at,r.closed_at,(SELECT count(*) FROM review_observation o WHERE o.review_id=r.id AND o.deleted_at IS NULL) AS observation_count FROM document_review r WHERE r.work_plan_id=? ORDER BY r.round_number DESC",doc); }
     @Transactional(readOnly=true,isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
     public Comparison comparison(UUID review,String email) {
         var current=authorized(review,email);UUID doc=(UUID)current.get("work_plan_id");int round=((Number)current.get("round_number")).intValue();

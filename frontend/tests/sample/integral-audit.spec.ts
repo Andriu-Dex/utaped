@@ -24,7 +24,7 @@ test('administrative modules remain readable and navigable across PC tablet and 
   await login(page, 'dev.admin')
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
-  const modules = ['Usuarios', 'Grupos y pertenencias', 'Carreras y ámbitos', 'Períodos académicos', 'Plantillas', 'Catálogo de actividades', 'Recursos y medios', 'Feriados y restricciones', 'Cargos institucionales', 'Flujos de aprobación', 'Reportes de gestión', 'Auditoría', 'Certificados']
+  const modules = ['Usuarios', 'Catálogo de comisiones', 'Carreras y comisiones', 'Períodos académicos', 'Plantillas', 'Catálogo de actividades', 'Recursos y medios', 'Feriados y restricciones', 'Cargos institucionales', 'Flujos de aprobación', 'Reportes de gestión', 'Auditoría', 'Certificados']
   for (const [width, height, theme] of [[1440, 900, 'light'], [1920, 1080, 'dark'], [1024, 768, 'light'], [820, 1180, 'dark']] as const) {
     await page.setViewportSize({ width, height })
     await page.evaluate(value => { document.documentElement.dataset.theme = value }, theme)
@@ -71,15 +71,13 @@ test('scope preparation and member lookups recover without endless loading or fa
   await page.route('**/api/organization/scopes/*/preparation-extension', route => extensionFail ? route.fulfill({ status: 503, json: { message: 'Plazo temporalmente no disponible' } }) : route.continue())
   await page.route('**/api/organization/scopes/*/members', route => membersFail ? route.fulfill({ status: 503, json: { message: 'Integrantes temporalmente no disponibles' } }) : route.continue())
   await page.getByRole('button', { name: 'Mi organización', exact: true }).click()
-  const scope = page.getByRole('combobox', { name: 'Mi ámbito institucional', exact: true })
-  await expect(scope.locator('option').nth(1)).toBeAttached()
-  await scope.selectOption((await scope.locator('option').nth(1).getAttribute('value'))!)
+  await page.locator('.organization-scope-row').first().click()
   await expect(page.getByText('Plazo temporalmente no disponible', { exact: true })).toBeVisible()
   await expect(page.getByText('Cargando plazo de elaboración…', { exact: true })).toHaveCount(0)
   extensionFail = false; membersFail = false
   await page.getByRole('button', { name: 'Reintentar plazo de elaboración', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Elaboración del Plan', exact: true })).toBeVisible()
-  await page.getByRole('button', { name: 'Reintentar integrantes del ámbito', exact: true }).click()
+  await page.getByRole('button', { name: 'Reintentar integrantes de la comisión', exact: true }).click()
   await expect(page.locator('.scope-member-list li').first()).toBeVisible()
 })
 

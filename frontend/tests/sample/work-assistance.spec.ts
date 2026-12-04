@@ -68,6 +68,8 @@ test('review comparison is explicit, recoverable and compares conserved rounds w
   expect(live.previousRound).toBeNull()
   let unavailable = true
   await page.route('**/api/reviews/' + task.reviewId + '/comparison', route => unavailable ? route.fulfill({ status: 503, json: { message: 'Comparación temporalmente no disponible.' } }) : route.fulfill({ json: { currentRound: 2, previousRound: 1, changes: [{ section: 'Justificación', before: 'Texto presentado en la primera ronda.', after: 'Texto corregido según la observación del revisor.' }] } }))
+  // The comparison is offered only from the second round onward.
+  await page.route('**/api/reviews/' + task.reviewId, async route => { const response = await route.fetch(); const json = await response.json(); json.review.round_number = 2; await route.fulfill({ response, json }) })
   await page.goto('/?view=documents&doc=' + task.documentId + '&step=signing&workspace=documents')
   const comparison = page.getByRole('region', { name: 'Comparación entre rondas', exact: true })
   await expect(comparison.getByRole('button', { name: 'Comparar rondas' })).toBeVisible()

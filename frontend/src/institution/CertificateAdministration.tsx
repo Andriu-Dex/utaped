@@ -28,9 +28,11 @@ export function CertificateAdministration({ onDirtyChange }: { onDirtyChange: (d
     return () => { active = false }
   }, [user])
 
+  const selected = users.find(person => person.id === user)
+  const clearUser = () => { setUser(''); setBindings([]); setError('') }
   return <section className="card" aria-label="Historial de certificados">
     <div className="section-heading">
-      <div className="section-heading-icon" aria-hidden="true"><Icon name="lock" size={24} /></div>
+      <span className="section-icon" aria-hidden="true"><Icon name="lock" /></span>
       <div>
         <span className="section-kicker">FIRMA ELECTRÓNICA</span>
         <h2 style={{ fontSize: '1.25rem', margin: 0 }}>Certificados públicos por firmante</h2>
@@ -39,7 +41,7 @@ export function CertificateAdministration({ onDirtyChange }: { onDirtyChange: (d
     </div>
     {error && <Toast message={error} onDismiss={() => setError('')} />}
     <div className="filter-toolbar" style={{ margin: '16px 0' }}>
-      <div className="grid">
+      <div className="grid certificate-filters">
         <label>Buscar firmante
           <input value={query} onChange={event => { setQuery(event.currentTarget.value); setUsers([]) }} maxLength={200} placeholder="Nombre o correo..." />
         </label>
@@ -54,11 +56,18 @@ export function CertificateAdministration({ onDirtyChange }: { onDirtyChange: (d
     {!user ? (
       users.length === 0
         ? <div className="empty-state" style={{ margin: '24px 0 12px' }}><Icon name="lock" size={32} /><p>{loadedQuery === query ? 'Ninguna cuenta activa coincide con la búsqueda.' : 'Cargando cuentas institucionales…'}</p></div>
-        : <ChoicePicker label="Cuentas institucionales" hint={users.length > SUGGESTED_ACCOUNTS ? 'Elija una cuenta o escriba en «Buscar firmante» para encontrar otras.' : 'Elija la cuenta cuyos certificados públicos desea consultar.'} choices={users.slice(0, SUGGESTED_ACCOUNTS).map(person => ({ id: person.id, title: person.display_name, detail: person.email }))} onChoose={id => { setUser(id); setBindings([]); setError('') }} />
-    ) : bindings.length === 0 ? (
-      <div className="empty-state" style={{ margin: '24px 0 12px' }}>
-        <Icon name="document" size={32} />
+        : <><p className="certificate-count">{users.length} {users.length === 1 ? 'firmante' : 'firmantes'}</p><ChoicePicker label="Cuentas institucionales" hint={users.length > SUGGESTED_ACCOUNTS ? 'Elija una cuenta o escriba en «Buscar firmante» para encontrar otras.' : 'Elija la cuenta cuyos certificados públicos desea consultar.'} choices={users.slice(0, SUGGESTED_ACCOUNTS).map(person => ({ id: person.id, title: person.display_name, detail: person.email }))} onChoose={id => { setUser(id); setBindings([]); setError('') }} /></>
+    ) : <>
+    <div className="certificate-signer-summary">
+      <span className="user-avatar-badge" aria-hidden="true">{(selected?.display_name ?? '?').charAt(0).toUpperCase()}</span>
+      <div><strong>{selected?.display_name ?? 'Cuenta seleccionada'}</strong>{selected && <small>{selected.email}</small>}</div>
+      <button type="button" className="secondary" onClick={clearUser}><Icon name="arrowLeft" size={16} />Cambiar firmante</button>
+    </div>
+    {bindings.length === 0 ? (
+      <div className="empty-state certificate-empty">
+        <Icon name="document" size={24} />
         <p>No hay certificados registrados para esta cuenta institucional.</p>
+        <small className="muted">Los certificados aparecen aquí cuando se vinculan a la cuenta.</small>
       </div>
     ) : (
       <ul className="admin-catalog-list">
@@ -77,5 +86,6 @@ export function CertificateAdministration({ onDirtyChange }: { onDirtyChange: (d
         ))}
       </ul>
     )}
+    </>}
   </section>
 }

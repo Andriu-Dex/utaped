@@ -173,3 +173,5 @@
 }
 .action-form-dialog > #toast-root:empty { display: none; }
 .action-form-dialog > .action-form-body { order: 2; }
+
+.action-form-dialog .action-form-heading button.action-form-close { width: 36px; height: 36px; min-height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }

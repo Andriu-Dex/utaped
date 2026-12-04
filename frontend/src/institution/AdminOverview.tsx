@@ -98,14 +98,14 @@ export function AdminOverview({ onOpen }: { onOpen: (page: AdminPage, periodId?:
     .slice(0, 5)
 
   const alerts: { value: number; label: string; detail: string; page: AdminPage }[] = data ? [
-    { value: data.alerts.scopesWithoutCoordinator, label: 'Ámbitos sin coordinador activo', detail: 'Revisa las pertenencias y asignaciones institucionales.', page: 'organization' as const },
+    { value: data.alerts.scopesWithoutCoordinator, label: 'Comisiones sin coordinador activo', detail: 'Revisa las pertenencias y asignaciones institucionales.', page: 'organization' as const },
     { value: data.alerts.reviewsOutsideWindow, label: 'Documentos en revisión fuera de ventana', detail: 'La fecha configurada de revisión terminó y aún hay una etapa activa.', page: 'reporting' as const },
     { value: data.alerts.overdueActivities, label: 'Actividades con evidencias y plazos vencidos', detail: 'Se consideran los plazos personales y sus prórrogas.', page: 'reporting' as const },
     { value: data.alerts.pendingEvidence, label: 'Medios de verificación sin respaldo', detail: 'Planes aprobados en períodos activos.', page: 'reporting' as const },
   ].filter(alert => alert.value > 0) : []
 
   const kpis: { label: string; value: string | number; detail: string; icon: IconName; color: string; action: () => void }[] = data && metrics ? [
-    { label: 'Personal institucional', value: data.users, detail: data.activeUsers + ' con acceso activo · ' + data.activeGroups + ' grupos activos', icon: 'users', color: 'blue', action: () => onOpen('users') },
+    { label: 'Personal institucional', value: data.users, detail: data.activeUsers + ' con acceso activo · ' + data.activeGroups + ' comisiones activas en el catálogo', icon: 'users', color: 'blue', action: () => onOpen('users') },
     { label: 'Documentos', value: total, detail: metrics.plans + ' Planes · ' + metrics.reports + ' Informes', icon: 'document', color: 'blue', action: reports },
     { label: 'Evidencias pendientes', value: metrics.pendingEvidence, detail: 'Medios sin respaldo en Planes aprobados', icon: 'archive', color: 'amber', action: reports },
     { label: 'Avance declarado', value: metrics.declaredExecution === null ? 'Sin resultados' : formatPercent(metrics.declaredExecution), detail: metrics.declaredActivities + ' de ' + metrics.activities + ' actividades informadas · Cobertura ' + formatPercent(metrics.declarationCoverage), icon: 'check', color: 'teal', action: reports },
@@ -180,7 +180,7 @@ export function AdminOverview({ onOpen }: { onOpen: (page: AdminPage, periodId?:
               <Icon name="arrow" size={16} />
             </button>
           )}
-          <p className="executive-window-note">Las ventanas pueden solaparse. Las prórrogas individuales se consultan en cada ámbito o actividad.</p>
+          <p className="executive-window-note">Las ventanas pueden solaparse. Las prórrogas individuales se consultan en cada comisión o actividad.</p>
         </section>
 
         <section className="executive-kpis" aria-label="Indicadores de gestión">
@@ -308,14 +308,14 @@ export function AdminOverview({ onOpen }: { onOpen: (page: AdminPage, periodId?:
         </div>
 
         <div className="executive-bottom-grid">
-          <section className="card executive-evidence" aria-label="Respaldo documental por ámbito">
+          <section className="card executive-evidence" aria-label="Respaldo documental por comisión">
             <div className="executive-section-heading">
               <div>
                 <span className="section-kicker">RESPALDO DOCUMENTAL</span>
-                <h2>Evidencias por ámbito</h2>
+                <h2>Evidencias por comisión</h2>
               </div>
             </div>
-            <p className="executive-help">Hasta cinco ámbitos, priorizando plazos vencidos y medios pendientes. El respaldo no equivale a ejecución física.</p>
+            <p className="executive-help">Hasta cinco comisiones, priorizando plazos vencidos y medios pendientes. El respaldo no equivale a ejecución física.</p>
             {rows.length ? (
               <ul>
                 {rows.map(row => {

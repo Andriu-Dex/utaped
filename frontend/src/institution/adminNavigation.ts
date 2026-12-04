@@ -32,8 +32,8 @@ export const adminNavGroups: readonly AdminNavGroup[] = [
     title: 'Organización y acceso',
     items: [
       { id: 'users', label: 'Usuarios', title: 'Gestión de usuarios', icon: 'user' },
-      { id: 'groups', label: 'Grupos y pertenencias', title: 'Grupos y pertenencias', icon: 'users' },
-      { id: 'organization', label: 'Carreras y ámbitos', title: 'Organización institucional', icon: 'building' },
+      { id: 'groups', label: 'Catálogo de comisiones', title: 'Catálogo de comisiones', icon: 'users' },
+      { id: 'organization', label: 'Carreras y comisiones', title: 'Organización institucional', icon: 'building' },
       { id: 'positions', label: 'Cargos institucionales', title: 'Cargos institucionales', icon: 'briefcase' },
     ],
   },

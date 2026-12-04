@@ -1,13 +1,15 @@
 import { FileInput } from '../shared/FileInput'
 import { confirmAction } from '../shared/confirm-action'
 import { ActionForm } from '../shared/ActionForm'
-import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type FormEvent, type PointerEvent } from 'react'
 import { confirmAndSign } from '../shared/confirmed-signature'
 import { api, download } from '../shared/api'
 import { Icon } from '../shared/Icon'
 import { Toast } from '../shared/Toast'
 import { DocumentPageNavigator } from '../shared/DocumentPageNavigator'
 import { RoundComparison } from './RoundComparison'
+import { WorkspaceResizer } from '../planning/WorkspaceResizer'
+import '../planning/plan-preview.css'
 import { displayStageLabel } from './workflowLabels'
 import { TaskReassignmentModal } from './TaskReassignmentModal'
 import './review.css'
@@ -134,51 +136,15 @@ export function ReviewWorkspace({
       <p className="muted">Cada participante interviene sobre el PDF firmado cuando se activa su etapa.</p>
     </div>
     {error && <Toast message={error} />}
-    <div className="review-inbox-tabs" role="group" aria-label="Tipo de intervención">
-      {([['', 'Todas las intervenciones'], ['REVIEW', 'Documentos por revisar'], ['APPROVE', 'Documentos por aprobar']] as const).map(([value, label]) => (
-        <button
-          type="button"
-          key={value}
-          className={'review-inbox-tab' + (action === value ? ' is-active' : '')}
-          aria-pressed={action === value}
-          onClick={() => { setAction(value); setPage(0) }}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
-    <div className="review-totals review-inbox-totals">
-      <section className="card review-kpi-card">
-        <div className="review-kpi-icon"><Icon name="document" size={22} /></div>
-        <div className="review-kpi-data">
-          <strong>{inbox?.metrics.active ?? '—'}</strong>
-          <span>Etapas pendientes de tu decisión</span>
-        </div>
-      </section>
-      <section className="card review-kpi-card">
-        <div className="review-kpi-icon tone-success"><Icon name="check" size={22} /></div>
-        <div className="review-kpi-data">
-          <strong>{inbox?.metrics.completed ?? '—'}</strong>
-          <span>Intervenciones completadas</span>
-        </div>
-      </section>
-      <section className="card review-kpi-card">
-        <div className="review-kpi-icon tone-amber"><Icon name="refresh" size={22} /></div>
-        <div className="review-kpi-data">
-          <strong>{inbox?.metrics.returned ?? '—'}</strong>
-          <span>Documentos devueltos por ti</span>
-        </div>
-      </section>
-    </div>
     <section className="card review-inbox-card">
-      <div className="section-heading">
-        <span className="section-icon"><Icon name="eye" /></span>
-        <div>
-          <span className="section-kicker">ASIGNACIONES PERSONALES</span>
-          <h2>{action === 'REVIEW' ? 'Documentos por revisar' : action === 'APPROVE' ? 'Documentos por aprobar' : 'Todas las intervenciones'}</h2>
-        </div>
+      <h2 className="sr-only">Tareas de revisión</h2>
+      <form className="review-filters" onSubmit={e => e.preventDefault()}><label className="review-search">Buscar documento, comisión o período<div><Icon name="search" size={18} /><input maxLength={200} value={query} placeholder="Título, comisión, período…" onChange={e => { const value = e.currentTarget.value; setQuery(value); setSearch(value.trim()); setPage(0) }} /></div></label><label>Etapa<select value={action} onChange={e => { setAction(e.target.value); setPage(0) }}><option value="">Todas las etapas</option><option value="REVIEW">Revisión y validación</option><option value="APPROVE">Aprobación</option></select></label><label>Tipo de documento<select value={documentType} onChange={e => { setDocumentType(e.target.value); setPage(0) }}><option value="">Todos los tipos</option><option value="T1">Plan de Trabajo · T1</option><option value="T2">Informe final · T2</option><option value="T3">Informe de ejecución · T3</option></select></label></form>
+      <div className="pending-filters review-status-filters" role="group" aria-label="Estado de la tarea">
+        {([['', 'Todas'], ['ACTIVE', 'Pendientes'], ['COMPLETED', 'Completadas'], ['RETURNED', 'Devueltas']] as const).map(([value, label]) => {
+          const metrics = inbox?.metrics, count = !metrics ? null : value === 'ACTIVE' ? metrics.active : value === 'COMPLETED' ? metrics.completed : value === 'RETURNED' ? metrics.returned : metrics.active + metrics.completed + metrics.returned
+          return <button key={value} type="button" className={'secondary' + (count === 0 && status !== value ? ' is-empty' : '')} aria-pressed={status === value} onClick={() => { setStatus(value); setPage(0) }}>{label} <span>{count ?? '—'}</span></button>
+        })}
       </div>
-      <form className="review-filters" onSubmit={e => { e.preventDefault(); setSearch(query.trim()); setPage(0) }}><label className="review-search">Buscar documento, ámbito o período<div><Icon name="search" size={18} /><input maxLength={200} value={query} placeholder="Título, comisión, período…" onChange={e => { const value = e.currentTarget.value; setQuery(value); setSearch(value); setPage(0) }} /><button className="secondary">Buscar</button></div></label><label>Estado de la tarea<select value={status} onChange={e => { setStatus(e.target.value); setPage(0) }}><option value="">Todos los estados</option><option value="ACTIVE">Pendientes</option><option value="COMPLETED">Completada</option><option value="RETURNED">Devuelta</option></select></label><label>Tipo de documento<select value={documentType} onChange={e => { setDocumentType(e.target.value); setPage(0) }}><option value="">Todos los tipos</option><option value="T1">Plan de Trabajo · T1</option><option value="T2">Informe final · T2</option><option value="T3">Informe de ejecución · T3</option></select></label></form>
       <div className="review-list-heading"><span role="status">{loading ? 'Cargando tareas…' : inbox ? inbox.total + ' tareas encontradas' : 'Bandeja no disponible'}</span>{(search || status || documentType || action) && <button type="button" className="link" onClick={() => { setQuery(''); setSearch(''); setStatus(''); setDocumentType(''); setAction(''); setPage(0) }}>Limpiar filtros</button>}<button type="button" className="secondary" title="Actualizar bandeja" aria-label="Actualizar bandeja" disabled={loading} onClick={() => { setLoadedParameters(''); setReload(r => r + 1) }}><Icon name="refresh" size={16} /></button></div>
       {!loading && !inbox && <button type="button" className="secondary" onClick={() => { setLoadedParameters(''); setReload(r => r + 1) }}>Reintentar</button>}
       {inbox && !loading && (
@@ -194,8 +160,7 @@ export function ReviewWorkspace({
               <div className="empty-state review-empty-state">
                 <span className="review-empty-icon"><Icon name="check" size={36} /></span>
                 <h3>Sin tareas asignadas</h3>
-                <p>No tienes documentos asignados para revisión o aprobación en este período.</p>
-                <small className="muted">Las tareas se activarán automáticamente cuando los documentos pasen a tu turno.</small>
+                <p>Cuando un documento llegue a tu etapa de revisión, validación o aprobación aparecerá aquí.</p>
                 {onNavigateToDocuments && (
                   <button type="button" className="secondary review-empty-action" onClick={onNavigateToDocuments}>
                     <Icon name="document" size={16} />
@@ -205,7 +170,7 @@ export function ReviewWorkspace({
               </div>
             )
           ) : (
-            <div className="table-scroll"><table><thead><tr><th>Documento / ámbito</th><th>Etapa</th><th>Ronda</th><th>Estado</th><th>Acción</th></tr></thead><tbody>{inbox.items.map(t => <tr key={t.id}><td><strong>{t.title}</strong><small className="review-caption">{t.groupName} · {t.periodName}</small></td><td>{displayStageLabel(t.stageLabel, t.action)}<small className="review-caption">{t.requiresSignature ? 'Firma electrónica requerida' : 'Decisión registrada'}</small></td><td>{t.roundNumber}</td><td><span className={'status-badge ' + (t.status === 'ACTIVE' ? 'active' : '')}>{t.status === 'ACTIVE' ? t.action === 'APPROVE' ? 'Por aprobar' : t.action === 'VALIDATE' ? 'Por validar' : 'Por revisar' : labels[t.status]}</span></td><td><button type="button" className="secondary" title={'Revisar ' + t.title} aria-label={'Revisar ' + t.title + ' · Ronda ' + t.roundNumber} onClick={() => handleSelectReview(t)}><Icon name="eye" size={16} />Abrir</button></td></tr>)}</tbody></table></div>
+            <div className="table-scroll"><table className="review-inbox-table"><thead><tr><th>Documento / comisión</th><th>Etapa</th><th>Estado</th><th className="review-col-action">Acción</th></tr></thead><tbody>{inbox.items.map(t => <tr key={t.id} className={'review-row' + (t.status === 'ACTIVE' ? ' is-pending' : '')} onClick={event => { if (!(event.target as HTMLElement).closest('button')) handleSelectReview(t) }}><td><strong>{t.title}</strong><small className="review-caption">{t.groupName} · {t.periodName}</small></td><td>{displayStageLabel(t.stageLabel, t.action)}{t.roundNumber > 1 && ' · Ronda ' + t.roundNumber}<small className="review-caption">{t.requiresSignature ? 'Firma electrónica requerida' : 'Decisión registrada'}</small></td><td><span className={'status-badge ' + (t.status === 'ACTIVE' ? 'active' : '')}>{t.status === 'ACTIVE' ? t.action === 'APPROVE' ? 'Por aprobar' : t.action === 'VALIDATE' ? 'Por validar' : 'Por revisar' : labels[t.status]}</span></td><td className="review-col-action"><button type="button" className={(t.status === 'ACTIVE' ? '' : 'secondary ') + 'table-action-icon-btn'} title={t.status === 'ACTIVE' ? 'Revisar documento' : 'Ver revisión'} aria-label={'Revisar ' + t.title + ' · Ronda ' + t.roundNumber} onClick={() => handleSelectReview(t)}><Icon name={t.status === 'ACTIVE' ? 'edit' : 'eye'} size={16} /></button></td></tr>)}</tbody></table></div>
           )}
         </div>
       )}
@@ -214,9 +179,10 @@ export function ReviewWorkspace({
   </section>
 }
 
-export function ReviewInspector({ id, accountId, title, onBack, onDirtyChange, backLabel = 'Volver' }: { backLabel?: string; id: string; accountId: string; title: string; onBack: () => void; onDirtyChange: (dirty: boolean) => void }) {
+export function ReviewInspector({ id, accountId, title, onBack, onDirtyChange, backLabel = 'Volver', kicker = 'ARTEFACTO FIRMADO · REVISIÓN', tools }: { backLabel?: string; kicker?: string; tools?: ReactNode; id: string; accountId: string; title: string; onBack: () => void; onDirtyChange: (dirty: boolean) => void }) {
   const [state, setState] = useState<ReviewState | null>(null); const [page, setPage] = useState(0); const [message, setMessage] = useState(''); const [region, setRegion] = useState<Region | null>(null)
   const [signingDirty, setSigningDirty] = useState(false)
+  const [documentWidth, setDocumentWidth] = useState(64)
   const [reassigningTask, setReassigningTask] = useState<Stage | null>(null)
   const [reassignmentDirty, setReassignmentDirty] = useState(false)
   const anchor = useRef<{ x: number; y: number } | null>(null)
@@ -403,7 +369,7 @@ export function ReviewInspector({ id, accountId, title, onBack, onDirtyChange, b
 
   return <section>
     <header className="plan-wizard-header">
-      <span className="section-kicker review-kicker">ARTEFACTO FIRMADO · REVISIÓN</span>
+      <span className="section-kicker review-kicker">{kicker}</span>
       <div className="plan-header-title-row">
         <button
           type="button"
@@ -416,13 +382,9 @@ export function ReviewInspector({ id, accountId, title, onBack, onDirtyChange, b
           <Icon name="arrowLeft" size={20} />
           <span className="sr-only">{backLabel}</span>
         </button>
-        <h1>{state?.review?.title || title || 'Revisión documental'}</h1>
+        <h1 className="review-title" title={state?.review?.title || title || undefined}>{state?.review?.title || title || 'Revisión documental'}</h1>
       </div>
-    </header>
-    {error && <Toast message={error} onDismiss={() => setError('')} />}{notice && <Toast tone="success" message={notice} onDismiss={() => setNotice('')} />}
-    {state && <RoundComparison key={id} reviewId={id} />}
-    {!state ? loadFailed ? <section className="card" aria-label="Revisión no disponible"><p>No se pudo consultar la revisión. Puede reintentar o volver a la bandeja.</p><button type="button" className="secondary" disabled={loading} onClick={() => setReload(value => value + 1)}>Reintentar revisión</button></section> : <p role="status">Cargando revisión…</p> : <>
-      <div className="review-summary">
+      {state && <div className="review-summary">
         <div className="review-summary-badges">
           <span className={'status-badge ' + (state.review.status === 'IN_REVIEW' ? 'active' : '')}>
             <span className="status-badge-dot" aria-hidden="true" />
@@ -448,9 +410,13 @@ export function ReviewInspector({ id, accountId, title, onBack, onDirtyChange, b
             <span>{state.review.status === 'VALIDATED' ? 'Descargar validado' : 'Descargar aprobado'}</span>
           </button>
         )}
-      </div>
+        {tools}
+      </div>}
+    </header>
+    {error && <Toast message={error} onDismiss={() => setError('')} />}{notice && <Toast tone="success" message={notice} onDismiss={() => setNotice('')} />}
+    {!state ? loadFailed ? <section className="card" aria-label="Revisión no disponible"><p>No se pudo consultar la revisión. Puede reintentar o volver a la bandeja.</p><button type="button" className="secondary" disabled={loading} onClick={() => setReload(value => value + 1)}>Reintentar revisión</button></section> : <p role="status">Cargando revisión…</p> : <>
       {closedTask && <p className="field-help">Período cerrado: la revisión se conserva en solo lectura, sin nuevas observaciones ni firmas.</p>}
-      <div className="review-layout">
+      <div className="review-layout" style={{ '--review-document-width': documentWidth + '%' } as CSSProperties}>
         <section className="card review-document">
           <DocumentPageNavigator
             page={page}
@@ -462,22 +428,7 @@ export function ReviewInspector({ id, accountId, title, onBack, onDirtyChange, b
               .map((observation, index) => ({ page: observation.page_index!, label: 'Observación ' + (index + 1) }))}
           />
           {task && (
-            <div className="review-instruction-tip">
-              <div className="tip-content">
-                <span className="tip-icon"><Icon name="search" size={15} /></span>
-                <p className="field-help">Arrastra sobre la página para asociar un resaltado. También puedes registrar una observación general sin seleccionar una zona.</p>
-              </div>
-              <button
-                type="button"
-                className="reload-page-quick-btn"
-                title="Recargar imagen"
-                aria-label="Recargar imagen"
-                onClick={() => { setImageError(false); setReload(r => r + 1) }}
-              >
-                <Icon name="refresh" size={13} />
-                <span>Recargar</span>
-              </button>
-            </div>
+            <p className="field-help review-instruction-tip"><Icon name="search" size={14} />Arrastra sobre la página para marcar una zona, o registra una observación general.</p>
           )}
           {imageError && <Toast message="No se pudo cargar la página. Pulsa Recargar página para reintentar." />}
           {!imageError && loadedImage !== id + '-' + page + '-' + reload && <p role="status" className="field-help">Cargando página {page + 1}…</p>}
@@ -513,87 +464,82 @@ export function ReviewInspector({ id, accountId, title, onBack, onDirtyChange, b
               )}
             </div>
           </div>
-          <button type="button" className="link reload-page-link" onClick={() => { setImageError(false); setReload(r => r + 1) }}>
+          {imageError && <button type="button" className="link reload-page-link" onClick={() => { setImageError(false); setReload(r => r + 1) }}>
             <Icon name="refresh" size={13} />
             <span>Recargar página</span>
-          </button>
+          </button>}
         </section>
-
+        <WorkspaceResizer value={documentWidth} onChange={setDocumentWidth} min={45} max={75} defaultValue={64} />
         <aside className="review-side">
-          {/* Card 1: Ruta de Validación */}
-          <section className="card review-stages-card">
-            <div className="section-heading">
-              <span className="section-icon"><Icon name="users" /></span>
-              <div>
-                <span className="section-kicker">RUTA DE VALIDACIÓN</span>
-                <h2>Etapas del flujo</h2>
+          {task && (
+            <section className="card review-decision-card">
+              <div className="section-heading">
+                <span className="section-icon"><Icon name="check" /></span>
+                <div>
+                  <span className="section-kicker">RESOLUCIÓN FINAL</span>
+                  <h2>Tu decisión</h2>
+                </div>
               </div>
-            </div>
-            <ol className="review-stages">
-              {state.tasks.map((t, idx) => (
-                <li key={t.id} className={'stage-step stage-' + t.status.toLowerCase()}>
-                  <div className="stage-step-tile" aria-hidden="true">
-                    {t.status === 'COMPLETED' ? (
-                      <Icon name="check" size={14} />
-                    ) : (
-                      <span>{idx + 1}</span>
-                    )}
-                  </div>
-                  <div className="stage-item-body">
-                    <div className="stage-item-top">
-                      <strong>{displayStageLabel(t.stage_label, t.stage_action)}</strong>
-                      <small className={'stage-badge ' + (t.status === 'ACTIVE' ? 'is-active' : t.status === 'COMPLETED' ? 'is-completed' : '')}>
-                        {t.status === 'ACTIVE' ? t.stage_action === 'APPROVE' ? 'Por aprobar' : t.stage_action === 'VALIDATE' ? 'Por validar' : 'Por revisar' : labels[t.status]}
-                      </small>
-                    </div>
-                    <span className="stage-actor">
-                      {t.reassignments && t.reassignments.length > 0 ? <small className="stage-actor-role-hint">Asignación actual: </small> : null}
-                      {t.actor_name}
-                    </span>
-                    {t.requires_signature && (
-                      <span className="stage-signature-notice">
-                        <Icon name="lock" size={12} />
-                        Firma electrónica requerida
-                      </span>
-                    )}
-                    {t.reassignments && t.reassignments.length > 0 && (
-                      <div className="stage-reassignments-history">
-                        <span className="stage-reassignments-title">
-                          <Icon name="clock" size={12} /> Historial de sustitución
-                        </span>
-                        {t.reassignments.map((r, i) => (
-                          <div key={r.id || i} className="stage-reassignment-item">
-                            <small>{new Date(r.created_at).toLocaleString('es-EC')}</small>
-                            <div>
-                              <strong>{r.previous_actor_name}</strong> sustituido por <strong>{r.actor_name}</strong>
-                            </div>
-                            <div>Autorizado por: {r.authorized_by_name}</div>
-                            <div className="stage-reassignment-reason">«{r.reason}»</div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                    {t.can_reassign && (
-                      <button
-                        type="button"
-                        className="stage-reassign-btn"
-                        disabled={busy || isFormDirty || signingDirty}
-                        title={'Sustituir participante de ' + displayStageLabel(t.stage_label, t.stage_action)}
-                        aria-label={'Sustituir participante de ' + displayStageLabel(t.stage_label, t.stage_action)}
-                        onClick={() => setReassigningTask(t)}
-                      >
-                        <Icon name="users" size={14} />
-                        <span>Sustituir participante</span>
-                      </button>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </section>
 
-          {/* Card 2: Observaciones de la ronda */}
-          <section className="card review-observations-card">
+              {state.observations.length > 0 ? (
+                <div className="review-blocking-alert" role="alert">
+                  <Icon name="bell" size={16} />
+                  <p className="field-help">Hay observaciones en esta ronda. Devuelva el documento para que se corrijan; podrá aprobarlo en una nueva ronda.</p>
+                </div>
+              ) : (
+                <div className="review-clean-notice">
+                  <Icon name="check" size={14} />
+                  <span>Sin observaciones en esta ronda. Puedes proceder a completar tu etapa.</span>
+                </div>
+              )}
+
+              <div className="review-actions">
+                {!task.requires_signature && (
+                  <button
+                    type="button"
+                    className="review-btn-complete"
+                    disabled={busy || isFormDirty || state.observations.length > 0}
+                    onClick={() => decide('COMPLETE')}
+                  >
+                    <Icon name="check" size={16} />
+                    <span>Finalizar {actionNoun(task.stage_action)}</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="secondary review-btn-return"
+                  disabled={busy || isFormDirty}
+                  onClick={() => decide('RETURN')}
+                >
+                  <Icon name="refresh" size={16} />
+                  <span>Devolver para corrección</span>
+                </button>
+              </div>
+
+              {task.requires_signature && (
+                <ActionForm
+                  label={'Preparar firma de ' + actionNoun(task.stage_action)}
+                  icon="lock"
+                  dirty={signingDirty}
+                  onCancel={() => setSigningDirty(false)}
+                  disabled={busy || isFormDirty || state.observations.length > 0}
+                >
+                  <form onChangeCapture={() => setSigningDirty(true)} onResetCapture={() => setSigningDirty(false)} onSubmit={sign}>
+                    <fieldset disabled={busy || isFormDirty}>
+                      <label>Certificado personal (.p12/.pfx)<FileInput name="certificate" accept=".p12,.pfx" required /></label>
+                      <label>Contraseña del certificado<input name="password" type="password" autoComplete="off" required maxLength={128} /></label>
+                      <button>
+                        <Icon name="lock" size={16} />
+                        <span>Firmar y finalizar {actionNoun(task.stage_action)}</span>
+                      </button>
+                      <p className="field-help">Certificado y contraseña se usan solo en esta operación. Se comprueban la vigencia del certificado y la integridad del PDF.</p>
+                    </fieldset>
+                  </form>
+                </ActionForm>
+              )}
+            </section>
+          )}
+          {(task || state.observations.length > 0) && <section className="card review-observations-card">
             <div className="section-heading">
               <span className="section-icon"><Icon name="document" /></span>
               <div>
@@ -605,6 +551,7 @@ export function ReviewInspector({ id, accountId, title, onBack, onDirtyChange, b
             {task && (
               <ActionForm
                 label={editingObservation ? 'Editar observación' : 'Agregar observación'}
+                secondary
                 dirty={isFormDirty}
                 disabled={busy}
                 openSignal={editSignal ?? (region ? 'region' : undefined)}
@@ -718,12 +665,12 @@ export function ReviewInspector({ id, accountId, title, onBack, onDirtyChange, b
                           <div className="observation-chips-row">
                             {o.page_index !== null && (
                               <span className="observation-chip-scope">
-                                {o.x !== null ? '📍 Zona · Pág. ' + (o.page_index + 1) : '📄 Pág. ' + (o.page_index + 1)}
+                                <Icon name={o.x !== null ? 'search' : 'document'} size={12} />{(o.x !== null ? 'Zona · Pág. ' : 'Pág. ') + (o.page_index + 1)}
                               </span>
                             )}
                             {o.page_index === null && (
                               <span className="observation-chip-scope is-general">
-                                🌐 General
+                                <Icon name="list" size={12} />General
                               </span>
                             )}
                             {o.updated_at && (
@@ -774,76 +721,80 @@ export function ReviewInspector({ id, accountId, title, onBack, onDirtyChange, b
                 ))}
               </ul>
             )}
+          </section>}
+
+          <section className="card review-stages-card">
+            <div className="section-heading">
+              <span className="section-icon"><Icon name="users" /></span>
+              <div>
+                <span className="section-kicker">RUTA DE VALIDACIÓN</span>
+                <h2>Etapas del flujo</h2>
+              </div>
+            </div>
+            <ol className="review-stages">
+              {state.tasks.map((t, idx) => (
+                <li key={t.id} className={'stage-step stage-' + t.status.toLowerCase()}>
+                  <div className="stage-step-tile" aria-hidden="true">
+                    {t.status === 'COMPLETED' ? (
+                      <Icon name="check" size={14} />
+                    ) : (
+                      <span>{idx + 1}</span>
+                    )}
+                  </div>
+                  <div className="stage-item-body">
+                    <div className="stage-item-top">
+                      <strong>{displayStageLabel(t.stage_label, t.stage_action)}</strong>
+                      <small className={'stage-badge ' + (t.status === 'ACTIVE' ? 'is-active' : t.status === 'COMPLETED' ? 'is-completed' : '')}>
+                        {t.status === 'ACTIVE' ? t.stage_action === 'APPROVE' ? 'Por aprobar' : t.stage_action === 'VALIDATE' ? 'Por validar' : 'Por revisar' : labels[t.status]}
+                      </small>
+                    </div>
+                    <span className="stage-actor">
+                      {t.reassignments && t.reassignments.length > 0 ? <small className="stage-actor-role-hint">Asignación actual: </small> : null}
+                      {t.actor_name}
+                    </span>
+                    {t.requires_signature && (
+                      <span className="stage-signature-notice">
+                        <Icon name="lock" size={12} />
+                        Firma electrónica requerida
+                      </span>
+                    )}
+                    {t.reassignments && t.reassignments.length > 0 && (
+                      <div className="stage-reassignments-history">
+                        <span className="stage-reassignments-title">
+                          <Icon name="clock" size={12} /> Historial de sustitución
+                        </span>
+                        {t.reassignments.map((r, i) => (
+                          <div key={r.id || i} className="stage-reassignment-item">
+                            <small>{new Date(r.created_at).toLocaleString('es-EC')}</small>
+                            <div>
+                              <strong>{r.previous_actor_name}</strong> sustituido por <strong>{r.actor_name}</strong>
+                            </div>
+                            <div>Autorizado por: {r.authorized_by_name}</div>
+                            <div className="stage-reassignment-reason">«{r.reason}»</div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {t.can_reassign && (
+                      <button
+                        type="button"
+                        className="stage-reassign-btn"
+                        disabled={busy || isFormDirty || signingDirty}
+                        title={'Sustituir participante de ' + displayStageLabel(t.stage_label, t.stage_action)}
+                        aria-label={'Sustituir participante de ' + displayStageLabel(t.stage_label, t.stage_action)}
+                        onClick={() => setReassigningTask(t)}
+                      >
+                        <Icon name="users" size={14} />
+                        <span>Sustituir participante</span>
+                      </button>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ol>
           </section>
 
-          {/* Card 3: Resolución de la Etapa (Tu Decisión) */}
-          {task && (
-            <section className="card review-decision-card">
-              <div className="section-heading">
-                <span className="section-icon"><Icon name="check" /></span>
-                <div>
-                  <span className="section-kicker">RESOLUCIÓN FINAL</span>
-                  <h2>Tu decisión</h2>
-                </div>
-              </div>
-
-              {state.observations.length > 0 ? (
-                <div className="review-blocking-alert" role="alert">
-                  <Icon name="bell" size={16} />
-                  <p className="field-help">Hay observaciones en esta ronda. Devuelva el documento para que se corrijan; podrá aprobarlo en una nueva ronda.</p>
-                </div>
-              ) : (
-                <div className="review-clean-notice">
-                  <Icon name="check" size={14} />
-                  <span>Sin observaciones en esta ronda. Puedes proceder a completar tu etapa.</span>
-                </div>
-              )}
-
-              <div className="review-actions">
-                {!task.requires_signature && (
-                  <button
-                    type="button"
-                    className="review-btn-complete"
-                    disabled={busy || isFormDirty || state.observations.length > 0}
-                    onClick={() => decide('COMPLETE')}
-                  >
-                    <Icon name="check" size={16} />
-                    <span>Finalizar {actionNoun(task.stage_action)}</span>
-                  </button>
-                )}
-                <button
-                  type="button"
-                  className="secondary review-btn-return"
-                  disabled={busy || isFormDirty}
-                  onClick={() => decide('RETURN')}
-                >
-                  <Icon name="refresh" size={16} />
-                  <span>Devolver para corrección</span>
-                </button>
-              </div>
-
-              {task.requires_signature && (
-                <ActionForm
-                  label={'Preparar firma de ' + actionNoun(task.stage_action)}
-                  dirty={signingDirty}
-                  onCancel={() => setSigningDirty(false)}
-                  disabled={busy || isFormDirty || state.observations.length > 0}
-                >
-                  <form onChangeCapture={() => setSigningDirty(true)} onResetCapture={() => setSigningDirty(false)} onSubmit={sign}>
-                    <fieldset disabled={busy || isFormDirty}>
-                      <label>Certificado personal (.p12/.pfx)<FileInput name="certificate" accept=".p12,.pfx" required /></label>
-                      <label>Contraseña del certificado<input name="password" type="password" autoComplete="off" required maxLength={128} /></label>
-                      <button>
-                        <Icon name="lock" size={16} />
-                        <span>Firmar y finalizar {actionNoun(task.stage_action)}</span>
-                      </button>
-                      <p className="field-help">Certificado y contraseña se usan solo en esta operación. Se comprueban la vigencia del certificado y la integridad del PDF.</p>
-                    </fieldset>
-                  </form>
-                </ActionForm>
-              )}
-            </section>
-          )}
+          {state.review.round_number > 1 && <RoundComparison key={id} reviewId={id} />}
         </aside>
       </div>
     </>}
