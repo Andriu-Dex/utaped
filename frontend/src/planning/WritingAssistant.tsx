@@ -7,7 +7,7 @@ import { Toast } from '../shared/Toast'
 import './writing-assistant.css'
 
 type Configuration = { available: boolean; provider: string; maxInputCharacters: number }
-type Proposal = { documentId: string; original: string; text: string; rowVersion: number }
+type Proposal = { documentId: string; original: string; text: string }
 
 export function WritingAssistant({
   documentId,
@@ -56,9 +56,11 @@ export function WritingAssistant({
     }
   }, [])
 
+  // Applying only replaces the local field text; the server version is checked when the draft is saved,
+  // so an autosave of the same text must not invalidate the suggestion.
   const changed =
     !!proposal &&
-    (proposal.documentId !== documentId || proposal.original !== value || proposal.rowVersion !== rowVersion)
+    (proposal.documentId !== documentId || proposal.original !== value)
 
   async function suggest() {
     if (
@@ -84,7 +86,7 @@ export function WritingAssistant({
         { rowVersion: version, field, tone, text: original, consent },
       )
       if (sequence.current === request) {
-        setProposal({ documentId, original, text: result.text, rowVersion: result.rowVersion })
+        setProposal({ documentId, original, text: result.text })
         setEditableText(result.text)
       }
     } catch (e) {
