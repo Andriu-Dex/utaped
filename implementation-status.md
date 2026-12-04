@@ -596,3 +596,9 @@ El asistente de redacción conserva la sugerencia si un autoguardado no cambió 
 - **Un solo directorio:** se retira la cuadrícula de grupos duplicada; cada fila de la tabla tiene «Integrantes», que abre el panel de miembros de ese grupo, y «Editar perfil».
 - **Tabla:** sin desplazamiento interno; trámite del plan como texto discreto y estado con el mismo marcador que «Usuarios».
 - Modo oscuro completo.
+
+## Rediseño visual: carreras y comisiones — 2026-12-04
+
+- **Resumen:** texto breve, cifras y «Crear comisión» en la misma tarjeta.
+- **Directorio de comisiones:** tabla con comisión, carrera o unidad, período, responsable principal e integrantes, con búsqueda y filtro por carrera; «Gestionar» abre el detalle existente y desplaza hasta él. El selector «Comisión institucional» se conserva.
+- **Carreras y unidades:** al final de la página, a ancho completo para que la tabla de unidades no se recorte.
