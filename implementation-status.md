@@ -536,3 +536,11 @@ El Plan y el Informe de evento usan la misma disposición que los demás editore
 - **Guardado:** junto a la navegación entre pasos.
 
 El asistente de redacción conserva la sugerencia si un autoguardado no cambió el texto del campo.
+
+## Rediseño visual: períodos académicos — 2026-12-03
+
+- **Crear período:** botón en la cabecera de la página; el formulario abre en un diálogo y se cierra al registrar el período.
+- **Resumen del período:** selector, fechas en formato día/mes/año, estado, fases de elaboración y revisión (en curso, días restantes o finalizada) y totales de documentos.
+- **Flujos de Plan e Informe:** encabezado «Asignación por comisión», explicación breve y estado vacío mientras no se elige una comisión.
+- **Avisos y cierre:** en dos columnas; el cierre usa un botón de contorno de peligro y recuerda que cerrar no aprueba documentos.
+- Modo oscuro completo y una sola columna en tableta.

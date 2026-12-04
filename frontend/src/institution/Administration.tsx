@@ -2,7 +2,6 @@ import { confirmAction } from '../shared/confirm-action'
 import './administration.css'
 import { ActionForm } from '../shared/ActionForm'
 import { UserImportWorkspace } from './UserImportWorkspace'
-import { DeadlineNotices } from './DeadlineNotices'
 import { PeriodControl } from './PeriodControl'
 import { Toast } from '../shared/Toast'
 import { useEffect, useState, type FormEvent } from 'react'
@@ -26,6 +25,7 @@ export function Administration({ page, periods, initialGroupId, onChange, onDirt
   const [error, setError] = useState(''); const [notice, setNotice] = useState(''); const [busy, setBusy] = useState(false)
   const [createCapabilities, setCreateCapabilities] = useState<Capability[]>(ALL_CAPABILITIES)
   const [memberGroup, setMemberGroup] = useState(initialGroupId ?? ''); const [members, setMembers] = useState<Member[]>([]); const [loadedMemberGroup, setLoadedMemberGroup] = useState('')
+  const [periodFormKey, setPeriodFormKey] = useState(0)
   const [dirtyCreates, setDirtyCreates] = useState<string[]>([])
   const [visible, setVisible] = useState(false); const [showCreateUser, setShowCreateUser] = useState(false)
   const createDirty = dirtyCreates.length > 0
@@ -56,7 +56,7 @@ export function Administration({ page, periods, initialGroupId, onChange, onDirt
     if (path === '/admin/users') { data.displayName = data.firstNames + ' ' + data.lastNames; if (!data.username) delete data.username; payload.capabilities = createCapabilities }
     try {
       const target = path === 'membership' ? '/admin/groups/' + data.groupId + '/members' : path
-      await api(target, 'POST', payload); if (path === '/admin/users') { setDirectoryQuery(String(data.email)); setMemberSearch(String(data.email)) } form.reset(); if (path === '/admin/users') { setShowCreateUser(false); setVisible(false); setCreateCapabilities(ALL_CAPABILITIES) } setDirtyCreates(current => current.filter(key => key !== path)); setNotice('Cambios guardados.'); await load(); await onChange()
+      await api(target, 'POST', payload); if (path === '/admin/users') { setDirectoryQuery(String(data.email)); setMemberSearch(String(data.email)) } form.reset(); if (path === '/admin/users') { setShowCreateUser(false); setVisible(false); setCreateCapabilities(ALL_CAPABILITIES) } if (path === '/admin/periods') setPeriodFormKey(key => key + 1); setDirtyCreates(current => current.filter(key => key !== path)); setNotice('Cambios guardados.'); await load(); await onChange()
     } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo guardar.') } finally { setBusy(false) }
   }
   useEffect(() => {
@@ -74,6 +74,21 @@ export function Administration({ page, periods, initialGroupId, onChange, onDirt
         {page === 'positions' && <p className="muted">Define los cargos institucionales y las autoridades asignadas para cada período académico.</p>}
         {page === 'periods' && <p className="muted">Administra el calendario académico, ventanas de elaboración, revisión y cierre de períodos.</p>}
       </div>
+      {page === 'periods' && <div className="admin-header-actions" id="admin-periods">
+      <ActionForm key={periodFormKey} modal label="Crear período" icon="calendar" dirty={dirtyCreates.includes('/admin/periods')} disabled={busy} onCancel={() => setDirtyCreates(keys => keys.filter(key => key !== '/admin/periods'))}><form onChange={() => markCreate('/admin/periods')} onSubmit={e => submit(e, '/admin/periods')}>
+        <label>Nombre del período<input name="name" required maxLength={120} placeholder="Ej: Octubre 2026 - Febrero 2027" /></label>
+        <div className="period-dates-box">
+          <span className="eyebrow" style={{ display: 'block', marginBottom: 8, color: 'var(--teal-700)', fontWeight: 700 }}>FECHAS DEL CICLO ACADÉMICO</span>
+          <div className="grid">
+            {([['startsOn','Inicio del período'],['endsOn','Fin del período']] as const).map(([name,label]) => <label key={name} style={{ margin: '8px 0' }}>{label}<input required type="date" name={name} /></label>)}
+          </div>
+        </div>
+        <div className="grid" style={{ marginBottom: 16 }}>
+          {([['preparationStartsOn','Inicio de elaboración'],['preparationEndsOn','Fin de elaboración'],['reviewStartsOn','Inicio de revisión'],['reviewEndsOn','Fin de revisión']] as const).map(([name,label]) => <label key={name}>{label}<input required={name !== 'preparationEndsOn'} type="date" name={name} /></label>)}
+        </div>
+        <p className="field-help">Fin de elaboración: déjelo vacío para calcular cinco días hábiles desde el inicio, excluyendo fines de semana y feriados registrados. Indique otra fecha para configurar una ventana diferente; los períodos existentes no cambian.</p><button disabled={busy}><Icon name="calendar" size={16} />Crear período</button>
+      </form></ActionForm>
+      </div>}
       {page === 'users' && !showCreateUser && (
         <div className="admin-header-actions">
           <button type="button" className="primary admin-create-button" onClick={() => setShowCreateUser(true)}>
@@ -228,24 +243,7 @@ export function Administration({ page, periods, initialGroupId, onChange, onDirt
     </>}
 
     {page === 'periods' && <>
-    <section id="admin-periods" className="card admin-block admin-compact-create animate-reveal">
-      <div className="section-heading"><span className="section-icon"><Icon name="calendar" /></span><div><span className="section-kicker">ORGANIZACIÓN ACADÉMICA</span><h2>Nuevo período</h2><p className="muted">Registre el ciclo con sus ventanas de elaboración y revisión.</p></div></div>
-      <ActionForm label="Crear período" dirty={dirtyCreates.includes('/admin/periods')} disabled={busy} onCancel={() => setDirtyCreates(keys => keys.filter(key => key !== '/admin/periods'))}><form onChange={() => markCreate('/admin/periods')} onSubmit={e => submit(e, '/admin/periods')} style={{ marginTop: 16 }}>
-        <label>Nombre del período<input name="name" required maxLength={120} placeholder="Ej: Octubre 2026 - Febrero 2027" /></label>
-        <div className="period-dates-box">
-          <span className="eyebrow" style={{ display: 'block', marginBottom: 8, color: 'var(--teal-700)', fontWeight: 700 }}>FECHAS DEL CICLO ACADÉMICO</span>
-          <div className="grid">
-            {([['startsOn','Inicio del período'],['endsOn','Fin del período']] as const).map(([name,label]) => <label key={name} style={{ margin: '8px 0' }}>{label}<input required type="date" name={name} /></label>)}
-          </div>
-        </div>
-        <div className="grid" style={{ marginBottom: 16 }}>
-          {([['preparationStartsOn','Inicio de elaboración'],['preparationEndsOn','Fin de elaboración'],['reviewStartsOn','Inicio de revisión'],['reviewEndsOn','Fin de revisión']] as const).map(([name,label]) => <label key={name}>{label}<input required={name !== 'preparationEndsOn'} type="date" name={name} /></label>)}
-        </div>
-        <p className="field-help">Fin de elaboración: déjelo vacío para calcular cinco días hábiles desde el inicio, excluyendo fines de semana y feriados registrados. Indique otra fecha para configurar una ventana diferente; los períodos existentes no cambian.</p><button disabled={busy}><Icon name="calendar" size={16} />Crear período</button>
-      </form></ActionForm>
-    </section>
     <PeriodControl periods={periods} onChange={onChange} onDirtyChange={setProfileDirty} />
-    <DeadlineNotices />
     </>}
     {page === 'templates' && <TemplateAdministration onDirtyChange={setTemplateDirty} />}
     {(page === 'resources' || page === 'activities' || page === 'holidays') && <PlanningAdministration groups={groups} section={page} onDirtyChange={setProfileDirty} />}

@@ -57,7 +57,7 @@ test('local identity, administration, context isolation, recovery and logout', a
   await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Períodos académicos', exact: true }).click()
   await openAction(page, 'Crear período');await page.getByLabel('Nombre del período').fill(`Período ${suffix}`)
   for (const [label,date] of [['Inicio del período','2026-07-01'],['Fin del período','2026-12-31'],['Inicio de elaboración',new Date(Date.now()-86400000).toISOString().slice(0,10)],['Fin de elaboración',new Date(Date.now()+86400000).toISOString().slice(0,10)],['Inicio de revisión','2026-08-01'],['Fin de revisión','2026-08-31']]) await page.getByLabel(label).fill(date)
-  await page.getByRole('button', { name: 'Crear período', exact: true }).click()
+  await page.getByRole('region', { name: 'Formulario: Crear período' }).getByRole('button', { name: 'Crear período', exact: true }).click()
   await expect(page.getByRole('status')).toHaveText('Cambios guardados.')
   await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Recursos y medios', exact: true }).click()
   await expect(page.getByLabel('Nombre del período')).toHaveCount(0)

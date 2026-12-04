@@ -72,3 +72,53 @@
 
 @media (max-width: 1050px) { .period-overview { grid-template-columns: 1fr; } }
 @media (max-width: 850px) { .period-assignments { grid-template-columns: 1fr; } }
+
+/* Period summary, flows and closure layout */
+.period-control { margin-top: 0; }
+.period-summary { border-top: 3.5px solid var(--blue-700); box-shadow: var(--shadow-sm); }
+.period-summary-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px 28px; flex-wrap: wrap; }
+.period-summary-head .section-heading { margin-bottom: 0; }
+.period-summary-head .section-heading p.muted { margin: 4px 0 0; font-weight: 600; }
+.period-summary .period-selector { margin: 0; min-width: 300px; max-width: 420px; flex: 0 1 380px; }
+.period-summary-body { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(240px, 1fr); gap: 24px; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); }
+.period-summary-state .field-help { margin: 10px 0 16px; }
+.period-phases { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.period-phase { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--canvas); }
+.period-phase > div { display: flex; flex-direction: column; gap: 2px; font-size: .86rem; }
+.period-phase span { color: var(--muted); }
+.period-phase em { font-style: normal; font-weight: 700; font-size: .78rem; color: var(--muted); }
+.period-phase-dot { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+.period-phase.is-current { border-color: var(--blue-700); background: color-mix(in srgb, var(--blue-700) 6%, var(--surface)); }
+.period-phase.is-current .period-phase-dot { background: var(--blue-700); border-color: var(--blue-700); color: #fff; }
+.period-phase.is-current em { color: var(--blue-700); }
+.period-phase.is-done .period-phase-dot { background: var(--teal-100); border-color: transparent; color: var(--teal-700); }
+.period-summary .period-totals { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-content: start; }
+.period-summary .period-totals > div { padding: 16px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--canvas); }
+.period-flow-empty { display: flex; align-items: center; gap: 10px; margin: 14px 0 0; padding: 14px 16px; border: 1px dashed var(--border); border-radius: 12px; color: var(--muted); }
+.period-lower { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.period-lower > .card, .period-control > .deadline-notices-card { margin: 0; }
+.period-control > .deadline-notices-card { margin-top: 20px; }
+.section-icon.danger { background: color-mix(in srgb, var(--danger) 12%, var(--surface)); color: var(--danger); }
+.period-closure-note { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; font-size: .86rem; font-weight: 600; background: var(--amber-100); color: var(--amber-700); }
+.period-closure .action-form > button.secondary { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 55%, var(--border)); }
+.period-closure .action-form > button.secondary:hover:not(:disabled) { background: color-mix(in srgb, var(--danger) 8%, var(--surface)); }
+
+:root[data-theme='dark'] .period-summary { border-top-color: #4a9ee0; }
+:root[data-theme='dark'] .period-phase,
+:root[data-theme='dark'] .period-summary .period-totals > div { background: #102131; border-color: #244360; }
+:root[data-theme='dark'] .period-phase span, :root[data-theme='dark'] .period-phase em { color: #9fb3c8; }
+:root[data-theme='dark'] .period-phase strong { color: #e2e8f0; }
+:root[data-theme='dark'] .period-phase-dot { background: #14283b; border-color: #33495e; color: #9fb3c8; }
+:root[data-theme='dark'] .period-phase.is-current { background: #172b3e; border-color: #4a9ee0; }
+:root[data-theme='dark'] .period-phase.is-current .period-phase-dot { background: #4a9ee0; border-color: #4a9ee0; color: #0d1a26; }
+:root[data-theme='dark'] .period-phase.is-current em { color: #bce0fc; }
+:root[data-theme='dark'] .period-phase.is-done .period-phase-dot { background: #12352f; color: #75dec7; }
+:root[data-theme='dark'] .period-flow-empty { border-color: #33495e; color: #9fb3c8; }
+:root[data-theme='dark'] .section-icon.danger { background: #3a1c22; color: #f5a3ad; }
+:root[data-theme='dark'] .period-closure-note { background: #3a2c12; color: #f6cf86; }
+:root[data-theme='dark'] .period-closure .action-form > button.secondary { color: #f5a3ad; border-color: #7a3a44; }
+:root[data-theme='dark'] .period-closure .action-form > button.secondary:hover:not(:disabled) { background: #2a1a20; }
+
+@media (max-width: 1199px) {
+  .period-summary-body, .period-lower { grid-template-columns: 1fr; }
+}

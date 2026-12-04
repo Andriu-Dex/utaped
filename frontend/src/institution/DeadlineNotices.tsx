@@ -8,10 +8,10 @@ export function DeadlineNotices() {
   const [reload, setReload] = useState(0)
   useEffect(() => { let active = true; api<typeof config>('/admin/deadline-notices').then(c => { if (active) { setConfig(c); setError('') } }).catch(e => { if (active) setError(e.message) }); return () => { active = false } }, [reload])
   async function scan() { setBusy(true); setError(''); setNotice(''); try { const data = await api<{ sent: number }>('/admin/deadline-notices/scan', 'POST'); setNotice(data.sent + ' avisos nuevos. Los envíos anteriores no se duplican.'); window.dispatchEvent(new Event('notifications-changed')) } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo comprobar.') } finally { setBusy(false) } }
-  return <section className="card deadline-notices-card" style={{ marginTop: 24 }}>
+  return <section className="card deadline-notices-card">
     <div className="deadline-notices-heading">
       <div className="section-heading" style={{ marginBottom: 0 }}>
-        <span className="section-icon amber"><Icon name="calendar" /></span>
+        <span className="section-icon amber"><Icon name="bell" /></span>
         <div>
           <span className="section-kicker">AVISOS INTERNOS</span>
           <h2>Vencimientos y evidencias pendientes</h2>
