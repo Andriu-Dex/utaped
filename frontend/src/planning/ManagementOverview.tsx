@@ -6,7 +6,7 @@ export function ManagementOverview({ data, onOpenDocument, activitiesOpen = fals
   const states = [
     { key: 'draft', label: 'Borradores', value: data.drafts, color: 'blue' },
     { key: 'review', label: 'En revisión', value: data.inReview, color: 'amber' },
-    { key: 'validated', label: 'Validados internamente', value: data.validated ?? 0, color: 'blue' },
+    { key: 'validated', label: 'Validados internamente', value: data.validated ?? 0, color: 'violet' },
     { key: 'approved', label: 'Aprobados', value: data.approved, color: 'teal' },
   ]
   const total = data.plans + data.reports
@@ -69,15 +69,18 @@ export function ManagementOverview({ data, onOpenDocument, activitiesOpen = fals
           <span className="metric-icon metric-teal">
             <Icon name="check" size={20} />
           </span>
-          <span className="metric-label">Avance declarado</span>
-          <strong className={data.declaredExecution === null ? 'metric-empty-val' : ''}>
-            {data.declaredExecution === null ? 'Sin resultados' : formatPercent(data.declaredExecution)}
-          </strong>
+          <span className="metric-label">Cobertura de resultados</span>
+          <strong>{formatPercent(data.declarationCoverage)}</strong>
           <small>{data.declaredActivities} de {data.activities} actividades informadas</small>
           <div className="management-meter" aria-hidden="true">
             <span style={{ width: data.declarationCoverage + '%' }} />
           </div>
-          <span className="management-coverage">Cobertura de resultados: {formatPercent(data.declarationCoverage)}</span>
+          <span className="management-coverage">
+            Avance declarado:{' '}
+            <strong className={data.declaredExecution === null ? 'metric-empty-val' : ''}>
+              {data.declaredExecution === null ? 'Sin resultados' : formatPercent(data.declaredExecution)}
+            </strong>
+          </span>
         </article>
       </div>
 

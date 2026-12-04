@@ -1242,3 +1242,16 @@ button.management-open {
 :root[data-theme='dark'] .reporting-count.tone-blue { background: rgba(64, 146, 214, 0.18); color: #bce0fc; }
 :root[data-theme='dark'] .reporting-count.tone-amber { background: rgba(217, 160, 60, 0.18); color: #f3c98b; }
 :root[data-theme='dark'] .reporting-count.is-zero { background: transparent; color: #8ba3b8; }
+
+/* Visual redesign: reports */
+.management-charts { align-items: start; }
+.group-chart-list { gap: 4px; }
+.group-chart-list li { padding: 8px 12px; }
+.management-coverage strong { color: var(--text); font-weight: 700; }
+.stroke-violet { stroke: #6d4fc2; }
+.executive-dot.tone-violet { background: #6d4fc2; }
+.reporting-detail-table td.reporting-declared-cell { white-space: nowrap; }
+.reporting-detail-table td.reporting-declared-cell > .muted { display: block; font-size: 0.82rem; }
+:root[data-theme='dark'] .stroke-violet { stroke: #b49cf5; }
+:root[data-theme='dark'] .executive-dot.tone-violet { background: #b49cf5; }
+:root[data-theme='dark'] .management-coverage strong { color: #e2e8f0; }

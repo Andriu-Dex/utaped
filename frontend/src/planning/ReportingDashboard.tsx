@@ -169,8 +169,8 @@ export function ReportingDashboard({ administrative = false, onOpenDocument, ini
                           </div>
                         </div>
                       </td>
-                      <td>
-                        <strong>{r.declaredExecution === null ? 'Sin resultado' : formatPercent(r.declaredExecution)}</strong>
+                      <td className="reporting-declared-cell">
+                        {r.declaredExecution === null ? <span className="muted">Sin resultado</span> : <strong>{formatPercent(r.declaredExecution)}</strong>}
                         <small>{r.declaredActivities} de {r.activities} informadas</small>
                       </td>
                       <td className="numeric"><span className={'reporting-count tone-amber' + (r.pendingEvidence ? '' : ' is-zero')}>{r.pendingEvidence}</span></td>

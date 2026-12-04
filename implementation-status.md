@@ -608,3 +608,11 @@ El asistente de redacción conserva la sugerencia si un autoguardado no cambió 
 - **Catálogo de cargos:** título y texto más breves; nueva columna «Historial» (Autorizado / Sin acceso), acciones solo con icono y «Desactivar» con contorno de peligro; estado con el marcador de «Usuarios».
 - **Asignaciones por período:** el período vigente queda preseleccionado y se reduce el espacio entre tarjetas.
 - Modo oscuro completo.
+
+## Rediseño visual: reportes de gestión — 2026-12-04
+
+- **Indicadores:** la cuarta tarjeta destaca la cobertura de resultados (actividades informadas) y deja el avance declarado como dato secundario, para no sugerir un 100 % global.
+- **Estado documental:** «Validados internamente» con color propio (violeta) en el gráfico y la leyenda; la tarjeta ya no se estira hasta la altura de la columna vecina.
+- **Actividades por comisión:** filas más compactas.
+- **Resultados documentales:** «Sin resultado» como texto atenuado en una sola línea, lo que reduce la altura de las filas.
+- Modo oscuro completo.
