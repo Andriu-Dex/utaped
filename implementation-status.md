@@ -581,3 +581,11 @@ El asistente de redacción conserva la sugerencia si un autoguardado no cambió 
 - **Dos columnas en PC:** «Feriados registrados» como sección principal con contador; «Consulta asistida de feriados» y «Restricción por período» como tarjetas de herramientas con icono y encabezado.
 - **Feriados:** cada fecha se muestra con día, mes abreviado y día de la semana; estado vacío que remite a agregar o a la consulta asistida.
 - Modo oscuro completo y una sola columna en tableta.
+
+## Rediseño visual: usuarios — 2026-12-03
+
+- **Búsqueda:** el directorio ya filtra al escribir; «Buscar usuarios» pasa a ser una acción secundaria.
+- **Tabla:** «Administrador» destacado y «Usuario» discreto; estado como punto verde «Activo» o etiqueta ámbar «Inactivo».
+- **Acciones:** desactivar con candado y contorno de peligro; restablecer acceso con llave.
+- **Paginación:** «Página X de Y · N usuarios»; los botones de anterior y siguiente son iconos y solo aparecen si hay más de una página.
+- Modo oscuro completo.

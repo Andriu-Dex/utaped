@@ -788,3 +788,17 @@
 .admin-compact-create > .action-form:has(.action-form-body) { flex-basis: 100%; }
 .units-table tbody th { background: transparent; color: var(--text); font-size: inherit; font-weight: 600; letter-spacing: normal; text-transform: none; }
 :root[data-theme='dark'] .units-table tbody th { background: transparent; color: #e2e8f0; }
+
+/* Users directory */
+.directory-filters { grid-template-columns: minmax(260px, 2fr) minmax(200px, 1fr) auto; }
+.directory-filters > button { min-height: 44px; padding: 10px 18px; }
+.user-role-plain { color: var(--muted); font-size: .85rem; }
+.user-status { display: inline-flex; align-items: center; gap: 7px; font-size: .85rem; font-weight: 600; }
+.user-status::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.user-status.is-active { color: var(--teal-700); }
+.user-status.is-inactive { padding: 2px 10px; border-radius: 999px; background: var(--amber-100); color: var(--amber-700); }
+.directory-pagination { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.directory-pagination span { margin-right: auto; color: var(--muted); font-size: .88rem; }
+:root[data-theme='dark'] .user-role-plain { color: #9fb3c8; }
+:root[data-theme='dark'] .user-status.is-active { color: #75dec7; }
+:root[data-theme='dark'] .user-status.is-inactive { background: #3a2c12; color: #f6cf86; }
