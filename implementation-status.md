@@ -567,3 +567,10 @@ El asistente de redacción conserva la sugerencia si un autoguardado no cambió 
 - **Actividades del grupo:** sección principal con contador, «Crear o editar actividad» como acción principal, «Incorporar actividades oficiales» y «Editar denominación colectiva» como secundarias, y el tipo de cada actividad como etiqueta.
 - **Propuestas procedentes de Informes:** franja compacta con contador; se resalta solo cuando hay propuestas pendientes.
 - Modo oscuro completo.
+
+## Rediseño visual: recursos y medios — 2026-12-03
+
+- **Cabecera:** descripción breve; «Crear o editar elemento» con icono de edición.
+- **Filtros:** búsqueda por nombre y filtros «Todos», «Recursos» y «Medios de verificación» con contador.
+- **Lista:** dos bloques, «Medios de verificación» y «Recursos institucionales», con icono y contador, en dos columnas en PC; el formato de cada medio aparece como etiqueta.
+- Modo oscuro completo y una sola columna en tableta.

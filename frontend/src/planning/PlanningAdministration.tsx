@@ -13,6 +13,7 @@ import './planning-admin.css'
 
 export function PlanningAdministration({ groups, section, onDirtyChange }: { groups: Group[]; section: 'resources' | 'activities' | 'holidays'; onDirtyChange: (dirty: boolean) => void }) {
   const [periods, setPeriods] = useState<Period[]>([])
+  const [catalogQuery, setCatalogQuery] = useState(''); const [catalogKind, setCatalogKind] = useState<'' | Catalog['kind']>('')
   const [catalogs, setCatalogs] = useState<Catalog[]>([]); const [definitions, setDefinitions] = useState<Definition[]>([])
   const [holidays, setHolidays] = useState<{ date: string; label: string }[]>([])
   const [groupId, setGroupId] = useState(''); const [label, setLabel] = useState('')
@@ -60,14 +61,14 @@ export function PlanningAdministration({ groups, section, onDirtyChange }: { gro
     {error && <Toast message={error} />}{loadFailed && retry}{notice && <Toast tone="success" message={notice} />}
     <fieldset disabled={busy}><div>{section === 'resources' && <section>
       <div className="section-heading">
-        <div className="section-heading-icon" aria-hidden="true"><Icon name="document" size={24} /></div>
+        <span className="section-icon" aria-hidden="true"><Icon name="archive" /></span>
         <div>
           <span className="section-kicker">PLANIFICACIÓN DOCENTE</span>
           <h3>Elementos del catálogo</h3>
           <p className="muted">Administre los recursos institucionales y formatos de medios de verificación para matrices docentes.</p>
         </div>
       </div>
-      <ActionForm label="Crear o editar elemento" openSignal={catalog.id || undefined} dirty={dirtyForms.includes('catalog')} disabled={busy} onCancel={() => { setDirtyForms(keys => keys.filter(k => k !== 'catalog')); setCatalog({ id: '', kind: 'RESOURCE', evidenceKind: 'PDF', label: '', active: true }) }}>
+      <ActionForm label="Crear o editar elemento" icon="edit" openSignal={catalog.id || undefined} dirty={dirtyForms.includes('catalog')} disabled={busy} onCancel={() => { setDirtyForms(keys => keys.filter(k => k !== 'catalog')); setCatalog({ id: '', kind: 'RESOURCE', evidenceKind: 'PDF', label: '', active: true }) }}>
         <form onChange={() => markDirty('catalog')} onSubmit={saveCatalog}>
           <label>Tipo de catálogo<select value={catalog.kind} disabled={!!catalog.id} onChange={e => setCatalog({ ...catalog, kind: e.target.value as Catalog['kind'], evidenceKind: 'PDF' })}><option value="RESOURCE">Recurso</option><option value="MEANS">Medio de verificación</option></select></label>
           <p className="field-help">El formato queda conservado en cada matriz guardada. Cambiar este catálogo se aplica a nuevas selecciones.</p>
@@ -86,14 +87,26 @@ export function PlanningAdministration({ groups, section, onDirtyChange }: { gro
           <p>No hay recursos ni medios configurados. Use "Crear o editar elemento" para registrar uno.</p>
         </div>
       ) : (
-        <ul className="admin-catalog-list">
-          {catalogs.map(c => <li key={c.id} className="admin-catalog-item">
+        <>
+        <div className="catalog-filters">
+          <label>Buscar elemento<input type="search" maxLength={200} value={catalogQuery} placeholder="Nombre del recurso o medio" onChange={e => setCatalogQuery(e.currentTarget.value)} /></label>
+          <div className="pending-filters" role="group" aria-label="Filtrar por tipo">
+            {([['', 'Todos'], ['RESOURCE', 'Recursos'], ['MEANS', 'Medios de verificación']] as const).map(([key, text]) => <button key={key} type="button" className="secondary" aria-pressed={catalogKind === key} onClick={() => setCatalogKind(key)}>{text} <span>{key ? catalogs.filter(c => c.kind === key).length : catalogs.length}</span></button>)}
+          </div>
+        </div>
+        {(() => {
+          const query = catalogQuery.trim().toLocaleLowerCase('es')
+          const blocks = ([['MEANS', 'Medios de verificación', 'document'], ['RESOURCE', 'Recursos institucionales', 'archive']] as const)
+            .filter(([kind]) => !catalogKind || catalogKind === kind)
+            .map(([kind, title, icon]) => ({ kind, title, icon, items: catalogs.filter(c => c.kind === kind && c.label.toLocaleLowerCase('es').includes(query)) }))
+            .filter(block => block.items.length > 0)
+          return blocks.length === 0 ? <p className="empty-state">Ningún elemento coincide con la búsqueda.</p> : <div className="catalog-blocks">{blocks.map(block => <section key={block.kind} className="catalog-block" aria-label={block.title}>
+            <h4><Icon name={block.icon} size={16} />{block.title}<span className="activity-count">{block.items.length}</span></h4>
+            <ul className="admin-catalog-list">
+              {block.items.map(c => <li key={c.id} className="admin-catalog-item">
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-              <span className={`status-badge ${c.kind === 'RESOURCE' ? 'active' : 'pending'}`}>
-                {c.kind === 'RESOURCE' ? 'Recurso' : 'Medio'}
-              </span>
               <strong>{c.label}</strong>
-              {c.kind === 'MEANS' && <span className="muted">· {c.evidenceKind === 'URL' ? 'Enlace HTTPS' : 'PDF'}</span>}
+              {c.kind === 'MEANS' && <span className="catalog-format">{c.evidenceKind === 'URL' ? 'Enlace HTTPS' : 'PDF'}</span>}
               {!c.active && <span className="status-badge inactive">Inactivo</span>}
             </div>
             <button
@@ -105,7 +118,10 @@ export function PlanningAdministration({ groups, section, onDirtyChange }: { gro
               <Icon name="edit" size={15} />
             </button>
           </li>)}
-        </ul>
+            </ul>
+          </section>)}</div>
+        })()}
+        </>
       )}
     </section>}
     {section === 'activities' && <section className="activity-admin">
