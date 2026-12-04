@@ -602,3 +602,9 @@ El asistente de redacción conserva la sugerencia si un autoguardado no cambió 
 - **Resumen:** texto breve, cifras y «Crear comisión» en la misma tarjeta.
 - **Directorio de comisiones:** tabla con comisión, carrera o unidad, período, responsable principal e integrantes, con búsqueda y filtro por carrera; «Gestionar» abre el detalle existente y desplaza hasta él. El selector «Comisión institucional» se conserva.
 - **Carreras y unidades:** al final de la página, a ancho completo para que la tabla de unidades no se recorte.
+
+## Rediseño visual: cargos institucionales — 2026-12-04
+
+- **Catálogo de cargos:** título y texto más breves; nueva columna «Historial» (Autorizado / Sin acceso), acciones solo con icono y «Desactivar» con contorno de peligro; estado con el marcador de «Usuarios».
+- **Asignaciones por período:** el período vigente queda preseleccionado y se reduce el espacio entre tarjetas.
+- Modo oscuro completo.

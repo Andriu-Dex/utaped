@@ -813,3 +813,4 @@
 .group-members-card .section-heading > div { flex: 1; }
 .group-members-card .section-heading h2 { margin: 2px 0 0; }
 .group-members-card { scroll-margin-top: calc(var(--plan-topbar-height, 72px) + 16px); }
+.positions-workspace > .card { margin: 0; }
