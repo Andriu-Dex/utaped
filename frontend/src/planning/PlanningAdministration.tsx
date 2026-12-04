@@ -203,16 +203,17 @@ export function PlanningAdministration({ groups, section, onDirtyChange }: { gro
     </section>}</div>
     {section === 'holidays' && <section>
       <div className="section-heading">
-        <div className="section-heading-icon" aria-hidden="true"><Icon name="calendar" size={24} /></div>
+        <span className="section-icon" aria-hidden="true"><Icon name="calendar" /></span>
         <div>
           <span className="section-kicker">CALENDARIO Y RESTRICCIONES</span>
           <h3>Calendario institucional</h3>
           <p className="muted">Configure fechas no laborables y restricciones de inicio o fin de actividades por período.</p>
         </div>
       </div>
-      <section className="admin-subsection">
-        <h4>Feriados registrados</h4>
-        <p className="muted">Fechas no laborables que el sistema considera al planificar actividades.</p>
+      <div className="holiday-layout">
+      <section className="card holiday-main">
+        <div className="holiday-main-head"><div><span className="section-kicker">CALENDARIO</span><h4>Feriados registrados <span className="activity-count">{holidays.length}</span></h4>
+        <p className="muted">Fechas no laborables que el sistema considera al planificar actividades.</p></div></div>
         <ActionForm label="Agregar feriado" dirty={dirtyForms.includes('holiday')} disabled={busy} onCancel={() => setDirtyForms(keys => keys.filter(k => k !== 'holiday'))}>
           <form className="grid" onChange={() => markDirty('holiday')} onSubmit={e => { e.preventDefault(); const form = e.currentTarget; const data = Object.fromEntries(new FormData(form)); void mutate('/admin/planning/holidays', 'POST', data, 'holiday').then(ok => { if (ok) form.reset() }) }}>
             <label>Fecha del feriado<input required type="date" name="date" /></label>
@@ -221,16 +222,17 @@ export function PlanningAdministration({ groups, section, onDirtyChange }: { gro
           </form>
         </ActionForm>
         {holidays.length === 0 ? (
-          <div className="empty-state" style={{ margin: '16px 0' }}>
-            <Icon name="calendar" size={32} />
+          <div className="empty-state holiday-empty">
+            <Icon name="calendar" size={28} />
             <p>No hay feriados institucionales registrados.</p>
+            <small>Agréguelos uno a uno o incorpórelos desde la consulta asistida.</small>
           </div>
         ) : (
           <ul className="admin-catalog-list">
             {holidays.map(h => <li key={h.date} className="admin-catalog-item">
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <span className="position-code-badge" style={{ fontFamily: 'var(--font-mono, monospace)' }}>{h.date.split('-').reverse().join('/')}</span>
-                <strong>{h.label}</strong>
+              <div className="holiday-row">
+                <time className="holiday-date" dateTime={h.date}><strong>{h.date.slice(8)}</strong><span>{new Date(h.date + 'T12:00:00').toLocaleDateString('es-EC', { month: 'short' }).replace('.', '')}</span></time>
+                <div><strong>{h.label}</strong><small className="muted">{new Date(h.date + 'T12:00:00').toLocaleDateString('es-EC', { weekday: 'long', year: 'numeric' })}</small></div>
               </div>
               <button
                 title="Eliminar feriado"
@@ -245,9 +247,10 @@ export function PlanningAdministration({ groups, section, onDirtyChange }: { gro
           </ul>
         )}
       </section>
+      <div className="holiday-tools">
       <HolidaySuggestions existing={holidays.map(h => h.date)} onSaved={load} onDirtyChange={suggestionsDirty} />
-      <section className="admin-subsection">
-        <h4>Restricción por período</h4>
+      <section className="card holiday-tool">
+        <div className="holiday-tool-head"><span className="section-icon amber" aria-hidden="true"><Icon name="lock" size={18} /></span><div><span className="section-kicker">REGLA DEL PERÍODO</span><h4>Restricción por período</h4></div></div>
         <p className="muted">Indique si, en un período, las actividades pueden empezar o terminar en un feriado.</p>
         <ActionForm label="Configurar restricción de feriados" secondary icon="settings" dirty={dirtyForms.includes('policy')} disabled={busy} onCancel={() => { setDirtyForms(keys => keys.filter(k => k !== 'policy')); setHolidayPeriod(''); setHolidayEnabled(false) }}>
           <form className="grid" onChange={() => markDirty('policy')} onSubmit={e => { e.preventDefault(); void mutate('/admin/planning/periods/' + holidayPeriod + '/holiday-policy', 'PUT', { enabled: holidayEnabled }, 'policy') }}>
@@ -257,6 +260,8 @@ export function PlanningAdministration({ groups, section, onDirtyChange }: { gro
           </form>
         </ActionForm>
       </section>
+      </div>
+      </div>
     </section>}
     </fieldset>
   </section>

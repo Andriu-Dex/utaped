@@ -574,3 +574,10 @@ El asistente de redacción conserva la sugerencia si un autoguardado no cambió 
 - **Filtros:** búsqueda por nombre y filtros «Todos», «Recursos» y «Medios de verificación» con contador.
 - **Lista:** dos bloques, «Medios de verificación» y «Recursos institucionales», con icono y contador, en dos columnas en PC; el formato de cada medio aparece como etiqueta.
 - Modo oscuro completo y una sola columna en tableta.
+
+## Rediseño visual: feriados y restricciones — 2026-12-03
+
+- **Cabecera:** descripción breve de la página.
+- **Dos columnas en PC:** «Feriados registrados» como sección principal con contador; «Consulta asistida de feriados» y «Restricción por período» como tarjetas de herramientas con icono y encabezado.
+- **Feriados:** cada fecha se muestra con día, mes abreviado y día de la semana; estado vacío que remite a agregar o a la consulta asistida.
+- Modo oscuro completo y una sola columna en tableta.

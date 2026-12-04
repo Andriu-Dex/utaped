@@ -73,6 +73,7 @@ export function Administration({ page, periods, initialGroupId, onChange, onDirt
         {page === 'organization' && <p className="muted">Estructura unidades académicas, catálogo de carreras y comisiones por período.</p>}
         {page === 'positions' && <p className="muted">Define los cargos institucionales y las autoridades asignadas para cada período académico.</p>}
         {page === 'resources' && <p className="muted">Recursos institucionales y medios de verificación disponibles en las matrices de los Planes de Trabajo.</p>}
+        {page === 'holidays' && <p className="muted">Fechas no laborables y reglas de inicio o fin de actividades que se aplican al planificar.</p>}
         {page === 'templates' && <p className="muted">Configura el texto inicial y la estructura de los documentos nuevos. El formato A4 y los documentos ya creados no cambian.</p>}
         {page === 'periods' && <p className="muted">Administra el calendario académico, ventanas de elaboración, revisión y cierre de períodos.</p>}
       </div>
