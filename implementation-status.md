@@ -624,3 +624,11 @@ El asistente de redacción conserva la sugerencia si un autoguardado no cambió 
 - **Tabla:** fecha en negrita con la hora debajo, filas más compactas y objeto atenuado cuando coincide con el actor.
 - **Paginación:** «Página X de N» con flechas compactas, como en «Usuarios».
 - Modo oscuro completo.
+
+## Rediseño visual: certificados — 2026-12-04
+
+- **Encabezado:** texto breve bajo el título y candado en recuadro de sección.
+- **Búsqueda:** «Buscar firmante» y «Cuenta del firmante» en una sola fila; contador de firmantes sobre el listado.
+- **Firmante elegido:** resumen con inicial, nombre y correo, y botón «Cambiar firmante» para volver al listado.
+- **Sin certificados:** estado vacío compacto que indica que los certificados aparecen al vincularse a la cuenta.
+- Modo oscuro completo.

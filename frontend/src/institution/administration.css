@@ -814,3 +814,18 @@
 .group-members-card .section-heading h2 { margin: 2px 0 0; }
 .group-members-card { scroll-margin-top: calc(var(--plan-topbar-height, 72px) + 16px); }
 .positions-workspace > .card { margin: 0; }
+
+/* Visual redesign: certificates */
+.filter-toolbar .grid.certificate-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
+.certificate-count { margin: 0 0 4px; font-weight: 600; color: var(--muted); font-size: .88rem; }
+.certificate-signer-summary { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); margin-bottom: 12px; }
+.certificate-signer-summary .user-avatar-badge { width: 36px; height: 36px; margin: 0; font-size: .9rem; }
+.certificate-signer-summary > div { display: grid; min-width: 0; }
+.certificate-signer-summary small { color: var(--muted); }
+.certificate-signer-summary > button { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+.empty-state.certificate-empty { margin: 0; padding: 20px; gap: 6px; }
+.empty-state.certificate-empty p { margin: 0; }
+:root[data-theme='dark'] .certificate-signer-summary { background: #14283b; border-color: #244360; }
+:root[data-theme='dark'] .certificate-signer-summary strong { color: #e2e8f0; }
+.filter-toolbar:has(> .certificate-filters) { grid-template-columns: minmax(0, 1fr); }
+.filter-toolbar .grid.certificate-filters { width: 100%; max-width: 900px; }
