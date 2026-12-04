@@ -2,9 +2,9 @@ import { confirmAction } from '../shared/confirm-action'
 import { ActionForm } from '../shared/ActionForm'
 import { Toast } from '../shared/Toast'
 import { useEffect, useState } from 'react'
-import { api, groupTypeLabels, type Group, type User } from '../shared/api'
-import { Icon, type IconName } from '../shared/Icon'
-import '../shared/choice-picker.css'
+import { api, type Group, type User } from '../shared/api'
+import { Icon } from '../shared/Icon'
+import { GroupPicker } from '../shared/GroupPicker'
 import './workflow-admin.css'
 
 interface Stage { positionLabel?: string; positionId?: string | null; id: string; label: string; action: string; recipientKind: string; assigneeIds: string[]; groupRole: string | null; recipientLabel: string; requiresSignature: boolean }
@@ -31,11 +31,7 @@ function templateDefinition(kind: TemplateKind, positions: Position[], name: str
     : { name: name || 'Revisión y aprobación interna', completionStatus: 'APPROVED', requiresQuipux: false, stages: [stage('Revisión', 'REVIEW'), stage('Aprobación', 'APPROVE')] }
 }
 
-const groupSectionLabels: Record<string, string> = { COMMISSION: 'Comisiones', CLUB: 'Clubes', UNIT: 'Unidades académicas', OTHER: 'Otros' }
-const groupSectionIcons: Record<string, IconName> = { COMMISSION: 'users', CLUB: 'flag', UNIT: 'building', OTHER: 'briefcase' }
-
 export function WorkflowAdministration({ groups, users, suggestedQuery, onDirtyChange }: { groups: Group[]; users: User[]; suggestedQuery: string; onDirtyChange: (dirty: boolean) => void }) {
-  const [groupSearch, setGroupSearch] = useState('')
   const [group, setGroup] = useState(''); const [type, setType] = useState('T1'); const [state, setState] = useState<State | null>(null)
   const [draft, setDraft] = useState<Definition>({ name: '', stages: [] }); const [error, setError] = useState(''); const [notice, setNotice] = useState(''); const [busy, setBusy] = useState(false)
   const [loadFailed, setLoadFailed] = useState(false), [refresh, setRefresh] = useState(0)
@@ -64,9 +60,6 @@ export function WorkflowAdministration({ groups, users, suggestedQuery, onDirtyC
     try { const saved = await api<State>(path + suffix, method, body); setState(saved); setDraft(saved.draft); setNotice('Configuración guardada.'); setRevision(null) }
     catch (e) { setError(e instanceof Error ? e.message : 'No se pudo guardar el flujo.') } finally { setBusy(false) }
   }
-  const query = groupSearch.trim().toLocaleLowerCase('es')
-  const visibleGroups = groups.filter(g => g.name.toLocaleLowerCase('es').includes(query))
-  const groupSections = Object.entries(groupSectionLabels).map(([kind, label]) => ({ kind, label, items: visibleGroups.filter(g => (kind === 'OTHER' ? !(g.group_type in groupSectionLabels) || g.group_type === 'OTHER' : g.group_type === kind)) })).filter(section => section.items.length > 0)
   const selectedGroup = groups.find(g => g.id === group)
   return <section className="card workflow-admin">
     <div className="section-heading">
@@ -85,14 +78,7 @@ export function WorkflowAdministration({ groups, users, suggestedQuery, onDirtyC
       </div>
     </div>
     {error && <Toast message={error} />}{notice && <Toast tone="success" message={notice} />}
-    {!group && <div className="choice-picker workflow-group-picker">
-      <div className="workflow-group-search"><label>Buscar grupo<input type="search" value={groupSearch} maxLength={160} onChange={e => setGroupSearch(e.currentTarget.value)} placeholder="Nombre de la comisión, club o unidad" /></label><p className="field-help">Elija el grupo cuyo flujo desea consultar o configurar. El tipo documental puede cambiarse arriba.</p></div>
-      <div role="list" aria-label="Grupos institucionales">{groupSections.map(section => <section role="listitem" key={section.kind} className="workflow-group-section" aria-label={section.label}>
-        <h4><Icon name={groupSectionIcons[section.kind]} size={16} />{section.label}<span className="workflow-group-count">{section.items.length}</span></h4>
-        <ul>{section.items.map(g => <li key={g.id}><button type="button" className="choice-option" disabled={busy} onClick={() => void choose(g.id, type)}><strong>{g.name}</strong><small>{(groupTypeLabels[g.group_type] ?? g.group_type) + (g.active ? '' : ' · Inactivo')}</small><Icon name="arrow" size={18} /></button></li>)}</ul>
-      </section>)}</div>
-      {groupSections.length === 0 && <p className="empty-state">Ningún grupo coincide con la búsqueda.</p>}
-    </div>}
+    {!group && <GroupPicker groups={groups} hint="Elija el grupo cuyo flujo desea consultar o configurar. El tipo documental puede cambiarse arriba." disabled={busy} onChoose={id => void choose(id, type)} />}
     {group && !state && (loadFailed ? <div className="empty-state"><p>No se pudo cargar la configuración del flujo.</p><button type="button" className="secondary" onClick={() => { setLoadFailed(false); setError(''); setRefresh(n => n + 1) }}>Reintentar configuración del flujo</button></div> : <p role="status">Cargando flujo…</p>)}
     {state && <>
       <div className="workflow-status-card">

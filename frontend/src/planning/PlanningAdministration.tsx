@@ -5,9 +5,9 @@ import { confirmAction } from '../shared/confirm-action'
 import { ActionForm } from '../shared/ActionForm'
 import { Toast } from '../shared/Toast'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { api, groupChoices, type Group, type Period } from '../shared/api'
+import { api, type Group, type Period } from '../shared/api'
 import { Icon } from '../shared/Icon'
-import { ChoicePicker } from '../shared/ChoicePicker'
+import { GroupPicker } from '../shared/GroupPicker'
 import { categoryLabels, type Catalog, type Category, type Definition, type ActivityContext } from './matrixTypes'
 import './planning-admin.css'
 
@@ -108,16 +108,17 @@ export function PlanningAdministration({ groups, section, onDirtyChange }: { gro
         </ul>
       )}
     </section>}
-    {section === 'activities' && <section>
+    {section === 'activities' && <section className="activity-admin">
       <div className="section-heading">
-        <div className="section-heading-icon" aria-hidden="true"><Icon name="settings" size={24} /></div>
+        <span className="section-icon" aria-hidden="true"><Icon name="list" /></span>
         <div>
           <span className="section-kicker">PLANIFICACIÓN DOCENTE</span>
           <h3>Actividades por grupo</h3>
+          {groupId && <div className="plan-header-title-row activity-group-title"><button type="button" className="plan-back-btn" disabled={busy} title="Volver a los grupos" aria-label="Volver a los grupos" onClick={() => void chooseGroup('')}><Icon name="arrowLeft" size={20} /><span className="sr-only">Volver a los grupos</span></button><strong>{groups.find(g => g.id === groupId)?.name}</strong></div>}
           <p className="muted">Configure las actividades POA o institucionales y la obligatoriedad para cada grupo.</p>
         </div>
       </div>
-      <div className="filter-toolbar" style={{ margin: '16px 0' }}>
+      <div className="filter-toolbar activity-filters">
         <label>Grupo del catálogo
           <select value={groupId} onChange={e => void chooseGroup(e.currentTarget.value)}>
             <option value="">Seleccione</option>
@@ -126,12 +127,15 @@ export function PlanningAdministration({ groups, section, onDirtyChange }: { gro
         </label>
       </div>
       {!groupId ? (
-        <ChoicePicker label="Grupos institucionales" hint="Elija el grupo cuyas actividades del catálogo desea consultar o configurar." disabled={busy} choices={groupChoices(groups)} onChoose={id => void chooseGroup(id)} />
+        <GroupPicker groups={groups} hint="Elija el grupo cuyas actividades del catálogo desea consultar o configurar." disabled={busy} onChoose={id => void chooseGroup(id)} />
       ) : (
         <>
           <ActivityProposalReview key={'proposals-' + groupId} groupId={groupId} periods={periods} onDirtyChange={proposalsDirty} onSaved={async () => setDefinitions(await api('/admin/planning/groups/' + groupId + '/activities'))} />
+          <section className="card activity-catalog">
+          <div className="activity-catalog-head"><div><span className="section-kicker">CATÁLOGO DEL GRUPO</span><h3>Actividades del grupo <span className="activity-count">{definitions.length}</span></h3><p className="muted">Actividades disponibles al elaborar el Plan de Trabajo de este grupo.</p></div></div>
+          <div className="activity-toolbar">
           <ActivityReferenceImport key={groupId} groupId={groupId} groups={groups} periods={periods} onDirtyChange={referenceDirty} onSaved={async () => setDefinitions(await api('/admin/planning/groups/' + groupId + '/activities'))} />
-          <ActionForm label="Crear o editar actividad" openSignal={activity.id || undefined} dirty={dirtyForms.includes('activity')} disabled={busy} onCancel={() => { setDirtyForms(keys => keys.filter(k => k !== 'activity')); setActivity({ id: '', title: '', category: 'POA', mandatory: false, active: true }) }}>
+          <ActionForm label="Crear o editar actividad" icon="edit" openSignal={activity.id || undefined} dirty={dirtyForms.includes('activity')} disabled={busy} onCancel={() => { setDirtyForms(keys => keys.filter(k => k !== 'activity')); setActivity({ id: '', title: '', category: 'POA', mandatory: false, active: true }) }}>
             <form onChange={() => markDirty('activity')} onSubmit={saveActivity}>
               <label>Título de actividad del catálogo<input required maxLength={500} value={activity.title} onChange={e => setActivity({ ...activity, title: e.target.value })} /></label>
               <label>Clasificación de actividad<select value={activity.category} onChange={e => setActivity({ ...activity, category: e.target.value as Category })}>{Object.entries(categoryLabels).map(([id, label]) => <option value={id} key={id}>{label}</option>)}</select></label>
@@ -145,6 +149,13 @@ export function PlanningAdministration({ groups, section, onDirtyChange }: { gro
               </div>
             </form>
           </ActionForm>
+          <ActionForm label="Editar denominación colectiva" secondary icon="users" dirty={dirtyForms.includes('collective')} disabled={busy} onCancel={() => { setDirtyForms(keys => keys.filter(k => k !== 'collective')); setLabel(groups.find(g => g.id === groupId)?.collective_label ?? '') }}>
+            <form onChange={() => markDirty('collective')} onSubmit={e => { e.preventDefault(); void mutate('/admin/planning/groups/' + groupId + '/collective-label', 'PUT', { label }, 'collective') }}>
+              <label>Denominación colectiva del grupo<input maxLength={200} value={label} onChange={e => setLabel(e.target.value)} /></label>
+              <button>Guardar denominación colectiva</button>
+            </form>
+          </ActionForm>
+          </div>
           {definitions.length === 0 ? (
             <div className="empty-state" style={{ margin: '16px 0' }}>
               <Icon name="document" size={32} />
@@ -155,7 +166,7 @@ export function PlanningAdministration({ groups, section, onDirtyChange }: { gro
               {definitions.map(d => <li key={d.id} className="admin-catalog-item">
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                   <strong>{d.title}</strong>
-                  <span className="muted">· {categoryLabels[d.category]}</span>
+                  <span className="activity-category">{categoryLabels[d.category]}</span>
                   {d.mandatory && <span className="status-badge active">Obligatoria</span>}
                   {!d.active && <span className="status-badge inactive">Inactiva</span>}
                 </div>
@@ -170,12 +181,7 @@ export function PlanningAdministration({ groups, section, onDirtyChange }: { gro
               </li>)}
             </ul>
           )}
-          <ActionForm label="Editar denominación colectiva" dirty={dirtyForms.includes('collective')} disabled={busy} onCancel={() => { setDirtyForms(keys => keys.filter(k => k !== 'collective')); setLabel(groups.find(g => g.id === groupId)?.collective_label ?? '') }}>
-            <form onChange={() => markDirty('collective')} onSubmit={e => { e.preventDefault(); void mutate('/admin/planning/groups/' + groupId + '/collective-label', 'PUT', { label }, 'collective') }}>
-              <label>Denominación colectiva del grupo<input maxLength={200} value={label} onChange={e => setLabel(e.target.value)} /></label>
-              <button>Guardar denominación colectiva</button>
-            </form>
-          </ActionForm>
+          </section>
         </>
       )}
     </section>}</div>

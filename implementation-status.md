@@ -559,3 +559,11 @@ El asistente de redacción conserva la sugerencia si un autoguardado no cambió 
 - **Configuración vigente:** etapas como pasos numerados con rol y responsables, seguidos del resultado final del flujo.
 - **Acciones:** «Editar flujo» con icono de edición, «Deshabilitar configuración» con contorno de peligro y «Recargar flujo» como acción secundaria; historial en un bloque propio.
 - Modo oscuro completo y una sola columna en tableta.
+
+## Rediseño visual: catálogo de actividades — 2026-12-03
+
+- **Lista de grupos:** el mismo selector con búsqueda y bloques por tipo que «Flujos de aprobación», ahora compartido (`GroupPicker`).
+- **Detalle:** botón de volver a los grupos junto al nombre del grupo.
+- **Actividades del grupo:** sección principal con contador, «Crear o editar actividad» como acción principal, «Incorporar actividades oficiales» y «Editar denominación colectiva» como secundarias, y el tipo de cada actividad como etiqueta.
+- **Propuestas procedentes de Informes:** franja compacta con contador; se resalta solo cuando hay propuestas pendientes.
+- Modo oscuro completo.

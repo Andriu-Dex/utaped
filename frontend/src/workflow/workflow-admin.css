@@ -153,11 +153,6 @@
 .workflow-admin > .section-heading h3 { margin: 2px 0; }
 .workflow-filters { margin: 16px 0; display: block; }
 .workflow-filters .grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); max-width: none; }
-.workflow-group-search { display: flex; flex-direction: column; gap: 4px; max-width: 560px; }
-.workflow-group-search label { margin: 0; }
-.workflow-group-section { margin-top: 22px; }
-.workflow-group-section h4 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: .82rem; letter-spacing: .06em; text-transform: uppercase; color: var(--blue-700); }
-.workflow-group-count { min-width: 24px; padding: 1px 8px; border-radius: 999px; background: var(--blue-100); color: var(--blue-700); font-size: .75rem; text-align: center; }
 .workflow-status-card { flex-direction: column; align-items: stretch; gap: 12px; padding: 18px 20px; }
 .workflow-status-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .workflow-status-head .workflow-status-badge { margin: 0; }
@@ -172,8 +167,6 @@
 .workflow-history { margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--border); }
 .workflow-history label { margin-top: 6px; max-width: 560px; }
 
-:root[data-theme='dark'] .workflow-group-section h4 { color: #bce0fc; }
-:root[data-theme='dark'] .workflow-group-count { background: #172b3e; color: #bce0fc; }
 :root[data-theme='dark'] .workflow-steps li::before { background: #4a9ee0; color: #0d1a26; }
 :root[data-theme='dark'] .workflow-steps li + li::after { border-color: #33495e; }
 :root[data-theme='dark'] .workflow-step-who { color: #9fb3c8; }
