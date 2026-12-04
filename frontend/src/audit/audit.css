@@ -72,3 +72,11 @@
 .history-table .history-day-row th { padding: 8px 14px; background: var(--canvas); color: var(--blue-700); font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; text-align: left; }
 :root[data-theme='dark'] .history-document-title { color: #9fb3c8; }
 :root[data-theme='dark'] .history-table .history-day-row th { background: #102131; color: #bce0fc; }
+
+/* Visual redesign: audit */
+.audit-date { display: block; font-weight: 600; }
+.audit-time { display: block; color: var(--muted); font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+.audit-pagination { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.audit-pagination span { margin-right: auto; color: var(--muted); font-size: .88rem; }
+section[aria-label='Auditoría administrativa'] tbody td { padding-top: 8px; padding-bottom: 8px; }
+:root[data-theme='dark'] .audit-date { color: #e2e8f0; }

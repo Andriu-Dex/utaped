@@ -44,8 +44,9 @@ export function AuditViewer({ targetDocId, title, onBack }: { targetDocId?: stri
     {title && <p className="history-document-title">{title}</p>}
     <p className="field-help">Registro de acciones realizadas. No representa firmas, aprobaciones ni una nueva versión formal del documento.</p>
   </header> : <div className="section-heading">
-      <div className="section-heading-icon" aria-hidden="true"><Icon name="eye" size={24} /></div>
+      <span className="section-icon" aria-hidden="true"><Icon name="eye" /></span>
       <div>
+        <span className="section-kicker">TRAZABILIDAD</span>
         <h2>Registro de acciones</h2>
         <p className="muted">Registro de acciones realizadas. No representa firmas, aprobaciones ni una nueva versión formal del documento.</p>
       </div>
@@ -59,7 +60,7 @@ export function AuditViewer({ targetDocId, title, onBack }: { targetDocId?: stri
       <div className="grid">
         <label>Acción registrada<select aria-label="Acción registrada" value={draft.action} onChange={e => setDraft({ ...draft, action: e.target.value })}><option value="">Todas</option>{actions.map(action => <option key={action} value={action}>{auditActionLabels[action] ?? action}</option>)}</select></label>
         <label>Persona que realizó la acción<input value={draft.actor} maxLength={100} placeholder="Nombre de la persona" onChange={e => setDraft({ ...draft, actor: e.target.value })} /></label>
-        <label>Documento o registro afectado<input value={draft.target} maxLength={100} placeholder="Título, comisión, período o persona" onChange={e => setDraft({ ...draft, target: e.target.value })} /></label>
+        <label>Registro afectado<input aria-label="Documento o registro afectado" value={draft.target} maxLength={100} placeholder="Título, comisión, período o persona" onChange={e => setDraft({ ...draft, target: e.target.value })} /></label>
         <label>Desde (hora local)<input type="datetime-local" value={draft.from} onChange={e => setDraft({ ...draft, from: e.target.value })} /></label>
         <label>Hasta (hora local)<input type="datetime-local" value={draft.to} onChange={e => setDraft({ ...draft, to: e.target.value })} /></label>
       </div>
@@ -84,17 +85,18 @@ export function AuditViewer({ targetDocId, title, onBack }: { targetDocId?: stri
             return <Fragment key={event.id}>
             {newDay && <tr className="history-day-row"><th colSpan={3} scope="rowgroup">{day}</th></tr>}
             <tr>
-            <td data-label="Fecha y hora"><time dateTime={event.occurredAt}>{targetDocId ? timeFormat.format(new Date(event.occurredAt)) : new Date(event.occurredAt).toLocaleString('es-EC')}</time></td>
+            <td data-label="Fecha y hora"><time dateTime={event.occurredAt}>{targetDocId ? timeFormat.format(new Date(event.occurredAt)) : <><strong className="audit-date">{dayFormat.format(new Date(event.occurredAt))}</strong><small className="audit-time">{timeFormat.format(new Date(event.occurredAt))}</small></>}</time></td>
             <td data-label="Acción"><span className="audit-action-chip">{auditActionLabels[event.action] ?? event.action}</span></td>
             <td data-label="Actor"><div className="audit-actor-cell"><span className="audit-actor-name">{event.actorName ?? 'Sistema'}</span>{event.actorName && !event.historicalActorName && <small className="muted">· Nombre actual; evento anterior al registro de nombres</small>}</div></td>
-            {!targetDocId && <><td data-label="Objeto">{event.targetLabel ?? (event.targetId ? <span className="muted">Registro no disponible</span> : '—')}</td><td data-label="Usuario afectado">{event.subjectUserName ?? (event.subjectUserId ? <span className="muted">Cuenta no disponible</span> : '—')}</td></>}
+            {!targetDocId && <><td data-label="Objeto" className={event.targetLabel && event.targetLabel === event.actorName ? 'muted' : undefined}>{event.targetLabel ?? (event.targetId ? <span className="muted">Registro no disponible</span> : '—')}</td><td data-label="Usuario afectado">{event.subjectUserName ?? (event.subjectUserId ? <span className="muted">Cuenta no disponible</span> : '—')}</td></>}
           </tr></Fragment>})}</tbody>
         </table>
       </div>
       {result.items.length === 0 && <p>No hay eventos que coincidan.</p>}
-      {result.total > result.size && <div className="pagination">
-        <button className="secondary" disabled={result.page === 0} onClick={() => setFilter(f => ({ ...f, page: f.page - 1 }))}>Eventos anteriores</button>
-        <button className="secondary" disabled={(result.page + 1) * result.size >= result.total} onClick={() => setFilter(f => ({ ...f, page: f.page + 1 }))}>Eventos siguientes</button>
+      {result.total > result.size && <div className="pagination audit-pagination">
+        <span>Página {result.page + 1} de {Math.ceil(result.total / result.size)}</span>
+        <button className="secondary table-action-icon-btn" title="Eventos anteriores" aria-label="Eventos anteriores" disabled={result.page === 0 || busy} onClick={() => setFilter(f => ({ ...f, page: f.page - 1 }))}><Icon name="chevronLeft" size={16} /></button>
+        <button className="secondary table-action-icon-btn" title="Eventos siguientes" aria-label="Eventos siguientes" disabled={(result.page + 1) * result.size >= result.total || busy} onClick={() => setFilter(f => ({ ...f, page: f.page + 1 }))}><Icon name="chevronRight" size={16} /></button>
       </div>}
     </div>}
   </>

@@ -75,6 +75,7 @@ export function Administration({ page, periods, initialGroupId, onChange, onDirt
         {page === 'resources' && <p className="muted">Recursos institucionales y medios de verificación disponibles en las matrices de los Planes de Trabajo.</p>}
         {page === 'holidays' && <p className="muted">Fechas no laborables y reglas de inicio o fin de actividades que se aplican al planificar.</p>}
         {page === 'templates' && <p className="muted">Configura el texto inicial y la estructura de los documentos nuevos. El formato A4 y los documentos ya creados no cambian.</p>}
+        {page === 'audit' && <p className="muted">Consulta las acciones administrativas y de acceso registradas en el sistema.</p>}
         {page === 'periods' && <p className="muted">Administra el calendario académico, ventanas de elaboración, revisión y cierre de períodos.</p>}
       </div>
       {page === 'periods' && <div className="admin-header-actions" id="admin-periods">

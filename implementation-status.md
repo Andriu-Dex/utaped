@@ -616,3 +616,11 @@ El asistente de redacción conserva la sugerencia si un autoguardado no cambió 
 - **Actividades por comisión:** filas más compactas.
 - **Resultados documentales:** «Sin resultado» como texto atenuado en una sola línea, lo que reduce la altura de las filas.
 - Modo oscuro completo.
+
+## Rediseño visual: auditoría administrativa — 2026-12-04
+
+- **Encabezado:** texto breve bajo el título; la tarjeta «Registro de acciones» usa kicker e icono en recuadro. Las acciones siguen en la tarjeta, dentro de la región de auditoría.
+- **Filtros:** la etiqueta visible pasa a «Registro afectado» (el nombre accesible se conserva) y los campos quedan alineados.
+- **Tabla:** fecha en negrita con la hora debajo, filas más compactas y objeto atenuado cuando coincide con el actor.
+- **Paginación:** «Página X de N» con flechas compactas, como en «Usuarios».
+- Modo oscuro completo.
